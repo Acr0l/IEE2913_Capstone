@@ -1,7 +1,7 @@
 # IEE2913 — Diseño Eléctrico · Capstone
 
 **Proyecto:** Holter cardiovascular y de presión arterial (no diagnóstico)
-**Grupo:** _(completar)_ · **Integrantes:** _(completar)_ · **Semestre:** _(completar)_
+**Grupo:** _2_ · **Integrantes:** _Sebastián, Benjamín y Germán_ · **Semestre:** _2026-2_
 
 Repositorio único del proyecto: documentación, hardware, firmware, software de
 análisis y evidencia de ensayos. Todo lo que se presenta o se evalúa debe existir
