@@ -1,0 +1,65 @@
+\section{Riesgos y plan de iteraciones}
+\label{sec:riesgos}
+
+\subsection{Registro de riesgos}
+
+\nota{Probabilidad e impacto en escala 1--5. Un riesgo sin acción de mitigación
+concreta y sin responsable es una preocupación, no un riesgo gestionado.}
+
+\begin{longtable}{L{1.19cm} L{4.96cm} C{1.01cm} C{1.01cm} L{4.59cm} L{1.65cm}}
+\caption{Registro de riesgos del proyecto.}\label{tab:riesgos}\\
+\toprule
+\textbf{ID} & \textbf{Riesgo} & \textbf{P} & \textbf{I} & \textbf{Mitigación / plan B} & \textbf{Resp.} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Riesgo} & \textbf{P} & \textbf{I} & \textbf{Mitigación / plan B} & \textbf{Resp.} \\
+\midrule
+\endhead
+\rid{R-01} & Plazo de fabricación y envío de la PCB mayor al planificado. & \todoo{} & \todoo{} & \todoo{fecha límite de congelamiento del diseño} & \todoo{} \\
+\rid{R-02} & Componente crítico sin stock o con plazo largo. & \todoo{} & \todoo{} & \todoo{segunda fuente y footprint compatible} & \todoo{} \\
+\rid{R-03} & Interferencia de red y artefactos que impiden detectar latidos de forma confiable. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-04} & Consumo real superior al presupuestado; no se alcanzan las \SI{24}{\hour}. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-05} & Ruido de la bomba (eléctrico y mecánico) contamina el canal de ECG. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-06} & Errores de soldadura o encapsulados difíciles de montar a mano. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-07} & Enlace inalámbrico inestable o pérdida de registros al reconectar. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-08} & Se agota el cupo de placas financiadas antes de tener un diseño funcional. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-09} & \todoo{riesgo de equipo: disponibilidad, carga académica, dependencia de una sola persona} & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\bottomrule
+\end{longtable}
+
+\subsection{Plan de iteraciones de PCB}
+\label{sec:plan-placas}
+
+Referencia: máximo de cinco placas por grupo (\rid{PCB-2}); iteraciones
+adicionales requieren justificación técnica (\rid{PCB-3}).
+
+\begin{tabularx}{\textwidth}{L{1.6cm} L{3.0cm} X L{2.6cm}}
+\toprule
+\textbf{Rev.} & \textbf{Alcance} & \textbf{Qué se busca validar antes de la siguiente revisión} & \textbf{Fecha objetivo} \\
+\midrule
+v1.0 & \todoo{p. ej. placa de bloque: frontend + adquisición} & \todoo{} & \todoo{} \\
+v1.1 & \todoo{correcciones de v1.0} & \todoo{} & \todoo{} \\
+v2.0 & \todoo{placa integrada} & \todoo{} & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{Con un cupo de cinco placas, la estrategia de particionado importa tanto
+como el circuito: conviene decidir explícitamente si se fabrica una placa
+integrada temprana o placas de bloque separadas, y dejar esa decisión registrada
+como ADR en \ruta{documentation/decisiones/}. Reservar al menos una revisión
+para correcciones descubiertas en la integración.}
+
+\subsection{Hitos y entregas}
+
+\begin{tabularx}{\textwidth}{L{2.6cm} X L{3.0cm} L{2.4cm}}
+\toprule
+\textbf{Hito} & \textbf{Contenido comprometido} & \textbf{Evidencia} & \textbf{Fecha} \\
+\midrule
+Presentación 1 & Contexto, motivación, requisitos, arquitectura y plan de trabajo (\rid{PRE-1}). & Este documento v\todoo{x} & \todoo{} \\
+Presentación intermedia & Avances, diseño, pruebas, dificultades, mediciones y cumplimiento parcial (\rid{PRE-2}). & \todoo{} & \todoo{} \\
+Congelamiento de PCB & Diseño aprobado por ayudantes (\rid{PCB-4}). & Checklist Anexo \ref{sec:checklist-pcb} & \todoo{} \\
+Presentación final & Verificación cuantitativa del cumplimiento (\rid{PRE-4}) y demostración mínima. & Sección \ref{sec:trazabilidad} & \todoo{} \\
+\bottomrule
+\end{tabularx}

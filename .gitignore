@@ -1,0 +1,82 @@
+# ------------------------------------------------------------------
+# LaTeX
+# ------------------------------------------------------------------
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.lof
+*.log
+*.lot
+*.out
+*.synctex.gz
+*.toc
+*.run.xml
+*.bcf
+*.nav
+*.snm
+*.vrb
+# El PDF compilado NO se versiona: se genera. Excepto entregas congeladas:
+documentation/requisitos/*.pdf
+!documentation/entregas/**/*.pdf
+
+# ------------------------------------------------------------------
+# KiCad
+# ------------------------------------------------------------------
+*-backups/
+*.kicad_prl
+*.kicad_pcb-bak
+*.sch-bak
+*.kicad_sch-bak
+*.net
+fp-info-cache
+~*.*
+*.lck
+_autosave-*
+
+# ------------------------------------------------------------------
+# Firmware (PlatformIO / STM32Cube / CMake)
+# ------------------------------------------------------------------
+.pio/
+.pioenvs/
+.piolibdeps/
+build/
+Debug/
+Release/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+.mxproject
+
+# ------------------------------------------------------------------
+# Python (procesamiento offline y scripts de ensayo)
+# ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+*.egg-info/
+
+# ------------------------------------------------------------------
+# Editores y sistema operativo
+# ------------------------------------------------------------------
+.vscode/
+!.vscode/settings.json
+.idea/
+Thumbs.db
+desktop.ini
+.DS_Store
+
+# ------------------------------------------------------------------
+# Datos pesados: subir solo lo que respalda un resultado del informe.
+# Capturas largas (>50 MB) van a Drive con enlace en el informe del ensayo.
+# ------------------------------------------------------------------
+ensayos/datos/**/*.raw
+ensayos/datos/**/*.wav
+*.zip
+*.7z

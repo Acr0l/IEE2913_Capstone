@@ -1,0 +1,244 @@
+\section{Requisitos funcionales del proyecto}
+\label{sec:req-func}
+
+Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las dos
+últimas columnas son el aporte del grupo:
+
+\begin{itemize}
+  \item \textbf{Especificación derivada}: la traducción del requisito a una
+        magnitud medible con su valor objetivo (detalle completo en la sección
+        \ref{sec:especificaciones}).
+  \item \textbf{Verificación}: el ensayo \rid{VT-xx} que lo demuestra
+        (sección \ref{sec:validacion}).
+\end{itemize}
+
+\nota{Un requisito sin especificación derivada es un requisito que todavía no se
+entendió. Antes de diseñar el circuito, cada fila de estas tablas debería tener
+al menos un número en la tercera columna.}
+
+\subsection{Adquisición de ECG y frecuencia cardíaca (ECG)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de adquisición de ECG y frecuencia cardíaca.}\label{tab:ecg}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{ECG-1} & Adquirir una señal de ECG de una derivación (o equivalente) que permita estimar la frecuencia cardíaca. & \todoo{} & \todoo{} & \estPend \\
+\rid{ECG-2} & Diseñar la red de entrada, protección, polarización, referencia y acondicionamiento. & \todoo{} & \todoo{} & \estPend \\
+\rid{ECG-3} & Filtrado analógico previo a la conversión A/D y filtrado digital básico. & \todoo{} & \todoo{} & \estPend \\
+\rid{ECG-4} & Estimar la frecuencia cardíaca en latidos por minuto. & \todoo{} & \todoo{} & \estPend \\
+\rid{ECG-5} & Reportar indicador de calidad de señal: válida, saturación, desconexión de electrodo o exceso de ruido. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\nota{Preguntas que esta tabla obliga a responder antes de dibujar el
+esquemático: ¿qué amplitud y qué offset de electrodo debe tolerar la entrada sin
+saturar?; ¿qué CMRR se necesita frente a la interferencia de red?; ¿dónde queda
+el polo de alta frecuencia respecto de la frecuencia de muestreo (\emph{anti-aliasing})?;
+¿cómo se distingue \emph{electrodo desconectado} de \emph{señal muy ruidosa}?}
+
+\subsection{Subsistema de presión arterial (PRS)}
+
+\nota{Renombrado desde \rid{PRE-x} del enunciado para no colisionar con los
+requisitos de presentaciones (ver sección \ref{sec:alcance}).}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos del subsistema de presión arterial.}\label{tab:prs}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{PRS-1} & Medir la presión arterial con un método seleccionado y justificado por el grupo. & \todoo{} & \todoo{} & \estPend \\
+\rid{PRS-2} & Diseñar el circuito de acondicionamiento del sensor de presión. & \todoo{} & \todoo{} & \estPend \\
+\rid{PRS-3} & Calibrar el sensor respecto de un manómetro o referencia equivalente. & \todoo{} & \todoo{} & \estPend \\
+\rid{PRS-4} & Controlar bomba y válvula para inflar y desinflar el brazalete. & \todoo{} & \todoo{} & \estPend \\
+\rid{PRS-5} & Identificar las oscilaciones de presión y estimar PAM, PAS y PAD, justificando el método. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Procesamiento embebido y almacenamiento (EMB)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de procesamiento embebido y almacenamiento.}\label{tab:emb}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{EMB-1} & Registrar las mediciones con marca temporal. & \todoo{} & \todoo{} & \estPend \\
+\rid{EMB-2} & Dimensionar el almacenamiento local para \SI{24}{\hour}. & \todoo{} & \todoo{} & \estPend \\
+\rid{EMB-3} & Permitir la descarga o visualización posterior de los datos. & \todoo{} & \todoo{} & \estPend \\
+\rid{EMB-4} & Detectar fallas: desconexión de electrodos, saturación, presión excesiva, batería baja o falla de sensor. & \todoo{} & \todoo{} & \estPend \\
+\rid{EMB-5} & Definir estados de operación: reposo, adquisición de ECG, medición de presión, descarga del brazalete, falla y apagado seguro. & Sección \ref{sec:arquitectura} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Alimentación y seguridad eléctrica (PWR)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de alimentación y seguridad eléctrica.}\label{tab:pwr}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{PWR-1} & Alimentar con batería de \SI{7.4}{\volt} (dos celdas de \SI{3.7}{\volt}) y regular las etapas analógica, digital y de actuadores. & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-2} & Medir o estimar el nivel de batería (se permite BMS comercial). & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-3} & Protecciones hacia el usuario: limitación de corriente y protección frente a descargas electrostáticas. & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-4} & Evitar la conexión simultánea del usuario a los electrodos y a una fuente no aislada de red. & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-5} & Justificar la aislación o el procedimiento seguro si se usa USB en pruebas con usuario. & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-6} & Apagado seguro ante batería baja o falla crítica. & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-7} & Demostrar el consumo del sistema y presentar estimación justificada de autonomía para \SI{24}{\hour}. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Monitoreo y comunicación (MON)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de monitoreo y comunicación.}\label{tab:mon}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{MON-1} & Reportar variables a un dashboard local: variables lentas a $\approx$\SI{1}{\hertz} y señales rápidas almacenadas a una frecuencia de muestreo adecuada. & \todoo{} & \todoo{} & \estPend \\
+\rid{MON-2} & Mostrar señal cardiovascular, FC, variables de presión, estado de medición, nivel de batería, calidad de señal/estado de electrodos, estado de bomba y válvula, y estado de fallas. & \todoo{} & \todoo{} & \estPend \\
+\rid{MON-3} & Comunicar nodo Holter con nodo cuidador mediante protocolo inalámbrico justificado (BLE, WiFi, ESP-NOW u otro). & \todoo{} & \todoo{} & \estPend \\
+\rid{MON-4} & El nodo Holter anuncia su presencia; la conexión por cercanía es automática o semiautomática. & \todoo{} & \todoo{} & \estPend \\
+\rid{MON-5} & Descargar automáticamente los registros no transmitidos al establecerse la conexión. & \todoo{} & \todoo{} & \estPend \\
+\rid{MON-6} & Mantener el almacenamiento local si no hay conexión con el dashboard ni con el nodo cuidador. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Alarmas y condiciones de riesgo (ALM)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de alarmas y condiciones de riesgo.}\label{tab:alm}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{ALM-1} & Configurar umbrales experimentales de FC (mínima/máxima) y de presión o su tendencia. & \todoo{} & \todoo{} & \estPend \\
+\rid{ALM-2} & Generar alarma fisiológica experimental si la variable sale del rango durante un tiempo mínimo definido. & \todoo{} & \todoo{} & \estPend \\
+\rid{ALM-3} & Generar alarma técnica ante batería baja, desconexión de electrodos, mala calidad de señal, presión excesiva, falla de bomba o válvula, o pérdida prolongada de comunicación. & \todoo{} & \todoo{} & \estPend \\
+\rid{ALM-4} & Enviar alarmas al dashboard local y al nodo cuidador con confirmación de recepción (ACK). & \todoo{} & \todoo{} & \estPend \\
+\rid{ALM-5} & Registrar cada alarma con marca temporal, tipo, estado del dispositivo y confirmación de recepción. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Procesamiento digital offline (OFF)}
+
+\begin{longtable}{L{1.42cm} L{5.55cm} L{4.36cm} L{1.52cm} L{1.85cm}}
+\caption{Requisitos de procesamiento digital offline.}\label{tab:off}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{OFF-1} & Leer los datos almacenados y reconstruir la señal temporal adquirida. & \todoo{} & \todoo{} & \estPend \\
+\rid{OFF-2} & Aplicar filtrado digital para atenuar ruido de red, alta frecuencia y otras interferencias. & \todoo{} & \todoo{} & \estPend \\
+\rid{OFF-3} & Detectar pulsos o eventos cardiovasculares y estimar la FC. & \todoo{} & \todoo{} & \estPend \\
+\rid{OFF-4} & Marcar segmentos de mala calidad: saturación, ruido excesivo o desconexión. & \todoo{} & \todoo{} & \estPend \\
+\rid{OFF-5} & Generar gráficos que comparen la señal cruda y la procesada. & \todoo{} & \todoo{} & \estPend \\
+\rid{OFF-6} & Generar un resumen de métricas: FC media, mínima, máxima y segmentos descartados. & \todoo{} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\vspace{0.2cm}
+\nota{El enunciado exige justificar los filtros digitales (corte, orden,
+respuesta y efecto sobre la señal) y prohíbe presentar una señal
+artificialmente limpia sin explicar el procesamiento aplicado. Conviene reservar
+una subsección del informe de ensayo para mostrar, sobre el mismo tramo, la señal
+cruda y la procesada con la respuesta en frecuencia del filtro usado.}
+
+\subsection{Requerimientos avanzados (ADV)}
+
+Solo aplican como bonificación si los requisitos obligatorios están
+\emph{completamente} satisfechos. Marcar aquí cuáles se intentarán y con qué
+prioridad.
+
+\begin{longtable}{L{1.5cm} L{8.6cm} L{2.6cm} L{1.9cm}}
+\caption{Requerimientos avanzados (bonificación).}\label{tab:adv}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{¿Se intenta?} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{¿Se intenta?} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{ADV-1} & Adquisición PPG con front-end óptico propio. & \todoo{sí/no} & \estNA \\
+\rid{ADV-2} & Estimación experimental de saturación de oxígeno, justificando limitaciones de calibración. & \todoo{} & \estNA \\
+\rid{ADV-3} & Métricas básicas de variabilidad de la frecuencia cardíaca (HRV). & \todoo{} & \estNA \\
+\rid{ADV-4} & Detección de artefactos de movimiento con acelerómetro o IMU. & \todoo{} & \estNA \\
+\rid{ADV-5} & Estimación exploratoria de tendencia de presión por tiempo de tránsito de pulso (ECG + PPG). & \todoo{} & \estNA \\
+\bottomrule
+\end{longtable}
+
+\subsection{Demostración mínima final}
+\label{sec:demo-minima}
+
+Para aprobar, el prototipo debe demostrar \cite{enunciadoHolter}:
+
+\begin{enumerate}
+  \item adquisición de una señal cardiovascular con electrónica propia y estimación de la FC;
+  \item alimentación por batería de \SI{7.4}{\volt}, almacenamiento dimensionado para \SI{24}{\hour} y estimación justificada de autonomía;
+  \item filtrado analógico y digital que mejore la calidad de la señal;
+  \item calibración del sensor de presión y control de bomba y válvula durante una secuencia de medición, con estimación de variables de presión;
+  \item registro de datos con marca temporal y dashboard con señal, FC, presión, batería y fallas;
+  \item comunicación con el nodo cuidador y descarga automática por cercanía, con manejo de pérdida de comunicación;
+  \item al menos dos tipos de alarma (fisiológica experimental y técnica) con \emph{acknowledgement};
+  \item prototipo montado en PCB (\rid{COM-1}).
+\end{enumerate}
+
+\nota{Cada uno de estos ocho puntos debe tener un ensayo \rid{VT-xx} asociado y
+ensayado \textbf{antes} del día de la demostración final, no ese mismo día.}
+
+\subsection{Componentes críticos y su justificación}
+\label{sec:componentes-criticos}
+
+Requisito \rid{COM-5}.
+
+\begin{longtable}{L{2.8cm} L{2.6cm} L{4.4cm} L{4.6cm}}
+\caption{Justificación de componentes críticos.}\label{tab:componentes}\\
+\toprule
+\textbf{Función} & \textbf{Parte elegida} & \textbf{Alternativas evaluadas} & \textbf{Criterio de decisión} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Función} & \textbf{Parte elegida} & \textbf{Alternativas evaluadas} & \textbf{Criterio de decisión} \\
+\midrule
+\endhead
+Front-end ECG & \todoo{} & \todoo{} & \todoo{disponibilidad, encapsulado, ruido, consumo} \\
+Sensor de presión & \todoo{} & \todoo{} & \todoo{rango, sensibilidad, interfaz} \\
+Microcontrolador & \todoo{} & \todoo{} & \todoo{periféricos, ADC, radio, herramientas} \\
+Regulación & \todoo{} & \todoo{} & \todoo{ruido en la etapa analógica, eficiencia} \\
+Almacenamiento & \todoo{} & \todoo{} & \todoo{capacidad, escrituras, consumo} \\
+Bomba y válvula & \todoo{} & \todoo{} & \todoo{caudal, corriente, ruido eléctrico} \\
+\bottomrule
+\end{longtable}

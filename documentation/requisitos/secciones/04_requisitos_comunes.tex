@@ -1,0 +1,92 @@
+\section{Requisitos comunes del curso}
+\label{sec:req-comunes}
+
+Requisitos transcritos de \cite{restriccionesIEE2913}. La columna
+\emph{Cómo se cumple} es lo que aporta el grupo: debe apuntar a evidencia
+concreta (archivo, sección, ensayo), no a una intención.
+
+\subsection{Diseño electrónico (COM)}
+
+\begin{longtable}{L{1.4cm} L{6.93cm} L{4.87cm} L{1.78cm}}
+\caption{Restricciones comunes de diseño electrónico.}\label{tab:com}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{COM-1} & El prototipo final debe montarse en PCB. & \todoo{} & \estPend \\
+\rid{COM-2} & No se permiten shields, módulos plug-and-play, controladores cerrados, ESC, BMS ni cargadores comerciales que resuelvan el problema central. & \todoo{} & \estPend \\
+\rid{COM-3} & Se permiten CI especializados si el grupo diseña circuito de aplicación, PCB, filtros, protecciones, adaptación de señales, firmware y validación. & \todoo{} & \estPend \\
+\rid{COM-4} & Placas de desarrollo solo si no reemplazan el diseño electrónico principal. & \todoo{} & \estPend \\
+\rid{COM-5} & Justificar la selección de componentes críticos (disponibilidad, costo, encapsulado, soldadura, riesgos de ensamblaje, límites eléctricos, documentación). & Sección \ref{sec:componentes-criticos} & \estPend \\
+\rid{COM-6} & Todo subsistema debe incluir protecciones acordes: fusibles, limitación de corriente, apagado seguro, aislación, protección de entrada, inversión de polaridad, sobretemperatura, sobrevoltaje. & \todoo{} & \estPend \\
+\rid{COM-7} & Toda comunicación entre subsistemas usa un protocolo definido, documentado y validado experimentalmente. & Sección \ref{sec:arquitectura}, \rid{IF-4} a \rid{IF-6} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{PCB y fabricación (PCB)}
+
+\begin{longtable}{L{1.4cm} L{6.93cm} L{4.87cm} L{1.78cm}}
+\caption{Restricciones de PCB y fabricación.}\label{tab:pcb}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{PCB-1} & Diseñar la PCB final y presentar esquemático, layout, BOM, vistas de fabricación y justificación de diseño. & \ruta{hardware/kicad/}, \ruta{hardware/salidas_fabricacion/} & \estPend \\
+\rid{PCB-2} & Máximo de referencia: cinco placas por grupo. & Sección \ref{sec:plan-placas} & \estPend \\
+\rid{PCB-3} & Iteraciones adicionales requieren justificación técnica y coordinación docente. & \todoo{} & \estNA \\
+\rid{PCB-4} & Aprobación docente antes de fabricar: reglas de diseño, orientación de conectores, polaridades, disipación, anchos de pista, separación eléctrica, puntos de prueba. & Checklist del Anexo \ref{sec:checklist-pcb} & \estPend \\
+\rid{PCB-5} & La PCB final debe incluir identificación de grupo, nombre del bloque, versión y fecha o número de revisión. & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Planificación y validación (VAL)}
+
+\begin{longtable}{L{1.4cm} L{6.93cm} L{4.87cm} L{1.78cm}}
+\caption{Planificación y validación.}\label{tab:val}\\
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{VAL-1} & Definir métricas cuantitativas y cualitativas de cumplimiento. & Sección \ref{sec:especificaciones} & \estPend \\
+\rid{VAL-2} & Toda demostración indica qué se demuestra, qué variable se mide y qué criterio decide el éxito. & Fichas \rid{VT-xx}, sección \ref{sec:validacion} & \estPend \\
+\rid{VAL-3} & Verificar resultados cualitativa y cuantitativamente; demostrar cumplimiento de especificaciones. & Sección \ref{sec:trazabilidad} & \estPend \\
+\rid{VAL-4} & Validar bloques individuales antes de integrar. & Niveles de prueba, sección \ref{sec:validacion} & \estPend \\
+\rid{VAL-5} & Validar con señales, cargas, bancos de prueba o referencias controladas antes de las pruebas finales. & \todoo{banco de pruebas usado} & \estPend \\
+\rid{VAL-6} & Registrar evidencia: tablas, gráficos, mediciones, fotos, capturas de osciloscopio, archivos de datos o videos. & \ruta{ensayos/datos/}, \ruta{ensayos/informes/} & \estPend \\
+\rid{VAL-7} & Documentar fallas, iteraciones y decisiones de diseño. & \ruta{documentation/decisiones/}, sección \ref{sec:riesgos} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Bitácoras, laboratorio y presentaciones (BIT, LAB, PRE)}
+
+\begin{longtable}{L{1.4cm} L{6.93cm} L{4.87cm} L{1.78cm}}
+\caption{Bitácoras, laboratorio, presentaciones y conducta.}\label{tab:bit}\\
+\toprule
+\textbf{ID} & \textbf{Requisito (resumen)} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Requisito (resumen)} & \textbf{Cómo se cumple / evidencia} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{BIT-1} & Bitácora semanal de trabajo. & \ruta{documentation/bitacoras/} & \estPend \\
+\rid{BIT-2} & Debe incluir actividades, responsables, horas, decisiones técnicas, problemas, reuniones y próximos pasos. & Plantilla del repositorio & \estPend \\
+\rid{BIT-3} & Las bitácoras son evidencia formal de avance. & --- & \estPend \\
+\rid{BIT-4} & Bitácoras ausentes o incompletas afectan la nota. & Responsable rotativo: \todoo{} & \estPend \\
+\rid{LAB-1..8} & Uso del laboratorio, registro de ingreso/salida, solicitud y devolución de componentes, cuidado del puesto. & \ruta{gestion/inventario/} & \estPend \\
+\rid{PRE-1..6} & Contenido exigido en presentaciones inicial, intermedias y final; participación de todos los integrantes; evidencia de hardware y software. & \ruta{documentation/presentaciones/} & \estPend \\
+\rid{ETI-1..6} & Conducta, respeto, código de honor y cuidado de bienes. & --- & \estOk \\
+\bottomrule
+\end{longtable}

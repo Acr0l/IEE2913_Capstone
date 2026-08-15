@@ -1,0 +1,98 @@
+% =====================================================================
+%  Preámbulo: paquetes, estilos y macros propias.
+%  Las macros de abajo son las que dan formato uniforme a las tablas de
+%  requisitos, especificaciones y casos de prueba. Conviene leerlas antes
+%  de escribir una sección nueva.
+% =====================================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}   % agregar 'es-tabla' si se prefiere "Tabla" en vez de "Cuadro"
+\IfFileExists{lmodern.sty}{\usepackage{lmodern}}{}  % tipografía vectorial si está disponible
+\usepackage[a4paper,margin=2.4cm]{geometry}
+
+\usepackage{url}
+\usepackage{amsmath}
+\usepackage{amssymb}      % provee \square para las listas de verificación
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{caption}
+\usepackage{fancyhdr}
+\usepackage[hidelinks,colorlinks=true,linkcolor=azulPUC,citecolor=azulPUC,urlcolor=azulPUC]{hyperref}
+
+% ---------------------------------------------------------------------
+% Colores y marcas de estado
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{grisClaro}{gray}{0.93}
+\definecolor{rojoTodo}{RGB}{190,30,45}
+\definecolor{verdeOk}{RGB}{20,120,60}
+
+% Marca de contenido pendiente. Buscar "COMPLETAR" en el PDF para ver
+% todo lo que falta antes de una entrega.
+\makeatletter
+\newcommand{\todoo}[1]{%
+  \def\tmp@arg{#1}%
+  \ifx\tmp@arg\@empty
+    \textcolor{rojoTodo}{\textbf{[\,?\,]}}%          celda por completar
+  \else
+    \textcolor{rojoTodo}{\small\textbf{[#1]}}%        indicación de qué completar
+  \fi}
+\makeatother
+\newcommand{\nota}[1]{\textcolor{gray}{\small\textit{#1}}}
+
+% Estados de un requisito o de una prueba
+\newcommand{\estPend}{\textcolor{gray}{Pendiente}}
+\newcommand{\estProg}{\textcolor{azulPUC}{En progreso}}
+\newcommand{\estOk}{\textcolor{verdeOk}{Verificado}}
+\newcommand{\estFail}{\textcolor{rojoTodo}{No cumple}}
+\newcommand{\estNA}{N/A}
+
+% Identificadores: \rid{ECG-1} imprime el ID en monoespaciado.
+\newcommand{\rid}[1]{\texttt{#1}}
+
+% Rutas del repositorio: permiten corte de línea en las barras.
+\newcommand{\ruta}[1]{{\small\path{#1}}}
+
+% ---------------------------------------------------------------------
+% Tipos de columna para tablas de requisitos
+% ---------------------------------------------------------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+
+% ---------------------------------------------------------------------
+% Métodos de verificación (nomenclatura estándar de ingeniería de sistemas)
+%   I = Inspección · A = Análisis/cálculo · D = Demostración · E = Ensayo/medición
+% ---------------------------------------------------------------------
+\newcommand{\mvI}{I}
+\newcommand{\mvA}{A}
+\newcommand{\mvD}{D}
+\newcommand{\mvE}{E}
+
+% ---------------------------------------------------------------------
+% Encabezados
+% ---------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\nombreProyectoCorto}
+\fancyhead[R]{\small Requisitos y Validación --- v\versionDoc}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\emergencystretch=2em
+\sloppy
+
+\setlist[itemize]{itemsep=2pt,topsep=3pt}
+\setlist[enumerate]{itemsep=2pt,topsep=3pt}
+\captionsetup{font=small,labelfont=bf}
+\sisetup{detect-all,per-mode=symbol,output-decimal-marker={,}}

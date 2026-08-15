@@ -1,0 +1,60 @@
+% =====================================================================
+%  IEE2913 Diseño Eléctrico — Capstone
+%  Documento de Requisitos y Validación
+%  Proyecto: Holter cardiovascular y de presión arterial (no diagnóstico)
+%
+%  Compilar:  latexmk -pdf main.tex      (o simplemente: make)
+%
+%  Este archivo NO contiene texto: solo ensambla las secciones.
+%  Editar los archivos de secciones/ para evitar conflictos de merge.
+% =====================================================================
+\documentclass[11pt,a4paper]{article}
+
+\input{preambulo}
+\input{datos_proyecto}
+
+\begin{document}
+
+% ---------- Portada ----------
+\begin{titlepage}
+\centering
+\vspace*{2cm}
+{\Large\bfseries \nombreCurso\par}
+\vspace{0.5cm}
+{\large Escuela de Ingeniería \textemdash{} \nombreUniversidad\par}
+\vspace{2.5cm}
+{\Huge\bfseries Documento de Requisitos y Validación\par}
+\vspace{0.8cm}
+{\LARGE \nombreProyecto\par}
+\vspace{2.5cm}
+{\large\bfseries Grupo \numeroGrupo\par}
+\vspace{0.5cm}
+{\large \integrantes\par}
+\vfill
+{\large Versión \versionDoc{} \textemdash{} \fechaDoc\par}
+\vspace{0.5cm}
+{\small Estado del documento: \estadoDoc\par}
+\end{titlepage}
+
+% ---------- Control de cambios e índice ----------
+\input{secciones/00_control_cambios}
+\tableofcontents
+\newpage
+
+% ---------- Cuerpo ----------
+\input{secciones/01_introduccion}
+\input{secciones/02_alcance}
+\input{secciones/03_arquitectura}
+\input{secciones/04_requisitos_comunes}
+\input{secciones/05_requisitos_funcionales}
+\input{secciones/06_especificaciones}
+\input{secciones/07_plan_validacion}
+\input{secciones/08_trazabilidad}
+\input{secciones/09_riesgos}
+\input{secciones/10_anexos}
+
+% ---------- Bibliografía ----------
+\bibliographystyle{unsrt}
+\bibliography{bib/referencias}
+
+\end{document}

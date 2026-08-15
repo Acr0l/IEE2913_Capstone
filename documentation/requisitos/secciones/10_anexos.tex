@@ -1,0 +1,74 @@
+\appendix
+\section{Anexos}
+
+\subsection{Checklist previo al envío de PCB a fabricación}
+\label{sec:checklist-pcb}
+
+Requisito \rid{PCB-4}: la aprobación docente se pide con esta lista revisada, no
+antes. Marcar cada punto con el nombre de quien lo revisó.
+
+\begin{tabularx}{\textwidth}{L{0.8cm} X L{3.0cm}}
+\toprule
+& \textbf{Punto a verificar} & \textbf{Revisado por} \\
+\midrule
+$\square$ & ERC y DRC sin errores; reglas de diseño acordes al fabricante elegido. & \todoo{} \\
+$\square$ & Anchos de pista y vías dimensionados para la corriente de cada red (bomba, válvula, alimentación). & \todoo{} \\
+$\square$ & Separación eléctrica adecuada entre etapas y hacia la parte en contacto con el usuario. & \todoo{} \\
+$\square$ & Polaridad y orientación de conectores, batería, diodos y electrolíticos verificadas contra la hoja de datos. & \todoo{} \\
+$\square$ & Footprints verificados uno a uno contra la hoja de datos (no confiar en la librería). & \todoo{} \\
+$\square$ & Disipación: área de cobre y componentes térmicamente críticos identificados. & \todoo{} \\
+$\square$ & Retorno de corriente y plano de tierra revisados; separación analógica/digital justificada. & \todoo{} \\
+$\square$ & Puntos de prueba accesibles para cada señal que aparece en un ensayo \rid{VT-xx}. & \todoo{} \\
+$\square$ & Protecciones presentes: fusible, inversión de polaridad, limitación de corriente, ESD, retorno inductivo. & \todoo{} \\
+$\square$ & Serigrafía: grupo, nombre del bloque, versión y fecha (\rid{PCB-5}). & \todoo{} \\
+$\square$ & BOM cerrada, con stock confirmado y encapsulados soldables por el equipo. & \todoo{} \\
+$\square$ & Archivos de fabricación generados y revisados en un visor de gerbers. & \todoo{} \\
+$\square$ & Commit congelado y etiquetado; salidas guardadas en \ruta{hardware/salidas_fabricacion/vX.Y/}. & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Checklist previo a cada presentación}
+
+\begin{itemize}
+  \item Matriz de trazabilidad (sección \ref{sec:trazabilidad}) actualizada.
+  \item Cada demostración con su ficha \rid{VT-xx} escrita antes de la demo (\rid{PRE-3}).
+  \item Bitácoras al día (\rid{BIT-1}--\rid{BIT-4}).
+  \item Fallas e iteraciones documentadas, no omitidas (\rid{VAL-7}).
+  \item Evidencia de hardware y software, no solo diapositivas (\rid{PRE-6}).
+  \item Todos los integrantes preparados para responder sobre cualquier bloque (\rid{PRE-5}).
+  \item \texttt{make check} sin pendientes en las secciones comprometidas para esa entrega.
+\end{itemize}
+
+\subsection{Formato de los registros almacenados}
+
+\nota{Definir el formato ahora evita rehacer el procesamiento offline después.
+Debe permitir reconstruir la señal (\rid{OFF-1}) sin información externa.}
+
+\begin{tabularx}{\textwidth}{L{3.2cm} L{2.6cm} X}
+\toprule
+\textbf{Campo} & \textbf{Tipo / tamaño} & \textbf{Descripción} \\
+\midrule
+Cabecera & \todoo{} & \todoo{versión de formato, $f_s$, resolución, ganancia, fecha de inicio} \\
+Marca temporal & \todoo{} & \todoo{absoluta o relativa; resolución} \\
+Muestra ECG & \todoo{} & \todoo{crudo del ADC o convertido a unidades físicas} \\
+Muestra presión & \todoo{} & \todoo{} \\
+Eventos / alarmas & \todoo{} & \todoo{} \\
+Calidad de señal & \todoo{} & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Asignación de responsabilidades}
+
+\begin{tabularx}{\textwidth}{L{3.6cm} X L{3.2cm}}
+\toprule
+\textbf{Integrante} & \textbf{Bloques a cargo} & \textbf{Respaldo (backup)} \\
+\midrule
+\todoo{} & \todoo{} & \todoo{} \\
+\todoo{} & \todoo{} & \todoo{} \\
+\todoo{} & \todoo{} & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{Cada bloque debería tener un responsable y un respaldo: es la protección
+más barata contra el riesgo \rid{R-09}.}

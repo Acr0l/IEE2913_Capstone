@@ -1,0 +1,42 @@
+\section*{Control de cambios}
+\addcontentsline{toc}{section}{Control de cambios}
+
+\nota{Una fila por cada versión entregada o presentada. La versión del documento
+se cita en las presentaciones y en los informes de ensayo, de modo que siempre
+sea posible saber contra qué texto se evaluó un resultado.}
+
+\vspace{0.3cm}
+\begin{tabularx}{\textwidth}{L{1.6cm} L{2.4cm} L{3.2cm} X}
+\toprule
+\textbf{Versión} & \textbf{Fecha} & \textbf{Autor(es)} & \textbf{Cambios principales} \\
+\midrule
+0.1 & \todoo{fecha} & \todoo{autor} & Versión inicial: estructura del documento y requisitos transcritos del enunciado. \\
+\addlinespace
+ & & & \\
+\addlinespace
+ & & & \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.8cm}
+\section*{Cómo usar este documento}
+\addcontentsline{toc}{section}{Cómo usar este documento}
+
+\begin{enumerate}
+  \item \textbf{Los requisitos del enunciado no se editan.} Las secciones
+        \ref{sec:req-comunes} y \ref{sec:req-func} transcriben lo exigido por el
+        curso. Lo que el grupo agrega es la columna de \emph{especificación
+        derivada} (cómo se traduce ese requisito en un número medible) y la
+        columna de \emph{verificación} (qué prueba lo demuestra).
+  \item \textbf{Todo requisito termina en un número.} Un requisito que no puede
+        expresarse como una magnitud con criterio de aceptación no es verificable;
+        la sección \ref{sec:especificaciones} existe para forzar esa traducción.
+  \item \textbf{Toda especificación termina en una prueba.} La sección
+        \ref{sec:validacion} define los ensayos \rid{VT-xx} y la sección
+        \ref{sec:trazabilidad} cierra el ciclo requisito $\rightarrow$
+        especificación $\rightarrow$ prueba $\rightarrow$ evidencia.
+  \item \textbf{Buscar \texttt{COMPLETAR} en el PDF} (o ejecutar \texttt{make check})
+        para ver todo lo que falta antes de una entrega.
+\end{enumerate}
+
+\newpage

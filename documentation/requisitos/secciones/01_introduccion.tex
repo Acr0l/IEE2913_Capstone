@@ -1,0 +1,72 @@
+\section{Introducción}
+\label{sec:introduccion}
+
+\subsection{Contexto y motivación}
+
+\nota{Media página. Responder: por qué existe el problema, quién lo sufre y por
+qué el diseño electrónico propio es la parte difícil. Evitar copiar el enunciado
+literalmente: reescribirlo con las palabras del grupo y agregar al menos una
+referencia externa (prevalencia, práctica clínica, contexto local).}
+
+\todoo{contexto y motivación}
+
+\subsection{Objetivo general}
+
+Diseñar, construir y validar un sistema portátil de monitoreo cardiovascular no
+diagnóstico, alimentado por una batería de \SI{7.4}{\volt}, capaz de adquirir una
+señal cardiovascular durante \SI{24}{\hour}, almacenar los datos localmente,
+estimar la frecuencia cardíaca, comunicar eventos hacia un nodo cuidador/familiar
+y permitir el procesamiento digital offline de las señales \cite{enunciadoHolter}.
+
+\subsection{Objetivos específicos}
+
+\nota{Cada objetivo específico debe ser verificable y debe poder mapearse a uno o
+más bloques de la arquitectura. Un objetivo que no se puede medir es una
+intención, no un objetivo.}
+
+\begin{enumerate}
+  \item \todoo{objetivo del frontend analógico de ECG}
+  \item \todoo{objetivo del subsistema de presión}
+  \item \todoo{objetivo de adquisición, almacenamiento y autonomía}
+  \item \todoo{objetivo de comunicación y alarmas}
+  \item \todoo{objetivo de procesamiento offline}
+\end{enumerate}
+
+\subsection{Alcance no diagnóstico y postura de seguridad}
+
+El prototipo \textbf{no es un dispositivo médico} y no se utiliza para
+diagnosticar, tratar ni tomar decisiones clínicas. Toda referencia a normas de
+seguridad eléctrica (por ejemplo \cite{iec60601}) se usa como marco conceptual
+para el diseño de protecciones, no como declaración de cumplimiento normativo.
+Las pruebas con personas, si las hubiera, se realizan solo después de validar el
+sistema con señales de prueba, simuladores o referencias controladas.
+
+\subsection{Definiciones y acrónimos}
+
+\begin{tabularx}{\textwidth}{L{2.6cm} X}
+\toprule
+\textbf{Término} & \textbf{Definición} \\
+\midrule
+ECG & Electrocardiograma; registro de la actividad eléctrica cardíaca. \\
+Derivación & Par (o combinación) de electrodos que define la diferencia de potencial medida. \\
+Pico R & Deflexión de mayor amplitud del complejo QRS; base habitual para estimar la frecuencia cardíaca. \\
+FC & Frecuencia cardíaca, en latidos por minuto (lpm). \\
+PPG & Fotopletismografía; medición óptica del volumen de sangre pulsátil. \\
+Oscilometría & Método de estimación de presión arterial a partir de las oscilaciones de presión del brazalete. \\
+PAS / PAD / PAM & Presión arterial sistólica / diastólica / media. \\
+CMRR & Razón de rechazo de modo común de la etapa de amplificación. \\
+RTI & \emph{Referred to input}: magnitud (típicamente ruido) referida a la entrada del amplificador. \\
+Nodo Holter & Dispositivo portátil que porta el usuario. \\
+Nodo cuidador & Receptor fijo o móvil que recibe registros y alarmas. \\
+ACK & Confirmación de recepción de un mensaje o alarma. \\
+\todoo{término} & \todoo{definición} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Documentos de referencia}
+
+\begin{itemize}
+  \item Restricciones y entregables comunes del curso \cite{restriccionesIEE2913}.
+  \item Enunciado del proyecto \cite{enunciadoHolter}.
+  \item \todoo{hojas de datos de los componentes críticos, guardadas en documentation/data\-sheets/}
+\end{itemize}

@@ -1,0 +1,75 @@
+\section{Alcance, supuestos y restricciones}
+\label{sec:alcance}
+
+\subsection{Dentro y fuera del alcance}
+
+\begin{tabularx}{\textwidth}{X X}
+\toprule
+\textbf{Dentro del alcance} & \textbf{Fuera del alcance} \\
+\midrule
+Diseño del circuito de aplicación, PCB, filtros y protecciones del frontend cardiovascular. &
+Certificación clínica o uso diagnóstico del prototipo. \\
+\addlinespace
+Acondicionamiento y calibración del sensor de presión, control de bomba y válvula. &
+Uso de un monitor comercial de presión o de su electrónica interna (prohibido). \\
+\addlinespace
+Firmware de adquisición, almacenamiento, estados de operación y detección de fallas. &
+Estudios estadísticos de exactitud clínica frente a un patrón de oro médico. \\
+\addlinespace
+Enlace inalámbrico nodo Holter $\leftrightarrow$ nodo cuidador y dashboard local. &
+\todoo{lo que el grupo decida dejar fuera, con su justificación} \\
+\addlinespace
+Procesamiento offline de las señales almacenadas. & \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Supuestos de diseño}
+
+\nota{Un supuesto es algo que se da por cierto sin haberlo verificado todavía y
+que, si resulta falso, obliga a rediseñar. Escribirlos explícitamente es lo que
+permite detectar a tiempo cuál se cayó.}
+
+\begin{enumerate}
+  \item \todoo{p. ej. amplitud esperada de la señal en la entrada y su rango dinámico}
+  \item \todoo{p. ej. ancho de banda de interés y frecuencia de muestreo mínima aceptable}
+  \item \todoo{p. ej. condiciones ambientales y de uso durante las 24 h}
+  \item \todoo{p. ej. disponibilidad de componentes y plazos de fabricación de PCB}
+\end{enumerate}
+
+\subsection{Restricciones impuestas por el curso}
+
+\begin{itemize}
+  \item El prototipo final se monta en PCB; no se acepta protoboard (\rid{COM-1}).
+  \item No se permiten shields, módulos plug-and-play ni placas comerciales que
+        resuelvan el bloque central (\rid{COM-2}). Sí se permiten circuitos
+        integrados especializados, siempre que el grupo diseñe el circuito de
+        aplicación, la PCB, los filtros, las protecciones, el firmware y la
+        validación (\rid{COM-3}).
+  \item Específicos del proyecto: se permite usar front-ends biomédicos
+        (p.\,ej.\ AD8232) pero \textbf{no} módulos ni shields basados en ellos;
+        \textbf{no} se permite usar un monitor comercial de presión, su
+        electrónica interna, ni módulos que entreguen directamente PAS, PAD o FC;
+        \textbf{no} se permite usar el ECG del Laboratorio de Mediciones
+        Eléctricas \cite{enunciadoHolter}.
+  \item Máximo de referencia: cinco placas por grupo financiadas por el curso
+        (\rid{PCB-2}); iteraciones adicionales requieren justificación técnica
+        (\rid{PCB-3}).
+  \item Aprobación docente previa al envío a fabricación (\rid{PCB-4}).
+\end{itemize}
+
+\subsection{Nota sobre los identificadores}
+
+El enunciado del proyecto y el documento de restricciones comunes usan ambos el
+prefijo \rid{PRE-}: en el enunciado corresponde al subsistema de presión arterial
+y en las restricciones comunes a las presentaciones. Para evitar ambigüedad, en
+este documento se usa:
+
+\begin{itemize}
+  \item \rid{PRS-x} para los requisitos del subsistema de \textbf{presión arterial}
+        (\rid{PRE-1..5} del enunciado);
+  \item \rid{PRE-x} para los requisitos de \textbf{presentaciones} del documento
+        de restricciones comunes.
+\end{itemize}
+
+\nota{Dejar esta equivalencia visible evita discusiones en la revisión: cualquier
+lector puede mapear un ID de este documento al ID original del curso.}

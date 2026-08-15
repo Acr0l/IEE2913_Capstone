@@ -1,0 +1,24 @@
+# Normalización de fin de línea: el repo se edita desde Windows y Linux.
+* text=auto eol=lf
+
+*.bat  text eol=crlf
+*.ps1  text eol=crlf
+
+# Archivos de texto de KiCad: diff legible, sin conversiones raras.
+*.kicad_sym  text eol=lf
+*.kicad_sch  text eol=lf
+*.kicad_pcb  text eol=lf
+*.kicad_pro  text eol=lf
+*.net        text eol=lf
+
+# Binarios: nunca hacer merge automático.
+*.pdf        binary
+*.png        binary
+*.jpg        binary
+*.step       binary
+*.stp        binary
+*.stl        binary
+*.xlsx       binary
+
+# Si el repo crece por capturas de osciloscopio o modelos 3D, activar Git LFS:
+#   git lfs install && git lfs track "*.step" "*.stl" "*.png"

@@ -1,0 +1,100 @@
+\section{Matriz de trazabilidad}
+\label{sec:trazabilidad}
+
+Cierra el ciclo exigido por \rid{VAL-3}: cada requisito del enunciado apunta a la
+especificación que lo cuantifica, al ensayo que lo demuestra y a la evidencia
+concreta. Esta tabla es lo primero que conviene revisar antes de cada entrega:
+una fila sin ensayo asociado es un requisito que nadie está verificando.
+
+\vspace{0.3cm}
+\begin{longtable}{L{1.8cm} L{3.0cm} L{2.4cm} L{5.0cm} L{2.2cm}}
+\caption{Trazabilidad requisito $\rightarrow$ especificación $\rightarrow$ ensayo $\rightarrow$ evidencia.}\label{tab:trazabilidad}\\
+\toprule
+\textbf{Requisito} & \textbf{Especificación} & \textbf{Ensayo} & \textbf{Evidencia (ruta en el repositorio)} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Requisito} & \textbf{Especificación} & \textbf{Ensayo} & \textbf{Evidencia (ruta en el repositorio)} & \textbf{Estado} \\
+\midrule
+\endhead
+\multicolumn{5}{l}{\textit{Adquisición de ECG}}\\
+\rid{ECG-1} & \rid{ECGS-01}, \rid{ECGS-07} & \rid{VT-01} & \todoo{} & \estPend \\
+\rid{ECG-2} & \rid{ECGS-02}, \rid{ECGS-04}, \rid{ECGS-05} & \rid{VT-01}, \rid{VT-02} & \todoo{} & \estPend \\
+\rid{ECG-3} & \rid{ECGS-03}, \rid{ECGS-06}, \rid{ECGS-08} & \rid{VT-01} & \todoo{} & \estPend \\
+\rid{ECG-4} & \rid{ECGS-09} & \rid{VT-03} & \todoo{} & \estPend \\
+\rid{ECG-5} & \rid{ECGS-10} & \rid{VT-04} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Presión arterial}}\\
+\rid{PRS-1} & \rid{PRSS-01} & \rid{VT-05} & \todoo{} & \estPend \\
+\rid{PRS-2} & \rid{PRSS-04} & \rid{VT-05} & \todoo{} & \estPend \\
+\rid{PRS-3} & \rid{PRSS-03} & \rid{VT-05} & \todoo{} & \estPend \\
+\rid{PRS-4} & \rid{PRSS-02}, \rid{PRSS-05} & \rid{VT-06} & \todoo{} & \estPend \\
+\rid{PRS-5} & \rid{PRSS-06} & \rid{VT-07} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Procesamiento embebido y almacenamiento}}\\
+\rid{EMB-1} & \rid{SYS-06} & \rid{VT-10} & \todoo{} & \estPend \\
+\rid{EMB-2} & \rid{SYS-05} & \rid{VT-10} & \todoo{} & \estPend \\
+\rid{EMB-3} & --- & \rid{VT-12}, \rid{VT-15} & \todoo{} & \estPend \\
+\rid{EMB-4} & \rid{PRSS-02}, \rid{ECGS-10} & \rid{VT-04}, \rid{VT-09} & \todoo{} & \estPend \\
+\rid{EMB-5} & \rid{PRSS-07} & \rid{VT-06}, \rid{VT-09} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Alimentación y seguridad}}\\
+\rid{PWR-1} & \rid{SYS-01}, \rid{SYS-04} & \rid{VT-08} & \todoo{} & \estPend \\
+\rid{PWR-2} & \todoo{} & \rid{VT-08} & \todoo{} & \estPend \\
+\rid{PWR-3} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-4} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-5} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-6} & \todoo{} & \rid{VT-09} & \todoo{} & \estPend \\
+\rid{PWR-7} & \rid{SYS-02}, \rid{SYS-03} & \rid{VT-08} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Monitoreo y comunicación}}\\
+\rid{MON-1} & \rid{COMS-05} & \rid{VT-14} & \todoo{} & \estPend \\
+\rid{MON-2} & --- & \rid{VT-14} & \todoo{} & \estPend \\
+\rid{MON-3} & \rid{COMS-01} & \rid{VT-11} & \todoo{} & \estPend \\
+\rid{MON-4} & \rid{COMS-02} & \rid{VT-11} & \todoo{} & \estPend \\
+\rid{MON-5} & \rid{COMS-03} & \rid{VT-12} & \todoo{} & \estPend \\
+\rid{MON-6} & \rid{COMS-06} & \rid{VT-12} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Alarmas}}\\
+\rid{ALM-1} & \rid{COMS-07} & \rid{VT-13} & \todoo{} & \estPend \\
+\rid{ALM-2} & \rid{COMS-07} & \rid{VT-13} & \todoo{} & \estPend \\
+\rid{ALM-3} & \todoo{} & \rid{VT-13} & \todoo{} & \estPend \\
+\rid{ALM-4} & \rid{COMS-04} & \rid{VT-13} & \todoo{} & \estPend \\
+\rid{ALM-5} & \todoo{} & \rid{VT-13} & \todoo{} & \estPend \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Procesamiento offline}}\\
+\rid{OFF-1} & --- & \rid{VT-15} & \todoo{} & \estPend \\
+\rid{OFF-2} & \rid{OFFS-01}, \rid{OFFS-02} & \rid{VT-15} & \todoo{} & \estPend \\
+\rid{OFF-3} & \rid{OFFS-03} & \rid{VT-15} & \todoo{} & \estPend \\
+\rid{OFF-4} & \rid{OFFS-04} & \rid{VT-15} & \todoo{} & \estPend \\
+\rid{OFF-5} & --- & \rid{VT-15} & \todoo{} & \estPend \\
+\rid{OFF-6} & \rid{OFFS-05} & \rid{VT-15} & \todoo{} & \estPend \\
+\bottomrule
+\end{longtable}
+
+\vspace{0.3cm}
+\nota{Las asociaciones ensayo--requisito de arriba son una propuesta inicial
+coherente con la matriz de la sección \ref{sec:validacion}; el grupo debe
+revisarlas, corregirlas y completar las celdas vacías. Al menos tres filas
+(\rid{PWR-3}, \rid{PWR-4}, \rid{PWR-5}) todavía no tienen ensayo asignado: son
+requisitos de seguridad eléctrica y decidir cómo se demuestran es parte del
+trabajo de diseño.}
+
+\subsection{Resumen de cumplimiento}
+
+\begin{tabularx}{\textwidth}{L{5.0cm} C{2.6cm} C{2.6cm} X}
+\toprule
+\textbf{Grupo de requisitos} & \textbf{Total} & \textbf{Verificados} & \textbf{Comentario} \\
+\midrule
+ECG & 5 & \todoo{} & \\
+Presión (PRS) & 5 & \todoo{} & \\
+Embebido (EMB) & 5 & \todoo{} & \\
+Alimentación (PWR) & 7 & \todoo{} & \\
+Monitoreo (MON) & 6 & \todoo{} & \\
+Alarmas (ALM) & 5 & \todoo{} & \\
+Offline (OFF) & 6 & \todoo{} & \\
+Comunes (COM/PCB/VAL) & 19 & \todoo{} & \\
+\midrule
+\textbf{Total} & \textbf{58} & \todoo{} & \\
+\bottomrule
+\end{tabularx}

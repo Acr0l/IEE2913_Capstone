@@ -1,0 +1,91 @@
+\section{Arquitectura del sistema}
+\label{sec:arquitectura}
+
+\subsection{Diagrama de bloques}
+
+\nota{Exportar el diagrama a \ruta{figuras/diagrama_bloques.pdf} (vectorial, no
+captura de pantalla). Debe mostrar: bloques, sentido de las señales, dominios de
+alimentación, fronteras de aislación y el punto donde cada requisito se hace
+visible. Un diagrama que no permite ubicar dónde vive cada requisito todavía no
+está terminado.}
+
+\begin{figure}[H]
+\centering
+% \includegraphics[width=\textwidth]{figuras/diagrama_bloques.pdf}
+\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering \todoo{diagrama de bloques del sistema}}}
+\caption{Arquitectura general del \nombreProyectoCorto.}
+\label{fig:bloques}
+\end{figure}
+
+\subsection{Descripción de los bloques}
+
+\begin{tabularx}{\textwidth}{L{3.2cm} X L{2.6cm}}
+\toprule
+\textbf{Bloque} & \textbf{Función y decisiones de diseño principales} & \textbf{Responsable} \\
+\midrule
+Frontend ECG & Red de entrada, protección, polarización, referencia, amplificación y filtrado analógico previo al ADC. & \todoo{quién} \\
+\addlinespace
+Subsistema de presión & Sensor, acondicionamiento, control de bomba y válvula, secuencia de inflado/desinflado. & \todoo{quién} \\
+\addlinespace
+Adquisición y control & Muestreo, marca temporal, máquina de estados, detección de fallas, almacenamiento. & \todoo{quién} \\
+\addlinespace
+Alimentación & Batería \SI{7.4}{\volt}, regulación de las etapas analógica, digital y de actuadores, protecciones, apagado seguro. & \todoo{quién} \\
+\addlinespace
+Comunicación & Enlace con dashboard local y con nodo cuidador, descarga de registros pendientes, ACK de alarmas. & \todoo{quién} \\
+\addlinespace
+Nodo cuidador & Recepción, almacenamiento y presentación de alarmas y registros. & \todoo{quién} \\
+\addlinespace
+Procesamiento offline & Reconstrucción de la señal, filtrado digital, detección de eventos y métricas. & \todoo{quién} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Interfaces entre bloques}
+
+\nota{Esta tabla es la que evita el problema clásico de integración: dos bloques
+que funcionan por separado y no se entienden entre sí. Cada fila debe quedar
+cerrada \emph{antes} de rutear la PCB.}
+
+\begin{tabularx}{\textwidth}{L{1.6cm} L{3.4cm} L{2.6cm} X}
+\toprule
+\textbf{ID} & \textbf{Entre} & \textbf{Tipo / protocolo} & \textbf{Rango, niveles y notas} \\
+\midrule
+\rid{IF-1} & Frontend ECG $\rightarrow$ ADC & Analógica & \todoo{rango de tensión, impedancia, ancho de banda} \\
+\rid{IF-2} & Sensor presión $\rightarrow$ ADC & Analógica & \todoo{rango, offset, sensibilidad} \\
+\rid{IF-3} & MCU $\rightarrow$ bomba/válvula & Digital + potencia & \todoo{niveles, corriente, protección de retorno inductivo} \\
+\rid{IF-4} & MCU $\leftrightarrow$ almacenamiento & \todoo{SPI/SDIO/otro} & \todoo{velocidad, formato de registro} \\
+\rid{IF-5} & Nodo Holter $\leftrightarrow$ nodo cuidador & \todoo{BLE / WiFi / ESP-NOW} & \todoo{formato de trama, tasa, reintentos, ACK} \\
+\rid{IF-6} & Nodo Holter $\rightarrow$ dashboard & \todoo{protocolo} & \todoo{variables y frecuencia de refresco} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{\rid{COM-7} exige que toda comunicación entre subsistemas use un protocolo
+definido, documentado y validado experimentalmente: cada fila con protocolo debe
+tener su propio caso de prueba en la sección \ref{sec:validacion}.}
+
+\subsection{Estados de operación}
+
+Requisito \rid{EMB-5}. Completar la tabla y adjuntar el diagrama de estados en
+\ruta{figuras/maquina_estados.pdf}.
+
+\begin{tabularx}{\textwidth}{L{3.2cm} X L{4.2cm}}
+\toprule
+\textbf{Estado} & \textbf{Qué ocurre en él} & \textbf{Transiciones (evento $\rightarrow$ destino)} \\
+\midrule
+Reposo & \todoo{} & \todoo{} \\
+Adquisición de ECG & \todoo{} & \todoo{} \\
+Medición de presión & \todoo{} & \todoo{} \\
+Descarga del brazalete & \todoo{} & \todoo{} \\
+Falla & \todoo{} & \todoo{} \\
+Apagado seguro & \todoo{} & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Particionado hardware / firmware / software}
+
+\nota{Indicar qué se resuelve en analógico, qué en firmware y qué en el
+procesamiento offline, y por qué. Ejemplo de pregunta a responder de forma
+explícita: ¿qué parte del filtrado ocurre antes del ADC y qué parte después, y
+qué obliga a esa división?}
+
+\todoo{justificación del particionado}

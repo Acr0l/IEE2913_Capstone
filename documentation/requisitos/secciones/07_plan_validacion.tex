@@ -1,0 +1,166 @@
+\section{Plan de validación}
+\label{sec:validacion}
+
+\subsection{Estrategia}
+
+La validación sigue el orden exigido por \rid{VAL-4} y \rid{VAL-5}: primero
+bloques aislados contra referencias controladas, después integración, y solo al
+final el sistema completo.
+
+\begin{tabularx}{\textwidth}{L{2.2cm} L{4.2cm} X}
+\toprule
+\textbf{Nivel} & \textbf{Qué se valida} & \textbf{Referencia contra la que se compara} \\
+\midrule
+N1 & Componente / etapa (amplificador, filtro, regulador, driver de bomba) & Generador de señales, fuente, carga electrónica, cálculo teórico \\
+N2 & Bloque funcional (canal de ECG completo, lazo de presión, enlace de radio) & Señal de prueba conocida, manómetro de referencia, contador de paquetes \\
+N3 & Integración de dos o más bloques & Escenario guionado con entradas conocidas \\
+N4 & Sistema completo, incluida la demostración mínima final & Perfil de \SI{24}{\hour} y escenarios de falla provocada \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{Regla práctica: ningún bloque sube de nivel mientras tenga un ensayo N1/N2
+en estado \estFail{} o \estPend. Es la forma barata de no depurar tres errores a
+la vez sobre la placa integrada.}
+
+\subsection{Banco de pruebas e instrumentos}
+
+\begin{tabularx}{\textwidth}{L{4.6cm} X L{3.2cm}}
+\toprule
+\textbf{Instrumento / recurso} & \textbf{Uso en el proyecto} & \textbf{Disponibilidad} \\
+\midrule
+Osciloscopio & \todoo{} & \todoo{} \\
+Generador de señales / simulador de ECG & \todoo{} & \todoo{} \\
+Multímetro y fuente de laboratorio & \todoo{} & \todoo{} \\
+Manómetro de referencia & \todoo{} & \todoo{} \\
+Carga electrónica o resistiva & \todoo{} & \todoo{} \\
+Analizador lógico & \todoo{} & \todoo{} \\
+\todoo{otro} & \todoo{} & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{No se permite usar el ECG del Laboratorio de Mediciones Eléctricas
+\cite{enunciadoHolter}: definir desde ya con qué fuente de señal controlada se
+reemplaza (divisor atenuador desde un generador, simulador propio, señal
+grabada reproducida por DAC, etc.) y validar esa fuente antes de usarla como
+referencia.}
+
+\subsection{Matriz de ensayos}
+
+\begin{longtable}{L{1.5cm} L{6.2cm} L{1.3cm} L{3.0cm} L{1.6cm}}
+\caption{Matriz de ensayos planificados.}\label{tab:matriz-ensayos}\\
+\toprule
+\textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Requisitos cubiertos} & \textbf{Estado} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Requisitos cubiertos} & \textbf{Estado} \\
+\midrule
+\endhead
+\rid{VT-01} & Respuesta en frecuencia y ganancia de la cadena analógica de ECG & N2 & \rid{ECG-2}, \rid{ECG-3} & \estPend \\
+\rid{VT-02} & CMRR y rechazo de interferencia de red & N2 & \rid{ECG-2} & \estPend \\
+\rid{VT-03} & Estimación de FC frente a señal de referencia de frecuencia conocida & N2 & \rid{ECG-4} & \estPend \\
+\rid{VT-04} & Detección de electrodo desconectado, saturación y ruido excesivo & N2 & \rid{ECG-5}, \rid{EMB-4} & \estPend \\
+\rid{VT-05} & Calibración del sensor de presión contra manómetro & N2 & \rid{PRS-2}, \rid{PRS-3} & \estPend \\
+\rid{VT-06} & Secuencia de inflado/desinflado y límite de presión máxima & N2 & \rid{PRS-4}, \rid{EMB-5} & \estPend \\
+\rid{VT-07} & Estimación de PAM/PAS/PAD a partir de las oscilaciones & N3 & \rid{PRS-5} & \estPend \\
+\rid{VT-08} & Consumo por estado y estimación de autonomía & N3 & \rid{PWR-3}, \rid{PWR-7} & \estPend \\
+\rid{VT-09} & Apagado seguro ante batería baja y ante falla crítica & N3 & \rid{PWR-6}, \rid{EMB-5} & \estPend \\
+\rid{VT-10} & Integridad del registro y marca temporal en sesión larga & N4 & \rid{EMB-1}, \rid{EMB-2}, \rid{SYS-06} & \estPend \\
+\rid{VT-11} & Enlace con nodo cuidador: alcance, descubrimiento y reconexión & N3 & \rid{MON-3}, \rid{MON-4} & \estPend \\
+\rid{VT-12} & Descarga automática de registros pendientes tras pérdida de enlace & N3 & \rid{MON-5}, \rid{MON-6} & \estPend \\
+\rid{VT-13} & Alarma fisiológica experimental y alarma técnica con ACK & N3 & \rid{ALM-1}--\rid{ALM-5} & \estPend \\
+\rid{VT-14} & Dashboard: variables mostradas y tasa de refresco & N3 & \rid{MON-1}, \rid{MON-2} & \estPend \\
+\rid{VT-15} & Procesamiento offline: filtrado, detección y métricas & N4 & \rid{OFF-1}--\rid{OFF-6} & \estPend \\
+\rid{VT-16} & Ensayo de \SI{24}{\hour} completo (demostración mínima final) & N4 & Sección \ref{sec:demo-minima} & \estPend \\
+\todoo{VT-xx} & \todoo{ensayos adicionales que el grupo identifique} & & & \estPend \\
+\bottomrule
+\end{longtable}
+
+\subsection{Plantilla de ficha de ensayo}
+
+Cada ensayo tiene su ficha. Copiar este bloque, cambiar el ID y completar. La
+ficha se escribe \textbf{antes} de ejecutar el ensayo: eso es exactamente lo que
+piden \rid{VAL-2} y \rid{PRE-3} (declarar qué se quiere demostrar, qué se mide y
+cuál es el criterio de éxito \emph{antes} de mostrar el resultado).
+
+\vspace{0.3cm}
+\begin{tabularx}{\textwidth}{L{3.4cm} X}
+\toprule
+\multicolumn{2}{l}{\textbf{\rid{VT-01} --- Respuesta en frecuencia y ganancia de la cadena analógica de ECG}} \\
+\midrule
+Objetivo & Demostrar que la cadena analógica entrega la ganancia y el ancho de banda especificados en \rid{ECGS-02} y \rid{ECGS-03}. \\
+Requisitos cubiertos & \rid{ECG-2}, \rid{ECG-3}; especificaciones \rid{ECGS-02}, \rid{ECGS-03}, \rid{ECGS-08}. \\
+Montaje & \todoo{diagrama del montaje, atenuador de entrada, puntos de medición, instrumentos y sus ajustes} \\
+Procedimiento & \todoo{pasos numerados, reproducibles por otro integrante sin explicación verbal} \\
+Variable medida & \todoo{p. ej. amplitud de salida vs. frecuencia de entrada} \\
+Criterio de aceptación & \todoo{condición numérica explícita que decide aprobado / no aprobado} \\
+Evidencia esperada & \todoo{archivo de datos, captura, gráfico; ruta en \ruta{ensayos/}} \\
+Ejecutado por / fecha & \todoo{} \\
+Resultado & \estPend \\
+Observaciones & \todoo{desviaciones, fallas encontradas, acciones correctivas (\rid{VAL-7})} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\begin{tabularx}{\textwidth}{L{3.4cm} X}
+\toprule
+\multicolumn{2}{l}{\textbf{\rid{VT-05} --- Calibración del sensor de presión contra manómetro}} \\
+\midrule
+Objetivo & \todoo{} \\
+Requisitos cubiertos & \rid{PRS-2}, \rid{PRS-3}; especificaciones \rid{PRSS-03}, \rid{PRSS-04}. \\
+Montaje & \todoo{} \\
+Procedimiento & \todoo{incluir número de puntos de calibración, rango barrido y repeticiones} \\
+Variable medida & \todoo{} \\
+Criterio de aceptación & \todoo{error máximo admisible y sobre qué rango} \\
+Evidencia esperada & \todoo{} \\
+Ejecutado por / fecha & \todoo{} \\
+Resultado & \estPend \\
+Observaciones & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.6cm}
+\begin{tabularx}{\textwidth}{L{3.4cm} X}
+\toprule
+\multicolumn{2}{l}{\textbf{\rid{VT-xx} --- \todoo{título del ensayo}}} \\
+\midrule
+Objetivo & \todoo{} \\
+Requisitos cubiertos & \todoo{} \\
+Montaje & \todoo{} \\
+Procedimiento & \todoo{} \\
+Variable medida & \todoo{} \\
+Criterio de aceptación & \todoo{} \\
+Evidencia esperada & \todoo{} \\
+Ejecutado por / fecha & \todoo{} \\
+Resultado & \estPend \\
+Observaciones & \todoo{} \\
+\bottomrule
+\end{tabularx}
+
+\subsection{Registro de evidencia}
+
+Requisito \rid{VAL-6}. Convención del repositorio:
+
+\begin{itemize}
+  \item Datos crudos: \ruta{ensayos/datos/AAAAMMDD_VT-xx_<descripcion>.csv}, nunca editados a mano.
+  \item Script que los procesa: \ruta{ensayos/scripts/vt_xx_*.py}, versionado junto con los datos.
+  \item Informe del ensayo: \ruta{ensayos/informes/VT-xx.md}, con la ficha completada, el gráfico y el veredicto.
+  \item Toda figura del informe debe poder regenerarse ejecutando el script sobre el dato crudo.
+\end{itemize}
+
+\subsection{Gestión de fallas e iteraciones}
+
+Requisito \rid{VAL-7}. Cuando un ensayo resulta \estFail:
+
+\begin{enumerate}
+  \item Registrar el resultado tal cual, sin corregir la ficha original.
+  \item Abrir una entrada en \ruta{documentation/decisiones/} (ADR) con la hipótesis de causa, la alternativa elegida y las descartadas.
+  \item Anotar la falla y la acción en la bitácora semanal (\rid{BIT-2}).
+  \item Reejecutar el ensayo con un nuevo número de corrida, conservando la evidencia anterior.
+\end{enumerate}
+
+\nota{Ocultar fallas relevantes o no reportar cambios importantes afecta la
+evaluación (\rid{VAL-7}). Un ensayo fallido bien documentado suma; uno oculto
+resta dos veces.}
