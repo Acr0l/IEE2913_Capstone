@@ -1,0 +1,271 @@
+% =====================================================================
+%  Diagrama de bloques — Nivel medio (detallado, dominio Holter)
+%  Proyecto: Holter cardiovascular y de presión arterial — IEE2913
+%
+%  Fuente: gestion/actas/DB_M_v1.png (boceto original)
+%  Compilar: pdflatex block_diagram_medio.tex
+%
+%  Cada arco de datos indica su tipo/protocolo de comunicación
+%  (I2C, UART, SPI, señal analógica con su multiplicidad, o GPIO
+%  para líneas de control todo/nada de los MOSFET de potencia).
+% =====================================================================
+\documentclass[tikz,border=6pt]{standalone}
+
+\usetikzlibrary{positioning, arrows.meta, calc, fit, backgrounds, shapes.geometric}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------------
+% Paleta (coherente con documentation/requisitos/preambulo.tex)
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{colAnalog}{RGB}{221,235,247}   % front-end / analógico
+\definecolor{colProc}{RGB}{233,233,233}     % procesamiento / MCU / memoria
+\definecolor{colPower}{RGB}{252,232,204}    % alimentación
+\definecolor{colComm}{RGB}{221,240,222}     % comunicaciones
+\definecolor{colActuator}{RGB}{248,214,214} % actuadores (bomba, solenoide)
+\definecolor{colProtect}{RGB}{245,245,245}  % bloques de protección
+\definecolor{powerLine}{RGB}{196,120,20}
+\definecolor{gpioLine}{RGB}{120,120,120}
+
+\begin{document}
+\begin{tikzpicture}[
+  font=\sffamily,
+  >=Latex,
+  block/.style={draw, thick, rounded corners=2pt, minimum height=0.9cm,
+      minimum width=2.2cm, align=center, font=\sffamily\small, inner sep=3pt},
+  analogblk/.style={block, fill=colAnalog},
+  procblk/.style={block, fill=colProc},
+  powerblk/.style={block, fill=colPower},
+  commblk/.style={block, fill=colComm},
+  actuatorblk/.style={block, fill=colActuator},
+  protectblk/.style={block, fill=colProtect, minimum height=0.7cm, font=\sffamily\scriptsize},
+  frame/.style={draw, azulPUC, thick, rounded corners=6pt, inner sep=0pt},
+  frametitle/.style={font=\sffamily\bfseries\small, fill=azulPUC, text=white,
+      rounded corners=3pt, inner sep=3pt, anchor=south west},
+  data/.style={-{Latex[length=2.2mm]}, thick, black},
+  bidata/.style={{Latex[length=2.2mm]}-{Latex[length=2.2mm]}, thick, black},
+  power/.style={-{Latex[length=2.2mm]}, thick, powerLine},
+  gpio/.style={-{Latex[length=2.0mm]}, thick, gpioLine, dash pattern=on 3pt off 2pt},
+  lbl/.style={font=\sffamily\scriptsize, fill=white, inner sep=1pt},
+  ]
+
+  % =====================================================================
+  % CADENA ECG
+  % =====================================================================
+  \node[analogblk] (electrodos) at (1.2,17.4) {Electrodos};
+  \node[analogblk] (protecg) at (1.2,16.0) {Protecciones};
+  \node[analogblk] (ad8232) at (1.2,14.6) {AD8232};
+  \draw[data] (electrodos.south) -- (protecg.north);
+  \draw[data] (protecg.south) -- (ad8232.north);
+
+  \begin{scope}[on background layer]
+    \node[frame, fit=(electrodos)(protecg)(ad8232), inner sep=8pt] (ecgFrame) {};
+  \end{scope}
+  \node[frametitle] at ($(ecgFrame.north west)+(0,0.06)$) {ECG};
+
+  % =====================================================================
+  % ACELERÓMETRO, RTC, MEDICIÓN DE BATERÍA
+  % =====================================================================
+  \node[analogblk, minimum width=2.0cm] (adxl345) at (4.7,15.3) {ADXL345\\\scriptsize acelerómetro};
+  \node[procblk, minimum width=1.8cm] (rtc) at (4.7,12.9) {RTC\\\scriptsize DS3231};
+  \node[analogblk, minimum width=1.8cm] (divisor) at (4.7,10.5) {Divisor};
+  \node[powerblk, minimum width=1.8cm, minimum height=0.7cm] (mosfetbatt) at (4.7,9.0) {MOSFET};
+  \draw[data] (mosfetbatt.north) -- (divisor.south);
+  \node[lbl] at ($(ecgFrame.north east)!0.5!(adxl345.south)+(0,-2.6)$) {};
+
+  % =====================================================================
+  % SENSOR DE PRESIÓN Y ACONDICIONAMIENTO
+  % =====================================================================
+  \node[analogblk, minimum width=2.6cm] (mps20n) at (9.2,17.4) {MPS20N0040D};
+  \node[analogblk, minimum width=2.4cm, minimum height=1.1cm] (aconddc) at (7.8,15.1)
+  {Acondicionamiento\\\scriptsize ruta DC};
+  \node[analogblk, minimum width=2.4cm, minimum height=1.1cm] (condac) at (10.8,15.1)
+  {Acondicionamiento\\\scriptsize ruta AC};
+  \draw[data] (mps20n.south) -- ++(0,-0.35) -| (aconddc.north)
+  node[lbl, pos=0.35] {Ruta DC};
+  \draw[data] (mps20n.south) -- ++(0,-0.35) -| (condac.north)
+  node[lbl, pos=0.35] {Ruta AC};
+
+  % =====================================================================
+  % MCU (núcleo central)
+  % =====================================================================
+  \node[procblk, minimum width=2.4cm, minimum height=2.6cm] (mcu) at (15.2,12.6) {MCU};
+
+  % =====================================================================
+  % ALMACENAMIENTO Y COMUNICACIÓN INALÁMBRICA
+  % =====================================================================
+  \node[procblk, minimum width=2.2cm] (microsd) at (19.3,15.1) {MicroSD};
+  \node[commblk, minimum width=2.2cm, minimum height=1.1cm] (mltbt05) at (19.3,13.1)
+  {MLT-BT05\\\scriptsize Bluetooth};
+
+  % =====================================================================
+  % HMI
+  % =====================================================================
+  \node[procblk, minimum width=2.4cm] (hmi) at (15.2,9.1) {HMI};
+
+  % =====================================================================
+  % SUBSISTEMA DE PRESIÓN — ACTUACIÓN
+  % =====================================================================
+  \node[actuatorblk, minimum width=1.8cm] (bomba) at (22.2,17.4) {Bomba};
+  \node[protectblk] (protbomba) at (22.2,16.0) {Protecciones};
+  \node[powerblk, minimum height=0.7cm] (mosfetbomba) at (22.2,14.6) {MOSFET};
+  \draw[data] (mosfetbomba.north) -- (protbomba.south);
+  \draw[data] (protbomba.north) -- (bomba.south);
+
+  \node[actuatorblk, minimum width=1.8cm] (solenoide) at (25.4,17.4) {Solenoide};
+  \node[protectblk] (protsol) at (25.4,16.0) {Protecciones};
+  \node[powerblk, minimum height=0.7cm] (mosfetsol) at (25.4,14.6) {MOSFET};
+  \draw[data] (mosfetsol.north) -- (protsol.south);
+  \draw[data] (protsol.north) -- (solenoide.south);
+
+  \node[powerblk, minimum height=0.7cm] (mosfetsens) at (28.6,17.4) {MOSFET};
+  % Alimentación del sensor de presión: MOSFET arriba de todo, cruza por
+  % encima de Bomba/Solenoide (fuera de sus cajas) y entra a MPS20N0040D por el norte.
+  \draw[power] (mosfetsens.north) -- ++(0,0.9) -| (mps20n.north)
+  node[lbl, pos=0.42, above] {alim. sensor};
+
+  \node[protectblk, minimum width=6.2cm] (protbig) at (23.8,11.6) {Protecciones (distribución de potencia)};
+
+  % Potencia MOSFET bomba / MOSFET solenoide: entran por el sur (desde protbig)
+  \draw[power] (protbig.north) ++(-1.6,0) coordinate (pb1) -- (pb1 |- mosfetbomba.south) -- (mosfetbomba.south);
+  \draw[power] (protbig.north) ++(1.6,0) coordinate (pb2) -- (pb2 |- mosfetsol.south) -- (mosfetsol.south);
+  % Potencia MOSFET sensor: entra por el oeste, rodeando la columna de Solenoide
+  \coordinate (senspwr) at ($(protbig.north)+(2.8,0)$);
+  \draw[power] (senspwr) -- (senspwr |- mosfetsens.west) -- (mosfetsens.west);
+
+  % Corredor de control GPIO (MCU -> los tres MOSFET de potencia de Presión),
+  % pasa por debajo de MOSFET bomba/solenoide y por encima de MLT-BT05.
+  \coordinate (gpioexit) at ($(mcu.east)+(0,1.2)$);
+  \coordinate (gpiorail) at (16.9,13.85);
+  \draw[gpio] (gpioexit) -| (gpiorail);
+  \draw[gpio] (gpiorail) -- (28.6,13.85) -- (mosfetsens.south)
+  node[lbl, pos=0.4, above] {GPIO};
+  \draw[gpio] (21.7,13.85) -- ($(mosfetbomba.south)+(-0.5,0)$);
+  \draw[gpio] (24.9,13.85) -- ($(mosfetsol.south)+(-0.5,0)$);
+
+  \begin{scope}[on background layer]
+    \node[frame, fit=(mps20n)(aconddc)(condac)(bomba)(protbomba)(mosfetbomba)
+      (solenoide)(protsol)(mosfetsol)(mosfetsens)(protbig),
+      inner sep=10pt] (presionFrame) {};
+  \end{scope}
+  \node[frametitle] at ($(presionFrame.north west)+(0,0.06)$) {Presión};
+
+  % =====================================================================
+  % ÁRBOL DE ALIMENTACIÓN
+  % =====================================================================
+  \node[powerblk, minimum height=0.8cm] (mosfet8v) at (21.6,9.9) {MOSFET};
+  \node[powerblk] (buck8v) at (21.6,8.3) {Buck 8\,V};
+  \node[powerblk] (ldo3v3) at (26.0,8.3) {LDO 3,3\,V};
+  \node[powerblk] (buck3v3) at (13.6,8.3) {Buck 3,3\,V};
+  \node[powerblk, minimum width=3.2cm] (bmsprot) at (17.6,6.1) {BMS + protecciones};
+  \node[powerblk] (baterias) at (15.2,4.3) {Baterías};
+  \node[powerblk] (usbc) at (20.0,4.3) {USB-C};
+
+  \draw[power] (baterias.north) -- ($(baterias.north)+(0,0.5)$) -| ($(bmsprot.south)+(-0.5,0)$);
+  \draw[power] (usbc.north) -- ($(usbc.north)+(0,0.5)$) -| ($(bmsprot.south)+(0.5,0)$);
+  \draw[power] (bmsprot.north) -- ++(0,0.55) coordinate (prail)
+  node[lbl, pos=1, above right] {};
+  \draw[power] (prail) -| (buck3v3.south) node[lbl, pos=0.55, above] {3,3\,V};
+  \draw[power] (prail) -| (buck8v.south);
+  \draw[power] (prail) -| (ldo3v3.south);
+  \draw[power] (buck8v.north) -- (mosfet8v.south) node[lbl, midway, right] {8\,V};
+  \draw[power] (mosfet8v.north) -- ++(0,0.5) -| (protbig.south);
+  \node[lbl] at ($(mosfet8v.north)+(0,0.65)$) {8\,V conmutados};
+  \draw[power] (ldo3v3.north) -- ++(0,1.1) -| ($(protbig.south)+(1.2,0)$);
+  \node[lbl] at ($(ldo3v3.north)+(0,0.65)$) {3,3\,V};
+
+  % Rail digital de 3,3 V (VDD / VDDA) hacia el núcleo de procesamiento
+  \coordinate (drail) at (13.6,10.4);
+  \draw[power] (buck3v3.north) -- (drail);
+  \draw[power] (drail) -| ($(mcu.south)+(-0.7,0)$);
+  \node[lbl, anchor=east] at ($(mcu.south)+(-0.85,-0.5)$) {VDD / VDDA};
+  \draw[power] (drail) -- (drail -| hmi.west) |- (hmi.west);
+  \draw[power] (drail) -- (0.2,10.4) |- (protecg.west);
+  \draw[power] (drail) -- (0.2,10.4) |- (ad8232.west);
+  \draw[power] (drail) -- (3.0,10.4) |- (adxl345.south);
+  \draw[power] (drail) -- (3.0,10.4) |- (rtc.south);
+  \draw[power] (drail) -- (drail |- mosfetbatt.south) -- (mosfetbatt.south);
+  \draw[power] (drail) -| (microsd.south);
+  \draw[power] (drail) -| (mltbt05.south);
+
+  % =====================================================================
+  % BUSES DE DATOS HACIA / DESDE EL MCU
+  % =====================================================================
+  % AD8232 -> MCU: 2x analógica
+  \draw[bidata] (ad8232.east) -- ++(0.6,0) |- ($(mcu.west)+(0,0.9)$)
+  node[lbl, pos=0.5, above] {2$\times$ analógica};
+
+  % ADXL345 -> MCU: I2C (bus compartido con RTC)
+  \draw[bidata] (adxl345.east) -- ++(0.9,0) |- ($(mcu.west)+(0,0.5)$)
+  node[lbl, pos=0.55, above] {I2C};
+
+  % RTC -> MCU: I2C
+  \draw[bidata] (rtc.east) -- ++(0.6,0) |- ($(mcu.west)+(0,0.1)$)
+  node[lbl, pos=0.6, above] {I2C};
+
+  % Divisor (medición de batería) -> MCU: 1x analógica
+  \draw[data] (divisor.east) -- ++(0.6,0) |- ($(mcu.west)+(0,-0.3)$)
+  node[lbl, pos=0.6, above] {1$\times$ analógica};
+
+  % MCU -> MOSFET divisor de batería: GPIO (habilitación)
+  \draw[gpio] ($(mcu.west)+(0,-0.7)$) -- ++(-3.0,0) |- (mosfetbatt.east)
+  node[lbl, pos=0.5, above] {GPIO};
+
+  % Acondicionamiento DC/AC -> MCU: 1x analógica cada una
+  \draw[data] (aconddc.south) -- ++(0,-0.4) -| ($(mcu.north)+(-0.5,0)$)
+  node[lbl, pos=0.35, left] {1$\times$ analógica};
+  \draw[data] (condac.south) -- ++(0,-0.75) -| ($(mcu.north)+(0.5,0)$)
+  node[lbl, pos=0.3, right] {1$\times$ analógica};
+
+  % MCU <-> MicroSD: SPI
+  \draw[bidata] ($(mcu.east)+(0,1.1)$) -- (microsd.west)
+  node[lbl, midway, above] {SPI};
+
+  % MCU <-> MLT-BT05: UART
+  \draw[bidata] ($(mcu.east)+(0,0.5)$) -- (mltbt05.west)
+  node[lbl, midway, above] {UART};
+
+  % MCU <-> HMI: E/S digital
+  \draw[bidata] (mcu.south) -- (hmi.north)
+  node[lbl, midway, right] {E/S digital};
+
+  % (Control GPIO hacia los MOSFET de Presión: ver corredor dedicado
+  %  dibujado junto al subsistema de Presión, más arriba.)
+
+  % =====================================================================
+  % Leyenda
+  % =====================================================================
+  \begin{scope}[shift={(0.2,4.6)}]
+    \node[frame, inner sep=8pt, anchor=north west] (legendbox) at (0,0) {
+      \begin{tikzpicture}[font=\sffamily\scriptsize]
+        \node[analogblk, minimum width=0.5cm, minimum height=0.32cm] at (0,1.6) {};
+        \node[right] at (0.35,1.6) {Analógico / front-end};
+        \node[procblk, minimum width=0.5cm, minimum height=0.32cm] at (0,1.2) {};
+        \node[right] at (0.35,1.2) {Procesamiento / memoria};
+        \node[commblk, minimum width=0.5cm, minimum height=0.32cm] at (0,0.8) {};
+        \node[right] at (0.35,0.8) {Comunicaciones};
+        \node[powerblk, minimum width=0.5cm, minimum height=0.32cm] at (0,0.4) {};
+        \node[right] at (0.35,0.4) {Alimentación / potencia};
+        \node[actuatorblk, minimum width=0.5cm, minimum height=0.32cm] at (0,0.0) {};
+        \node[right] at (0.35,0.0) {Actuador};
+        \node[protectblk, minimum width=0.5cm, minimum height=0.32cm] at (0,-0.4) {};
+        \node[right] at (0.35,-0.4) {Protección};
+        \draw[data] (0,-0.85) -- ++(0.5,0);
+        \node[right] at (0.55,-0.85) {Dato / señal};
+        \draw[bidata] (0,-1.2) -- ++(0.5,0);
+        \node[right] at (0.55,-1.2) {Dato bidireccional (bus)};
+        \draw[gpio] (0,-1.55) -- ++(0.5,0);
+        \node[right] at (0.55,-1.55) {Control GPIO};
+        \draw[power] (0,-1.9) -- ++(0.5,0);
+        \node[right] at (0.55,-1.9) {Alimentación};
+      \end{tikzpicture}
+    };
+    \node[frametitle] at ($(legendbox.north west)+(0,0.06)$) {Leyenda};
+  \end{scope}
+
+  \node[frametitle, fill=azulPUC] at (0.0,19.0) {\normalsize Holter --- diagrama de bloques (nivel medio)};
+
+\end{tikzpicture}
+\end{document}

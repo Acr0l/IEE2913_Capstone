@@ -1,0 +1,166 @@
+% =====================================================================
+%  Diagrama de bloques — Nivel de arquitectura (alto nivel)
+%  Proyecto: Holter cardiovascular y de presión arterial — IEE2913
+%
+%  Fuente: gestion/actas/DB_A_v1.png (boceto original)
+%  Compilar: pdflatex block_diagram.tex
+% =====================================================================
+\documentclass[tikz,border=6pt]{standalone}
+
+\usetikzlibrary{positioning, arrows.meta, calc, fit, backgrounds, shapes.geometric}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+% ---------------------------------------------------------------------
+% Paleta (coherente con documentation/requisitos/preambulo.tex)
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{colAnalog}{RGB}{221,235,247}   % front-end / analógico
+\definecolor{colProc}{RGB}{233,233,233}     % procesamiento / MCU / memoria
+\definecolor{colPower}{RGB}{252,232,204}    % alimentación
+\definecolor{colComm}{RGB}{221,240,222}     % comunicaciones
+\definecolor{colExt}{RGB}{234,224,244}      % sistemas externos (nube)
+\definecolor{powerLine}{RGB}{196,120,20}
+\definecolor{wirelessLine}{RGB}{23,70,120}
+
+\begin{document}
+\begin{tikzpicture}[
+    font=\sffamily,
+    >=Latex,
+    block/.style={draw, thick, rounded corners=2pt, minimum height=1.2cm,
+            minimum width=2.6cm, align=center, font=\sffamily\small, inner sep=4pt},
+    analogblk/.style={block, fill=colAnalog},
+    procblk/.style={block, fill=colProc},
+    powerblk/.style={block, fill=colPower},
+    commblk/.style={block, fill=colComm},
+    extblk/.style={block, fill=colExt, dashed},
+    frame/.style={draw, azulPUC, thick, rounded corners=6pt, inner sep=0pt},
+    frametitle/.style={font=\sffamily\bfseries\small, fill=azulPUC, text=white,
+            rounded corners=3pt, inner sep=3pt, anchor=south west},
+    data/.style={-{Latex[length=2.4mm]}, thick, black},
+    bidata/.style={{Latex[length=2.4mm]}-{Latex[length=2.4mm]}, thick, black},
+    power/.style={-{Latex[length=2.4mm]}, thick, powerLine},
+    wireless/.style={{Latex[length=2.6mm]}-{Latex[length=2.6mm]}, ultra thick,
+    dashed, wirelessLine},
+    ]
+
+    % =====================================================================
+    % NODO 1: HOLTER (dispositivo vestible)
+    % =====================================================================
+
+    % --- Fila superior: adquisición analógica ---
+    \node[analogblk, minimum width=1.7cm, minimum height=1.6cm] (ecg) at (0.9,11.0) {ECG};
+    \node[analogblk, minimum width=1.9cm, minimum height=1.6cm] (tens) at (3.1,11.0) {Tensiómetro};
+
+    \begin{scope}[on background layer]
+        \node[frame, fit=(ecg)(tens), inner sep=8pt] (sensores) {};
+    \end{scope}
+    \node[frametitle] at ($(sensores.north west)+(0,0.06)$) {\scriptsize Sensores (front-end)};
+
+    \node[analogblk, minimum width=3.6cm, minimum height=1.6cm] (acond) at (7.0,11.0)
+    {Acondicionamiento\\y conversión A/D};
+
+    % --- Fila media: procesamiento ---
+    \node[procblk, minimum width=2.6cm] (almac) at (0.9,7.8) {Almacenamiento\\local};
+    \node[procblk, minimum width=2.0cm, minimum height=1.4cm] (mcu1) at (4.8,7.8) {MCU};
+    \node[procblk, minimum width=2.2cm] (hmi1) at (8.6,7.8) {HMI};
+    \node[commblk, minimum width=3.0cm] (com1) at (12.6,7.8) {Comunicación\\inalámbrica};
+
+    % --- Alimentación del Holter ---
+    \node[powerblk, minimum width=2.8cm] (bms1) at (4.8,4.3) {BMS + baterías};
+
+    % Marco del nodo Holter
+    \begin{scope}[on background layer]
+        \node[frame, fit=(sensores)(acond)(almac)(mcu1)(hmi1)(com1)(bms1), inner sep=10pt] (holterFrame) {};
+    \end{scope}
+    \node[frametitle] at ($(holterFrame.north west)+(0,0.06)$) {Nodo Holter (dispositivo vestible)};
+
+    % --- Señales de datos: Holter ---
+    \draw[data] (ecg.north) -- ++(0,0.5) -| ($(acond.north)+(0,0.5)$) -- (acond.north);
+    \draw[data] (tens.east) -- ++(0.5,0) |- (acond.west);
+    \draw[bidata] (acond.south) -- ++(0,-1.0) -| ($(mcu1.north)+(-0.35,0)$);
+    \draw[bidata] (almac.east) -- (mcu1.west);
+    \draw[bidata] (mcu1.east) -- (hmi1.west);
+    \draw[bidata] ($(mcu1.north)+(0.35,0)$) -- ++(0,1.4) -| (com1.north);
+
+    % --- Bus de alimentación: Holter (rail ortogonal desde BMS) ---
+    \coordinate (rail1) at (4.8,5.6);
+    \draw[power] (bms1.north) -- (rail1);
+    \draw[power] (rail1) -| (mcu1.south);
+    \draw[power] (rail1) -| (almac.south);
+    \draw[power] (rail1) -| (tens.south);
+    \draw[power] (rail1) -- (10.7,5.6) |- (acond.east);
+    \draw[power] (rail1) -- (9.9,5.6) |- (com1.west);
+
+    % =====================================================================
+    % NODO 2: NODO CUIDADOR
+    % =====================================================================
+
+    \node[procblk, minimum width=2.2cm] (hmi2) at (0.9,-1.4) {HMI};
+    \node[procblk, minimum width=2.0cm, minimum height=1.4cm] (mcu2) at (4.8,-1.4) {MCU};
+    \node[commblk, minimum width=2.0cm] (wifi) at (8.6,-1.4) {WiFi};
+    \node[commblk, minimum width=3.0cm] (com2) at (12.6,-1.4) {Comunicación\\inalámbrica};
+    \node[powerblk, minimum width=2.6cm] (alim) at (4.8,-4.9) {Alimentación};
+
+    \begin{scope}[on background layer]
+        \node[frame, fit=(hmi2)(mcu2)(wifi)(com2)(alim), inner sep=10pt] (cuidadorFrame) {};
+    \end{scope}
+    \node[frametitle] at ($(cuidadorFrame.north west)+(0,0.06)$) {Nodo cuidador};
+
+    % --- Señales de datos: Nodo cuidador ---
+    \draw[bidata] (hmi2.east) -- (mcu2.west);
+    \draw[bidata] (mcu2.east) -- (wifi.west);
+    \draw[bidata] ($(mcu2.south)+(0.35,0)$) -- ++(0,-1.0) -| ($(com2.south)+(0.6,0)$);
+
+    % --- Bus de alimentación: Nodo cuidador ---
+    \coordinate (rail2) at (4.8,-3.2);
+    \draw[power] (alim.north) -- (rail2);
+    \draw[power] (rail2) -| (hmi2.south);
+    \draw[power] (rail2) -| ($(mcu2.south)+(-0.35,0)$);
+    \draw[power] (rail2) -| ($(com2.south)+(-0.6,0)$);
+    \draw[power] (rail2) -- (6.9,-3.2) |- ($(wifi.west)+(0,-0.2)$);
+
+    % =====================================================================
+    % Sistema externo: nube
+    % =====================================================================
+    \node[extblk, minimum width=2.2cm, minimum height=1.3cm, ellipse] (cloud) at (8.6,-7.1) {Cloud};
+    \draw[wireless] (wifi.south) -- (cloud.north)
+    node[midway, right, font=\sffamily\scriptsize] {Internet (WiFi)};
+
+    % --- Enlace inalámbrico entre nodos ---
+    \draw[wireless] (com1.south) -- ($(com2.north)+(0,-0.4)$)
+    node[midway, right, font=\sffamily\scriptsize, text width=3.0cm, align=left]
+    {Enlace inalámbrico\\Holter -- cuidador};
+
+    % =====================================================================
+    % Leyenda
+    % =====================================================================
+    \begin{scope}[shift={(16.6,9.6)}]
+        \node[frame, inner sep=8pt, anchor=north west] (legendbox) at (0,0) {
+            \begin{tikzpicture}[font=\sffamily\scriptsize]
+                \node[analogblk, minimum width=0.5cm, minimum height=0.35cm] at (0,0.9) {};
+                \node[right] at (0.35,0.9) {Front-end / analógico};
+                \node[procblk, minimum width=0.5cm, minimum height=0.35cm] at (0,0.45) {};
+                \node[right] at (0.35,0.45) {Procesamiento / memoria};
+                \node[powerblk, minimum width=0.5cm, minimum height=0.35cm] at (0,0.0) {};
+                \node[right] at (0.35,0.0) {Bloque de alimentación};
+                \node[commblk, minimum width=0.5cm, minimum height=0.35cm] at (0,-0.45) {};
+                \node[right] at (0.35,-0.45) {Comunicaciones};
+                \node[extblk, minimum width=0.5cm, minimum height=0.35cm] at (0,-0.9) {};
+                \node[right] at (0.35,-0.9) {Sistema externo};
+                \draw[data] (0,-1.35) -- ++(0.5,0);
+                \node[right] at (0.55,-1.35) {Dato (unidireccional)};
+                \draw[bidata] (0,-1.7) -- ++(0.5,0);
+                \node[right] at (0.55,-1.7) {Dato (bidireccional)};
+                \draw[power] (0,-2.05) -- ++(0.5,0);
+                \node[right] at (0.55,-2.05) {Línea de alimentación};
+                \draw[wireless] (0,-2.4) -- ++(0.5,0);
+                \node[right] at (0.55,-2.4) {Enlace inalámbrico};
+            \end{tikzpicture}
+        };
+        \node[frametitle] at ($(legendbox.north west)+(0,0.06)$) {Leyenda};
+    \end{scope}
+
+\end{tikzpicture}
+\end{document}
