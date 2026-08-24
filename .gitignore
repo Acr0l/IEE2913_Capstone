@@ -18,7 +18,8 @@
 *.snm
 *.vrb
 # El PDF compilado NO se versiona: se genera. Excepto entregas congeladas:
-documentation/requisitos/*.pdf
+documentation/requisitos/**/*.pdf
+ensayos/informes/**/*.pdf
 !documentation/entregas/**/*.pdf
 
 # ------------------------------------------------------------------
