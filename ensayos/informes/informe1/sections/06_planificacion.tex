@@ -1,0 +1,92 @@
+
+\subsection{Responsables por bloque}
+
+
+Como se detalla en el Cuadro \ref{tab:responsables}, cada uno de los bloques fue asignado a un miembro del equipo.
+
+
+\begin{table}[h!]
+\centering
+\caption{Responsables por bloque funcional}
+\label{tab:responsables}
+\begin{tabular}{@{}L{2.8cm}L{2.3cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{Responsable} \\
+\midrule
+ECG + protecciones & Sebastián Lorca  \\
+Presión + protecciones & Benjamín Landeta \\
+MCU + control & Germán Hoffman\\
+Alimentación + protecciones & Benjamín Landeta  \\
+Interfaz (HMI) & Sebastián Lorca \\
+Nodo cuidador & Germán Hoffman  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Carta Gantt orientada a los avances}
+
+Se elabora el Cuadro~\ref{tab:gantt} con la planificación con hitos según la presentación del semestre. Es decir, la presentación PRE-1 se refiere a esta misma entrega, mientras que PRE-6 sería la presentación final del curso. La elaboración de un cronograma detallado se puede apreciar en la Figura~\ref{fig:gantt}.
+
+\begin{table*}[t]
+\centering
+\caption{Planificación del trabajo semestral por bloque e hito de avance}
+\label{tab:gantt}
+\begin{tabular}{@{}L{3.0cm}L{2.2cm}L{2.2cm}L{2.2cm}L{2.2cm}L{2.2cm}L{2.2cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{PRE-1} & \textbf{PRE-2} & \textbf{PRE-3} & \textbf{PRE-4} & \textbf{PRE-5} & \textbf{PRE-6} \\
+\midrule
+ECG + protecciones & Comprar AD8232 & Obtener mediciones simuladas & Comunicación con MCU & Envío de datos ECG a MCU & Control de \textit{lead-off} & Funcionamiento correcto \\
+Presión + protecciones & Caracterizar y calibrar el sensor con barómetro & Obtener envolvente oscilométrica con la ruta AC & Controlar el inflado y desinflado a 2-3 mmHg/s & Verificar las tres capas de corte por sobrepresión & Validar exactitud contra tensiómetro comercial & Obtener el montaje final con la misma calibración y protecciones \\
+MCU + control & Crear el GATT, hilos e interrupciones & Medir la presión & Medir el ECG & Conectarse al nodo & Validar consumos de batería y tiempos de las tareas & Trabajar en el procesamiento offlne \\
+Alimentación + protecciones & Armar el pack y medir su capacidad real de descarga & Validar los rieles en todo el rango del pack & Montar sistema de conmutación con Mosfet high-side, medición de batería y protecciones & Verificar el corte de alimentación ECG accionado por alimentación USB & Realizar perfil de consumo del Holter con el INA219 & Realizar pruebas reales con medición continua por 24 h. \\
+Interfaz (HMI) & Conectar y probar OLED & Conectar y probar Buzzer & Poder visualizar el OLED manteniendo presionado el botón & Poder iniciar el estado activo del Holter & Recibir correctamente alarmas & Crear caja final con la interfaz y MCU\\
+Nodo cuidador & Crear página web HTML & Establecer conexión por BLE & Observar mediciones y estados & Actualizar umbrales & Visualizar alarmas & Validar recepción de alarmas \\
+Integración de sistema & Conectar la interfaz con el MCU & Incorporar la NIBP & Incorporar el ECG & Conectar el nodo con el sistema funcionando & Incluir la medición del sensor IMU & Validar las señales offline \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+% Requiere: \usepackage{booktabs, tabularx, graphicx}
+% ---------------------------------------------------------------
+% Figura: carta Gantt
+% ---------------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{fig/gantt_capstone.pdf}
+  \caption{Carta Gantt del proyecto. Las barras agrupan las tareas por etapa,
+           las líneas segmentadas marcan los hitos H1--H4 y las bandas
+           alternadas, los sprints de dos semanas.}
+  \label{fig:gantt}
+\end{figure}
+
+% ---------------------------------------------------------------
+% Tabla: planificación resumida por sprint
+% ---------------------------------------------------------------
+\begin{table*}[htbp]
+  \centering
+  \small
+  \caption{Planificación resumida por sprint (24-08-2026 a 30-11-2026).}
+  \label{tab:planificacion}
+  \begin{tabularx}{\textwidth}{@{}l l X l@{}}
+    \toprule
+    \textbf{Sprint} & \textbf{Fechas} & \textbf{Objetivo y actividades principales} & \textbf{Hito} \\
+    \midrule
+    S1 & 24-08 -- 06-09 & Diseño de alto y medio nivel: requisitos, diagrama de bloques, interfaces y topologías por bloque. & --- \\
+    S2 & 07-09 -- 20-09 & Diseño de bajo nivel, BOM final, compra de componentes y electrodos; inicio de caja 1 y PCB 1. & H1 \\
+    S3 & 21-09 -- 04-10 & Layout de PCB 1 con bloques separados y puntos de test; modelo 3D de la caja; inicio del firmware. & --- \\
+    S4 & 05-10 -- 18-10 & Fabricación y recepción de PCB 1, impresión y verificación de la caja 1, drivers de periféricos. & --- \\
+    S5 & 19-10 -- 01-11 & Soldadura, test por bloque, integración y campaña de ensayos de laboratorio (presión, pulso, BLE, microSD, interfaces, RTC, convertidores, inflado). & H2 \\
+    S6 & 02-11 -- 15-11 & Reducción de tamaño de la PCB, caja revisada, correcciones de firmware y envío de PCB 2. & --- \\
+    S7 & 16-11 -- 30-11 & Validación de PCB 2 en entorno real, medición de consumo, diseño y fabricación de la versión final e integración completa. & H3, H4 \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.5em}
+  {\footnotesize
+   H1: fin de la etapa de diseño (12-09) \quad
+   H2: primer prototipo (01-11) \quad
+   H3: segundo prototipo (23-11) \quad
+   H4: cierre del proyecto (30-11)}
+\end{table*}
+\subsection{Riesgos de planificación}
+Entre los riesgos que podrían atrasar la carta Gantt se encuentra la destrucción de un componente crítico, como el MCU, la bomba y el AD8232, requiriendo de tiempo para su nueva adquisición para luego poder probar el o los módulos particulares. Por ello, estos se tratarán con extremo cuidado. Otro riesgo es obtener malas mediciones tanto en tiempo real como offline. Lo cual, significaría investigar, modificar y/o complementar los filtros y cálculos actuales, enfrentando un escenario lento y de incertidumbre.

@@ -26,13 +26,13 @@ con una referencia, un cálculo o una medición.}
 \textbf{ID} & \textbf{Parámetro} & \textbf{Mín.} & \textbf{Típ.} & \textbf{Máx.} & \textbf{Verif.} & \textbf{Req. origen} \\
 \midrule
 \endhead
-\rid{SYS-01} & Tensión de batería (rango operativo) & \todoo{} & \SI{7.4}{\volt} & \todoo{} & \mvE & \rid{PWR-1} \\
-\rid{SYS-02} & Autonomía de registro continuo & \SI{24}{\hour} & \todoo{} & --- & \mvA/\mvE & \rid{PWR-7} \\
-\rid{SYS-03} & Consumo medio del sistema & --- & \todoo{} & \todoo{} & \mvE & \rid{PWR-7} \\
-\rid{SYS-04} & Consumo de pico (bomba activa) & --- & \todoo{} & \todoo{} & \mvE & \rid{PWR-1} \\
-\rid{SYS-05} & Capacidad de almacenamiento requerida para \SI{24}{\hour} & \todoo{} & --- & --- & \mvA & \rid{EMB-2} \\
-\rid{SYS-06} & Deriva de la marca temporal en \SI{24}{\hour} & --- & \todoo{} & \todoo{} & \mvE & \rid{EMB-1} \\
-\rid{SYS-07} & Masa y dimensiones del dispositivo portátil & --- & \todoo{} & \todoo{} & \mvI & \todoo{} \\
+\rid{SYS-01} & Tensión de batería (rango operativo) & \SI{4.8}{\volt} & \SI{7.4}{\volt} & \SI{8.7}{\volt} & \mvE & \rid{PWR-1} \\
+\rid{SYS-02} & Autonomía de registro continuo & \SI{24}{\hour} & \todoo{a medir en \rid{VT-09}} & --- & \mvA/\mvE & \rid{PWR-7} \\
+\rid{SYS-03} & Consumo medio del sistema & --- & \todoo{a medir con INA219, \rid{VT-09}} & \todoo{} & \mvE & \rid{PWR-7} \\
+\rid{SYS-04} & Consumo de pico (bomba activa) & --- & \todoo{a medir con INA219, \rid{VT-09}} & \todoo{} & \mvE & \rid{PWR-1} \\
+\rid{SYS-05} & Capacidad de almacenamiento requerida para \SI{24}{\hour} & \SI{310}{\mega\byte} & --- & --- & \mvA & \rid{EMB-2} \\
+\rid{SYS-06} & Deriva de la marca temporal en \SI{24}{\hour} & --- & \todoo{RTC DS3231; a medir en \rid{VT-11}} & \todoo{} & \mvE & \rid{EMB-1} \\
+\rid{SYS-07} & Masa y dimensiones del dispositivo portátil & --- & \todoo{a medir sobre el prototipo} & \SI{300}{\gram} & \mvI & Bosquejo, Informe~1 \\
 \bottomrule
 \end{longtable}
 
@@ -48,16 +48,16 @@ con una referencia, un cálculo o una medición.}
 \textbf{ID} & \textbf{Parámetro} & \textbf{Mín.} & \textbf{Típ.} & \textbf{Máx.} & \textbf{Verif.} & \textbf{Req. origen} \\
 \midrule
 \endhead
-\rid{ECGS-01} & Rango de amplitud de entrada & \todoo{} & --- & $V_s$ & \mvE & \rid{ECG-1} \\
-\rid{ECGS-02} & Ganancia total de la cadena analógica & \todoo{} & \todoo{} & \todoo{} & \mvE & \rid{ECG-2} \\
-\rid{ECGS-03} & Ancho de banda ($f_{c,\text{inf}}$ -- $f_{c,\text{sup}}$) & \todoo{} & --- & \todoo{} & \mvE & \rid{ECG-3} \\
-\rid{ECGS-04} & Tolerancia a offset de electrodo sin saturar & \todoo{} & --- & --- & \mvE & \rid{ECG-2} \\
-\rid{ECGS-05} & CMRR a \SI{50}{\hertz} & \todoo{} & --- & --- & \mvE & \rid{ECG-2} \\
-\rid{ECGS-06} & Ruido RTI en la banda de interés & --- & \todoo{} & \todoo{} & \mvE & \rid{ECG-3} \\
-\rid{ECGS-07} & Frecuencia de muestreo y resolución del ADC & \todoo{} & --- & --- & \mvI/\mvE & \rid{ECG-3} \\
-\rid{ECGS-08} & Atenuación del filtro anti-aliasing en $f_s/2$ & \todoo{} & --- & --- & \mvA/\mvE & \rid{ECG-3} \\
-\rid{ECGS-09} & Error de estimación de FC frente a referencia & --- & \todoo{} & \todoo{} & \mvE & \rid{ECG-4} \\
-\rid{ECGS-10} & Umbral de detección de electrodo desconectado & \todoo{} & --- & --- & \mvE & \rid{ECG-5} \\
+\rid{ECGS-01} & Rango de amplitud de entrada & \todoo{a medir sobre el AD8232 configurado} & --- & $V_s$ & \mvE & \rid{ECG-1} \\
+\rid{ECGS-02} & Ganancia total de la cadena analógica & \todoo{depende de la red de ganancia externa del AD8232} & \todoo{} & \todoo{} & \mvE & \rid{ECG-2} \\
+\rid{ECGS-03} & Ancho de banda ($f_{c,\text{inf}}$ -- $f_{c,\text{sup}}$) & \SI{7}{\hertz} & --- & \SI{24}{\hertz} & \mvE & \rid{ECG-3} \\
+\rid{ECGS-04} & Tolerancia a offset de electrodo sin saturar & \todoo{ver \textit{fast restore} del AD8232 \cite{datasheetFrontend}} & --- & --- & \mvE & \rid{ECG-2} \\
+\rid{ECGS-05} & CMRR a \SI{50}{\hertz} & \SI{80}{\decibel} & --- & --- & \mvE & \rid{ECG-2} \\
+\rid{ECGS-06} & Ruido RTI en la banda de interés & --- & \SI{10}{\micro\volt} & \todoo{} & \mvE & \rid{ECG-3} \\
+\rid{ECGS-07} & Frecuencia de muestreo y resolución del ADC & \SI{250}{\hertz} & --- & --- & \mvI/\mvE & \rid{ECG-3} \\
+\rid{ECGS-08} & Atenuación del filtro anti-aliasing en $f_s/2$ & \todoo{sobremuestreo Burst del SAADC hasta 14~bits efectivos \cite{nordic_saadc}} & --- & --- & \mvA/\mvE & \rid{ECG-3} \\
+\rid{ECGS-09} & Error de estimación de FC frente a referencia & --- & \todoo{a medir, \rid{VT-04}} & 5\,\% ($\pm$3~LPM) & \mvE & \rid{ECG-4} \\
+\rid{ECGS-10} & Umbral de detección de electrodo desconectado & \SI{2}{\second} & --- & --- & \mvE & \rid{ECG-5} \\
 \bottomrule
 \end{longtable}
 
@@ -73,13 +73,13 @@ con una referencia, un cálculo o una medición.}
 \textbf{ID} & \textbf{Parámetro} & \textbf{Mín.} & \textbf{Típ.} & \textbf{Máx.} & \textbf{Verif.} & \textbf{Req. origen} \\
 \midrule
 \endhead
-\rid{PRSS-01} & Rango de presión medible & \todoo{} & --- & \todoo{} & \mvE & \rid{PRS-1} \\
-\rid{PRSS-02} & Presión máxima admisible en el brazalete (límite de seguridad) & --- & --- & \todoo{} & \mvE & \rid{PRS-4}, \rid{EMB-4} \\
-\rid{PRSS-03} & Error tras calibración frente al manómetro de referencia & --- & \todoo{} & \todoo{} & \mvE & \rid{PRS-3} \\
-\rid{PRSS-04} & Resolución de la medida de presión & \todoo{} & --- & --- & \mvA/\mvE & \rid{PRS-2} \\
-\rid{PRSS-05} & Velocidad de desinflado durante la medición & \todoo{} & \todoo{} & \todoo{} & \mvE & \rid{PRS-4} \\
-\rid{PRSS-06} & Tiempo total de una secuencia de medición & --- & \todoo{} & \todoo{} & \mvE & \rid{PRS-4} \\
-\rid{PRSS-07} & Tiempo de descarga de emergencia del brazalete & --- & --- & \todoo{} & \mvE & \rid{EMB-5} \\
+\rid{PRSS-01} & Rango de presión medible & \SI{0}{\kilo\pascal} & --- & \SI{40}{\kilo\pascal} (300~mmHg) & \mvE & \rid{PRS-1} \\
+\rid{PRSS-02} & Presión máxima admisible en el brazalete (límite de seguridad) & --- & --- & 300~mmHg (corte de hardware/software a 310~mmHg como doble protección) & \mvE & \rid{PRS-4}, \rid{EMB-4} \\
+\rid{PRSS-03} & Error tras calibración frente al manómetro de referencia & --- & \todoo{a medir, \rid{VT-06}} & Media $\le$5~mmHg, desv.\ estándar $\le$8~mmHg & \mvE & \rid{PRS-3} \\
+\rid{PRSS-04} & Resolución de la medida de presión & \todoo{depende del ADC y ganancia de la ruta DC} & --- & --- & \mvA/\mvE & \rid{PRS-2} \\
+\rid{PRSS-05} & Velocidad de desinflado durante la medición & 2~mmHg/s & \todoo{} & 3~mmHg/s & \mvE & \rid{PRS-4} \\
+\rid{PRSS-06} & Tiempo total de una secuencia de medición & --- & \todoo{a medir, \rid{VT-07}} & \SI{60}{\second} (supuesto conservador usado en el presupuesto de almacenamiento) & \mvE & \rid{PRS-4} \\
+\rid{PRSS-07} & Tiempo de descarga de emergencia del brazalete & --- & --- & \todoo{a medir; la válvula NC despresuriza de forma pasiva ante corte de energía} & \mvE & \rid{EMB-5} \\
 \bottomrule
 \end{longtable}
 
@@ -95,13 +95,13 @@ con una referencia, un cálculo o una medición.}
 \textbf{ID} & \textbf{Parámetro} & \textbf{Mín.} & \textbf{Típ.} & \textbf{Máx.} & \textbf{Verif.} & \textbf{Req. origen} \\
 \midrule
 \endhead
-\rid{COMS-01} & Distancia de enlace con el nodo cuidador & \todoo{} & --- & --- & \mvE & \rid{MON-3} \\
-\rid{COMS-02} & Tiempo de descubrimiento y conexión por cercanía & --- & \todoo{} & \todoo{} & \mvE & \rid{MON-4} \\
-\rid{COMS-03} & Tasa efectiva de descarga de registros pendientes & \todoo{} & --- & --- & \mvE & \rid{MON-5} \\
-\rid{COMS-04} & Latencia de alarma (evento $\rightarrow$ ACK del cuidador) & --- & \todoo{} & \todoo{} & \mvE & \rid{ALM-4} \\
+\rid{COMS-01} & Distancia de enlace con el nodo cuidador & \todoo{a medir en el hogar/entorno de uso, \rid{VT-11}} & --- & --- & \mvE & \rid{MON-3} \\
+\rid{COMS-02} & Tiempo de descubrimiento y conexión por cercanía & --- & \todoo{a medir, \rid{VT-11}} & \todoo{} & \mvE & \rid{MON-4} \\
+\rid{COMS-03} & Tasa efectiva de descarga de registros pendientes & \todoo{a medir, \rid{VT-12}} & --- & --- & \mvE & \rid{MON-5} \\
+\rid{COMS-04} & Latencia de alarma (evento $\rightarrow$ ACK del cuidador) & --- & \todoo{a medir, \rid{VT-14}} & \SI{10}{\second} (requisito no funcional de latencia) & \mvE & \rid{ALM-4} \\
 \rid{COMS-05} & Tasa de refresco del dashboard para variables lentas & \SI{1}{\hertz} & --- & --- & \mvD & \rid{MON-1} \\
-\rid{COMS-06} & Pérdida de paquetes admisible sin pérdida de registro & --- & --- & \todoo{} & \mvE & \rid{MON-6} \\
-\rid{COMS-07} & Tiempo fuera de rango que dispara alarma fisiológica & \todoo{} & --- & --- & \mvD & \rid{ALM-2} \\
+\rid{COMS-06} & Pérdida de paquetes admisible sin pérdida de registro & --- & --- & 0 (el registro maestro es la microSD; BLE solo transmite telemetría/alarmas) & \mvE & \rid{MON-6} \\
+\rid{COMS-07} & Tiempo fuera de rango que dispara alarma fisiológica & \SI{5}{\second} (mala calidad de señal); umbrales de FC/presión configurables desde Modo Técnico & --- & --- & \mvD & \rid{ALM-2} \\
 \bottomrule
 \end{longtable}
 
@@ -117,22 +117,38 @@ con una referencia, un cálculo o una medición.}
 \textbf{ID} & \textbf{Parámetro} & \textbf{Objetivo} & \textbf{Verif.} & \textbf{Req. origen} \\
 \midrule
 \endhead
-\rid{OFFS-01} & Tipo, orden y frecuencias de corte de cada filtro digital & \todoo{} & \mvA & \rid{OFF-2} \\
-\rid{OFFS-02} & Atenuación lograda del ruido de red & \todoo{} & \mvE & \rid{OFF-2} \\
-\rid{OFFS-03} & Sensibilidad y valor predictivo positivo de la detección de latidos & \todoo{} & \mvE & \rid{OFF-3} \\
-\rid{OFFS-04} & Criterio de marcado de segmento de mala calidad & \todoo{} & \mvA & \rid{OFF-4} \\
-\rid{OFFS-05} & Fracción máxima de registro descartable en \SI{24}{\hour} & \todoo{} & \mvE & \rid{OFF-6} \\
+\rid{OFFS-01} & Tipo, orden y frecuencias de corte de cada filtro digital & Butterworth pasabanda 5.\textsuperscript{o} orden, 0,5--40~Hz (ECG); Butterworth pasabanda 1.\textsuperscript{er} orden bidireccional, 0,5--5~Hz (presión) & \mvA & \rid{OFF-2} \\
+\rid{OFFS-02} & Atenuación lograda del ruido de red & \todoo{a medir sobre señal real, \rid{VT-15}; el corte superior de 40~Hz deja los 50~Hz fuera de banda por diseño} & \mvE & \rid{OFF-2} \\
+\rid{OFFS-03} & Sensibilidad y valor predictivo positivo de la detección de latidos & \todoo{a medir con la CNN 1D \cite{zahid2022} sobre señal de referencia, \rid{VT-15}} & \mvE & \rid{OFF-3} \\
+\rid{OFFS-04} & Criterio de marcado de segmento de mala calidad & Ventanas de 4--10~s clasificadas bueno/aceptable/inaceptable por estadísticos, energía y FC \cite{xie2021}, complementado con Isolation Forest \cite{xu2021} & \mvA & \rid{OFF-4} \\
+\rid{OFFS-05} & Fracción máxima de registro descartable en \SI{24}{\hour} & \todoo{a medir, \rid{VT-15}} & \mvE & \rid{OFF-6} \\
 \bottomrule
 \end{longtable}
 
 \subsection{Cálculos de respaldo}
 
 \nota{Cada valor de las tablas anteriores que salga de un cálculo debe tener aquí
-su desarrollo (o una referencia al cuaderno en \ruta{software/} que lo genera).
-Cálculos que conviene dejar escritos desde el comienzo: presupuesto de
-almacenamiento para \SI{24}{\hour} en función de $f_s$ y resolución; presupuesto
-de energía (consumo por estado $\times$ tiempo en cada estado) frente a la
-capacidad de la batería; presupuesto de ganancia y rango dinámico de la cadena
-analógica hasta el ADC.}
+su desarrollo (o una referencia al cuaderno en \ruta{software/} que lo genera).}
 
-\todoo{cálculos de respaldo}
+\textbf{Presupuesto de almacenamiento (\rid{SYS-05}, \rid{EMB-2}).} ECG a
+\SI{250}{\hertz} con 2~B/muestra $\Rightarrow$ 500~B/s. IMU de 6 ejes
+$\Rightarrow$ 3000~B/s. Flujo base continuo: $500+3000=3500$~B/s
+$\Rightarrow$ $3500 \times 86400 \approx \SI{302.4}{\mega\byte}$ en 24~h.
+Presión a \SI{50}{\hertz} (100~B/s), capturada de forma intermitente: 40
+mediciones/día (cada 30~min en 16~h diurnas, cada 60~min en 8~h nocturnas),
+con un máximo conservador de 60~s por ciclo de inflado/desinflado
+$\Rightarrow$ $40 \times 60 \times 100 = \SI{240}{\kilo\byte}$/día. Sumando
+cabeceras, timestamps, CRC y alarmas, el total estimado para una sesión de
+24~h ronda los \SI{310}{\mega\byte}, lo que justifica una microSD de 1~GB
+con margen amplio (\rid{EMB-2}).
+
+\textbf{Presupuesto de energía (\rid{SYS-02}, \rid{SYS-03}, \rid{PWR-7}).}
+Pendiente de completar con los datos del ensayo \rid{VT-09} (consumo por
+estado $\times$ tiempo en cada estado, medido con INA219) frente a la
+capacidad del pack 2S 18650. \todoo{tabla de consumo por estado una vez
+ejecutado \rid{VT-09}}
+
+\textbf{Presupuesto de ganancia y ancho de banda de la cadena de ECG
+(\rid{ECGS-02}, \rid{ECGS-03}).} \todoo{desarrollo numérico de la red de
+ganancia externa del AD8232 una vez definidos los valores de resistencia,
+referenciado a \ruta{hardware/kicad/}}

@@ -1,0 +1,42 @@
+% Requiere: \usepackage{booktabs, tabularx, graphicx}
+% ---------------------------------------------------------------
+% Figura: carta Gantt
+% ---------------------------------------------------------------
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\textwidth]{figuras/gantt_capstone.pdf}
+  \caption{Carta Gantt del proyecto. Las barras agrupan las tareas por etapa;
+           las líneas segmentadas marcan los hitos H1--H4 y las bandas
+           alternadas, los sprints de dos semanas.}
+  \label{fig:gantt}
+\end{figure}
+
+% ---------------------------------------------------------------
+% Tabla: planificación resumida por sprint
+% ---------------------------------------------------------------
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Planificación resumida por sprint (24-08-2026 a 30-11-2026).}
+  \label{tab:planificacion}
+  \begin{tabularx}{\textwidth}{@{}l l X l@{}}
+    \toprule
+    \textbf{Sprint} & \textbf{Fechas} & \textbf{Objetivo y actividades principales} & \textbf{Hito} \\
+    \midrule
+    S1 & 24-08 -- 06-09 & Diseño de alto y medio nivel: requisitos, diagrama de bloques, interfaces y topologías por bloque. & --- \\
+    S2 & 07-09 -- 20-09 & Diseño de bajo nivel, BOM final, compra de componentes y electrodos; inicio de caja 1 y PCB 1. & H1 \\
+    S3 & 21-09 -- 04-10 & Layout de PCB 1 con bloques separados y puntos de test; modelo 3D de la caja; inicio del firmware. & --- \\
+    S4 & 05-10 -- 18-10 & Fabricación y recepción de PCB 1, impresión y verificación de la caja 1, drivers de periféricos. & --- \\
+    S5 & 19-10 -- 01-11 & Soldadura, test por bloque, integración y campaña de ensayos de laboratorio (presión, pulso, BLE, microSD, interfaces, RTC, convertidores, inflado). & H2 \\
+    S6 & 02-11 -- 15-11 & Reducción de tamaño de la PCB, caja revisada, correcciones de firmware y envío de PCB 2. & --- \\
+    S7 & 16-11 -- 30-11 & Validación de PCB 2 en entorno real, medición de consumo, diseño y fabricación de la versión final e integración completa. & H3, H4 \\
+    \bottomrule
+  \end{tabularx}
+
+  \vspace{0.5em}
+  {\footnotesize
+   H1: fin de la etapa de diseño (12-09) \quad
+   H2: primer prototipo (01-11) \quad
+   H3: segundo prototipo (23-11) \quad
+   H4: cierre del proyecto (30-11)}
+\end{table}

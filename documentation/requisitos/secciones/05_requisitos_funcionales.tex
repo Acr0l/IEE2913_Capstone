@@ -57,11 +57,11 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                        & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{PRS-1} & Medir la presión arterial con un método seleccionado y justificado por el grupo.          & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PRS-2} & Diseñar el circuito de acondicionamiento del sensor de presión.                           & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PRS-3} & Calibrar el sensor respecto de un manómetro o referencia equivalente.                     & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PRS-4} & Controlar bomba y válvula para inflar y desinflar el brazalete.                           & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PRS-5} & Identificar las oscilaciones de presión y estimar PAM, PAS y PAD, justificando el método. & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{PRS-1} & Medir la presión arterial con un método seleccionado y justificado por el grupo.          & Método oscilométrico con sensor de puente resistivo (XGZP6847A / MPS20N0040D); inflado hasta cubrir 0--40~kPa (300~mmHg) y estimación de PAM/PAS/PAD desde la envolvente de oscilaciones durante el desinflado. & \rid{VT-06}, \rid{VT-07} & \estPend        \\
+  \rid{PRS-2} & Diseñar el circuito de acondicionamiento del sensor de presión.                           & Dos rutas de acondicionamiento basadas en INA: ruta DC (tendencia de presión) y ruta AC (filtro pasa-banda de dos etapas, $\sim$30~dB de ganancia adicional sobre la ruta DC) \cite{ti_tida010266}.                         & \rid{VT-06}        & \estPend        \\
+  \rid{PRS-3} & Calibrar el sensor respecto de un manómetro o referencia equivalente.                     & Barómetro de referencia en T sobre el mismo circuito neumático; rampa a 300~mmHg y desinflado controlado, ajuste lineal de los pares (ADC, referencia) para obtener el offset; error medio $\le$5~mmHg, desviación estándar $\le$8~mmHg (\rid{PRSS-03}).                         & \rid{VT-06}        & \estPend        \\
+  \rid{PRS-4} & Controlar bomba y válvula para inflar y desinflar el brazalete.                           & Bomba y válvula NC accionadas por PWM vía Mosfet high-side; desinflado en lazo cerrado a 2--3~mmHg/s (derivada de la ruta DC); corte de seguridad en tres capas (mecánica, hardware, software) a 300~mmHg.                         & \rid{VT-07}        & \estPend        \\
+  \rid{PRS-5} & Identificar las oscilaciones de presión y estimar PAM, PAS y PAD, justificando el método. & Método de razón fija: PAM en el máximo de la envolvente normalizada; PAS al 70\,\% de la amplitud máxima en la rama ascendente y PAD al 65\,\%/70\,\% en la descendente (online/offline respectivamente) \cite{angyal2018,yang2017}.                         & \rid{VT-08}        & \estPend        \\
   \bottomrule
 \end{longtable}
 
@@ -77,10 +77,10 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                                                             & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{EMB-1} & Registrar las mediciones con marca temporal.                                                                                   & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{EMB-2} & Dimensionar el almacenamiento local para \SI{24}{\hour}.                                                                       & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{EMB-3} & Permitir la descarga o visualización posterior de los datos.                                                                   & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{EMB-4} & Detectar fallas: desconexión de electrodos, saturación, presión excesiva, batería baja o falla de sensor.                      & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{EMB-1} & Registrar las mediciones con marca temporal.                                                                                   & Timestamp de 4~B por trama de 512~B, obtenido de un RTC (DS3231) e insertado en la cabecera de cada registro en microSD.                         & \rid{VT-11}        & \estPend        \\
+  \rid{EMB-2} & Dimensionar el almacenamiento local para \SI{24}{\hour}.                                                                       & Presupuesto $\sim$310~MB/24~h (ECG+IMU 3500~B/s continuo $\approx$302,4~MB; presión intermitente $\approx$240~KB/día); microSD de 1~GB, formato FAT16.                         & \rid{VT-11}        & \estPend        \\
+  \rid{EMB-3} & Permitir la descarga o visualización posterior de los datos.                                                                   & Extracción física de la tarjeta microSD (FAT16) y lectura directa en computador; procesamiento offline documentado en \rid{OFF-1}--\rid{OFF-6}.                         & \rid{VT-12}, \rid{VT-15}        & \estPend        \\
+  \rid{EMB-4} & Detectar fallas: desconexión de electrodos, saturación, presión excesiva, batería baja o falla de sensor.                      & Alarmas técnicas codificadas 0x10--0x15 (Cuadro~\ref{tab:alarmas-tec-req}); detección repartida entre el Hilo de Análisis y el Hilo de Control NIBP.                         & \rid{VT-04}, \rid{VT-09}        & \estPend        \\
   \rid{EMB-5} & Definir estados de operación: reposo, adquisición de ECG, medición de presión, descarga del brazalete, falla y apagado seguro. & Sección \ref{sec:arquitectura}   & \todoo{}        & \estPend        \\
   \bottomrule
 \end{longtable}
@@ -97,13 +97,13 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                                                                & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{PWR-1} & Alimentar con batería de \SI{7.4}{\volt} (dos celdas de \SI{3.7}{\volt}) y regular las etapas analógica, digital y de actuadores. & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-2} & Medir o estimar el nivel de batería (se permite BMS comercial).                                                                   & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-3} & Protecciones hacia el usuario: limitación de corriente y protección frente a descargas electrostáticas.                           & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-4} & Evitar la conexión simultánea del usuario a los electrodos y a una fuente no aislada de red.                                      & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-5} & Justificar la aislación o el procedimiento seguro si se usa USB en pruebas con usuario.                                           & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-6} & Apagado seguro ante batería baja o falla crítica.                                                                                 & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{PWR-7} & Demostrar el consumo del sistema y presentar estimación justificada de autonomía para \SI{24}{\hour}.                             & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{PWR-1} & Alimentar con batería de \SI{7.4}{\volt} (dos celdas de \SI{3.7}{\volt}) y regular las etapas analógica, digital y de actuadores. & Pack 2S 18650 (rango real 4,8--8,7~V, BMS HX-2S-JH20 \cite{hx2sjh20}); riel de 6~V (TPS63070 buck-boost \cite{tps63070_ds}) para bomba/válvula, buck a 3,7~V + dos LDO en paralelo (3,3~V digital y 3,3~V analógico, MCP1700-330 \cite{mcp1700_ds}).                         & \rid{VT-08}        & \estPend        \\
+  \rid{PWR-2} & Medir o estimar el nivel de batería (se permite BMS comercial).                                                                   & Divisor resistivo del bus 2S al rango 0--3,3~V del ADC, conmutado por Mosfet high-side (GPIO), activo solo durante la lectura.                         & \rid{VT-09}        & \estPend        \\
+  \rid{PWR-3} & Protecciones hacia el usuario: limitación de corriente y protección frente a descargas electrostáticas.                           & Resistencias en serie en cada electrodo de ECG (limitación de corriente); diodos TVS en el punto de entrada de cada interfaz expuesta (electrodos, USB), aguas arriba de las resistencias serie; fusible reseteable en el riel de 6~V.                         & \rid{VT-18}        & \estPend        \\
+  \rid{PWR-4} & Evitar la conexión simultánea del usuario a los electrodos y a una fuente no aislada de red.                                      & Mosfet high-side controlado por la línea de alimentación USB corta la alimentación completa del bloque de ECG mientras hay tensión en el conector de carga; accionamiento independiente del firmware.                         & \rid{VT-19}        & \estPend        \\
+  \rid{PWR-5} & Justificar la aislación o el procedimiento seguro si se usa USB en pruebas con usuario.                                           & Procedimiento operativo: el dispositivo nunca se carga mientras está en uso sobre el paciente; conector USB de la placa de desarrollo permanece dentro de la caja, fuera del alcance del usuario.                         & \mvI{} (inspección de procedimiento)        & \estPend        \\
+  \rid{PWR-6} & Apagado seguro ante batería baja o falla crítica.                                                                                 & Umbral de firmware en 6~V de pack (3~V/celda), por sobre el corte del BMS (4,8--5,2~V); estado Apagado seguro cierra archivos FAT16 y notifica al ESP32 antes del corte.                         & \rid{VT-10}        & \estPend        \\
+  \rid{PWR-7} & Demostrar el consumo del sistema y presentar estimación justificada de autonomía para \SI{24}{\hour}.                             & Caracterización con sensor de corriente INA219, muestreo continuo durante operación real, sincronizado con las transiciones de la máquina de estados (marca digital del MCU).                         & \rid{VT-09}        & \estPend        \\
   \bottomrule
 \end{longtable}
 
@@ -119,12 +119,12 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                                                                                                                  & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{MON-1} & Reportar variables a un dashboard local: variables lentas a $\approx$\SI{1}{\hertz} y señales rápidas almacenadas a una frecuencia de muestreo adecuada.                            & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{MON-2} & Mostrar señal cardiovascular, FC, variables de presión, estado de medición, nivel de batería, calidad de señal/estado de electrodos, estado de bomba y válvula, y estado de fallas. & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{MON-3} & Comunicar nodo Holter con nodo cuidador mediante protocolo inalámbrico justificado (BLE, WiFi, ESP-NOW u otro).                                                                     & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{MON-4} & El nodo Holter anuncia su presencia; la conexión por cercanía es automática o semiautomática.                                                                                       & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{MON-5} & Descargar automáticamente los registros no transmitidos al establecerse la conexión.                                                                                                & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{MON-6} & Mantener el almacenamiento local si no hay conexión con el dashboard ni con el nodo cuidador.                                                                                       & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{MON-1} & Reportar variables a un dashboard local: variables lentas a $\approx$\SI{1}{\hertz} y señales rápidas almacenadas a una frecuencia de muestreo adecuada.                            & OLED SSD1306 actualizada a 1~Hz (FC, batería, íconos de estado, código de alarma); \texttt{Slow\_Telemetry} BLE a 1~Hz, \texttt{Fast\_Telemetry} BLE a 5~Hz (50 muestras de ECG por notificación).                         & \rid{VT-14}        & \estPend        \\
+  \rid{MON-2} & Mostrar señal cardiovascular, FC, variables de presión, estado de medición, nivel de batería, calidad de señal/estado de electrodos, estado de bomba y válvula, y estado de fallas. & Dashboard clínico en el nodo cuidador: trazado de ECG, FC instantánea, última MAP/SBP/DBP, e íconos de calidad de electrodos, energía y válvula/bomba.                         & \rid{VT-14}        & \estPend        \\
+  \rid{MON-3} & Comunicar nodo Holter con nodo cuidador mediante protocolo inalámbrico justificado (BLE, WiFi, ESP-NOW u otro).                                                                     & BLE (bajo consumo, conexión punto a punto, sin necesidad de infraestructura), con un perfil GATT personalizado de 7 características.                         & \rid{VT-11}        & \estPend        \\
+  \rid{MON-4} & El nodo Holter anuncia su presencia; la conexión por cercanía es automática o semiautomática.                                                                                       & Reconocimiento automático tras la primera vinculación manual: el Holter recuerda la dirección BLE del nodo ESP32 y reconecta sin intervención del usuario.                         & \rid{VT-11}        & \estPend        \\
+  \rid{MON-5} & Descargar automáticamente los registros no transmitidos al establecerse la conexión.                                                                                                & Búfer circular de alarmas en RAM (además del registro en microSD); al reconectar, el hilo BLE reenvía en ráfaga los paquetes sin ACK y marca la confirmación al recibirlo.                         & \rid{VT-12}        & \estPend        \\
+  \rid{MON-6} & Mantener el almacenamiento local si no hay conexión con el dashboard ni con el nodo cuidador.                                                                                       & El Hilo de Almacenamiento SD es independiente del Hilo BLE (prioridad más baja, cola FIFO propia): la adquisición y el registro en microSD continúan aunque el enlace BLE esté caído.                         & \rid{VT-12}        & \estPend        \\
   \bottomrule
 \end{longtable}
 
@@ -140,13 +140,49 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                                                                                                            & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{ALM-1} & Configurar umbrales experimentales de FC (mínima/máxima) y de presión o su tendencia.                                                                                         & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{ALM-2} & Generar alarma fisiológica experimental si la variable sale del rango durante un tiempo mínimo definido.                                                                      & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{ALM-3} & Generar alarma técnica ante batería baja, desconexión de electrodos, mala calidad de señal, presión excesiva, falla de bomba o válvula, o pérdida prolongada de comunicación. & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{ALM-4} & Enviar alarmas al dashboard local y al nodo cuidador con confirmación de recepción (ACK).                                                                                     & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{ALM-5} & Registrar cada alarma con marca temporal, tipo, estado del dispositivo y confirmación de recepción.                                                                           & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{ALM-1} & Configurar umbrales experimentales de FC (mínima/máxima) y de presión o su tendencia.                                                                                         & Umbrales configurables desde el Modo Técnico del nodo cuidador, escritos por BLE (\texttt{Threshold\_Setup}) y persistidos en NVS del MCU con \textit{shadowing} en RAM.                         & \rid{VT-14}        & \estPend        \\
+  \rid{ALM-2} & Generar alarma fisiológica experimental si la variable sale del rango durante un tiempo mínimo definido.                                                                      & Alarmas fisiológicas 0x01--0x04 (Cuadro~\ref{tab:alarmas-fisio-req}); ventana de confirmación de mala calidad de 5~s antes de descartar la estimación.                         & \rid{VT-04}, \rid{VT-14}        & \estPend        \\
+  \rid{ALM-3} & Generar alarma técnica ante batería baja, desconexión de electrodos, mala calidad de señal, presión excesiva, falla de bomba o válvula, o pérdida prolongada de comunicación. & Alarmas técnicas 0x10--0x15 (Cuadro~\ref{tab:alarmas-tec-req}); codificación hexadecimal de 1~B por prioridad (no ASCII, para minimizar payload).                         & \rid{VT-05}, \rid{VT-14}        & \estPend        \\
+  \rid{ALM-4} & Enviar alarmas al dashboard local y al nodo cuidador con confirmación de recepción (ACK).                                                                                     & OLED muestra el código de alarma y el buzzer suena 1~s; características \texttt{Alarms}/\texttt{Alarm\_ACK} del GATT gestionan la confirmación bidireccional desde el nodo cuidador.                         & \rid{VT-14}        & \estPend        \\
+  \rid{ALM-5} & Registrar cada alarma con marca temporal, tipo, estado del dispositivo y confirmación de recepción.                                                                           & Cabecera de trama distingue alarma de medición; se registra timestamp y código al generarse, y un nuevo registro con otra cabecera y timestamp al recibirse el ACK.                         & \rid{VT-14}        & \estPend        \\
   \bottomrule
 \end{longtable}
+
+\begin{table}[H]
+\centering
+\caption{Alarmas fisiológicas experimentales.}\label{tab:alarmas-fisio-req}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Código} & \textbf{Alarma} & \textbf{Valor} \\
+\midrule
+0x01 & Taquicardia (FC máxima excedida) & $>$100~bpm \\
+0x02 & Bradicardia (FC mínima excedida) & $<$50~bpm \\
+0x03 & Presión sistólica alta & $\ge$130~mmHg \\
+0x04 & Presión diastólica baja & $\ge$80~mmHg \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering
+\caption{Alarmas técnicas y fallas.}\label{tab:alarmas-tec-req}
+\begin{tabular}{@{}llc@{}}
+\toprule
+\textbf{Código} & \textbf{Alarma} & \textbf{Valor} \\
+\midrule
+0x10 & Desconexión de electrodos (Lead-Off) & Medición analógica \\
+0x11 & Batería baja & $\le$15\,\% \\
+0x12 & Mala calidad de señal & Ruido por 5~s \\
+0x13 & Presión excesiva en el manguito & $\ge$300~mmHg \\
+0x14 & Falla de bomba o válvula & Discrepancia de presión \\
+0x15 & Pérdida prolongada de comunicación & 10 segundos \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\nota{Los umbrales fisiológicos del Cuadro~\ref{tab:alarmas-fisio-req} son
+valores experimentales de referencia, no diagnósticos, y son ajustables desde
+el Modo Técnico (\rid{ALM-1}).}
 
 \subsection{Procesamiento digital offline (OFF)}
 
@@ -160,12 +196,12 @@ Requisitos obligatorios transcritos del enunciado \cite{enunciadoHolter}. Las do
   \textbf{ID} & \textbf{Requisito}                                                                          & \textbf{Especificación derivada} & \textbf{Verif.} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{OFF-1} & Leer los datos almacenados y reconstruir la señal temporal adquirida.                       & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{OFF-2} & Aplicar filtrado digital para atenuar ruido de red, alta frecuencia y otras interferencias. & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{OFF-3} & Detectar pulsos o eventos cardiovasculares y estimar la FC.                                 & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{OFF-4} & Marcar segmentos de mala calidad: saturación, ruido excesivo o desconexión.                 & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{OFF-5} & Generar gráficos que comparen la señal cruda y la procesada.                                & \todoo{}                         & \todoo{}        & \estPend        \\
-  \rid{OFF-6} & Generar un resumen de métricas: FC media, mínima, máxima y segmentos descartados.           & \todoo{}                         & \todoo{}        & \estPend        \\
+  \rid{OFF-1} & Leer los datos almacenados y reconstruir la señal temporal adquirida.                       & Lectura de tramas de 512~B (cabecera + timestamp + payload ECG/IMU/presión + CRC); trama corrupta se descarta y se salta a la siguiente válida.                         & \rid{VT-15}        & \estPend        \\
+  \rid{OFF-2} & Aplicar filtrado digital para atenuar ruido de red, alta frecuencia y otras interferencias. & Butterworth pasabanda de 5.\textsuperscript{o} orden, 0,5--40~Hz para ECG \cite{dobrev2025,holgado2023}; Butterworth pasabanda de 1.\textsuperscript{er} orden bidireccional, 0,5--5~Hz para presión \cite{lim2015}.                         & \rid{VT-15}        & \estPend        \\
+  \rid{OFF-3} & Detectar pulsos o eventos cardiovasculares y estimar la FC.                                 & Segmentación de ondas R con CNN 1D \cite{zahid2022}; $HR_i = 60/RR_i$ a partir de los intervalos entre picos R; resumen agregado de FC máxima, media y mínima.                         & \rid{VT-15}        & \estPend        \\
+  \rid{OFF-4} & Marcar segmentos de mala calidad: saturación, ruido excesivo o desconexión.                 & Evaluación de calidad por ventanas de 4--10~s (estadísticos, energía, FC) \cite{xie2021} y modelo Isolation Forest para anomalías/pérdida de señal \cite{xu2021}; segmentos inaceptables se descartan.                         & \rid{VT-15}        & \estPend        \\
+  \rid{OFF-5} & Generar gráficos que comparen la señal cruda y la procesada.                                & Comparación señal cruda vs. procesada para ECG y presión, y respuesta en frecuencia de cada filtro aplicado.                         & \rid{VT-15}        & \estPend        \\
+  \rid{OFF-6} & Generar un resumen de métricas: FC media, mínima, máxima y segmentos descartados.           & Estimación offline de MAP/SBP/DBP por ajuste polinomial de sexto orden de la envolvente oscilométrica \cite{yang2017}; resumen de FC y fracción de registro descartado.                         & \rid{VT-15}        & \estPend        \\
   \bottomrule
 \end{longtable}
 
@@ -192,11 +228,11 @@ prioridad.
   \textbf{ID} & \textbf{Requisito}                                                                           & \textbf{¿Se intenta?} & \textbf{Estado} \\
   \midrule
   \endhead
-  \rid{ADV-1} & Adquisición PPG con front-end óptico propio.                                                 & \todoo{sí/no}         & \estNA          \\
-  \rid{ADV-2} & Estimación experimental de saturación de oxígeno, justificando limitaciones de calibración.  & \todoo{}              & \estNA          \\
-  \rid{ADV-3} & Métricas básicas de variabilidad de la frecuencia cardíaca (HRV).                            & \todoo{}              & \estNA          \\
-  \rid{ADV-4} & Detección de artefactos de movimiento con acelerómetro o IMU.                                & \todoo{}              & \estNA          \\
-  \rid{ADV-5} & Estimación exploratoria de tendencia de presión por tiempo de tránsito de pulso (ECG + PPG). & \todoo{}              & \estNA          \\
+  \rid{ADV-1} & Adquisición PPG con front-end óptico propio.                                                 & No: fuera del alcance definido para este semestre; el sensado se limita a ECG + presión oscilométrica.         & \estNA          \\
+  \rid{ADV-2} & Estimación experimental de saturación de oxígeno, justificando limitaciones de calibración.  & No: depende de \rid{ADV-1}.              & \estNA          \\
+  \rid{ADV-3} & Métricas básicas de variabilidad de la frecuencia cardíaca (HRV).                            & A evaluar: la muestra a 250~Hz ya es compatible con HRV \cite{kwon2018}; se intentará solo si \rid{OFF-1}--\rid{OFF-6} quedan completamente cerrados antes de PRE-5.              & \estNA          \\
+  \rid{ADV-4} & Detección de artefactos de movimiento con acelerómetro o IMU.                                & Sí, ya incorporado al diseño base: IMU de 6 ejes central, muestreado junto al ECG y usado como referencia del filtro adaptativo LMS \cite{beach2021} (no se cuenta como bonificación aparte, es parte de \rid{OFF-2}).              & \estProg          \\
+  \rid{ADV-5} & Estimación exploratoria de tendencia de presión por tiempo de tránsito de pulso (ECG + PPG). & No: requiere PPG (\rid{ADV-1}), descartado este semestre.              & \estNA          \\
   \bottomrule
 \end{longtable}
 
@@ -234,11 +270,11 @@ Requisito \rid{COM-5}.
   \textbf{Función}  & \textbf{Parte elegida} & \textbf{Alternativas evaluadas} & \textbf{Criterio de decisión}                               \\
   \midrule
   \endhead
-  Front-end ECG     & AD8232                 & ADS1292                         & Disponibilidad en Chile, costo de envío, complejidad de uso \\
-  Sensor de presión & \todoo{}               & \todoo{}                        & \todoo{rango, sensibilidad, interfaz}                       \\
-  Microcontrolador  & \todoo{}               & \todoo{}                        & \todoo{periféricos, ADC, radio, herramientas}               \\
-  Regulación        & \todoo{}               & \todoo{}                        & \todoo{ruido en la etapa analógica, eficiencia}             \\
-  Almacenamiento    & \todoo{}               & \todoo{}                        & \todoo{capacidad, escrituras, consumo}                      \\
-  Bomba y válvula   & \todoo{}               & \todoo{}                        & \todoo{caudal, corriente, ruido eléctrico}                  \\
+  Front-end ECG     & AD8232 \cite{datasheetFrontend}                & ADS1292 \cite{ads1292_ds}; AFE discreto con opamps/INA \cite{websterInstrumentation}                        & Salida analógica de un canal alcanza el CMRR y ruido exigidos sin bus SPI ni diseño de PCB de mayor área; disponibilidad y costo en Santiago \\
+  Sensor de presión & XGZP6847A               & MPS20N0040D                        & Puente resistivo diferencial 0--40~kPa en ambos; XGZP6847A trae acondicionamiento \textit{built-in} y mejor documentación; MPS20N0040D queda como segunda opción por disponibilidad en Chile (Mechatronics) frente al riesgo de stock/envío de Aliexpress                       \\
+  Microcontrolador  & SuperMini nRF52840 (ARM Cortex-M4F, 64~MHz) \cite{costello2025}               & ESP32; STM32                        & SAADC efectivo de hasta 14~bits por sobremuestreo \cite{nordic_saadc}, BLE integrado y bajo consumo con modos de suspensión; ESP32 descartado por exactitud de ADC deficiente, STM32 por mayor precio y forma menos compacta               \\
+  Regulación        & TPS63070 (buck-boost, riel 6~V) \cite{tps63070_ds} + buck 3,7~V + 2 LDO (MCP1700-330 \cite{mcp1700_ds} y LDO de la DevBoard)               & LM2596 (buck puro) \cite{lm2596_ds}                        & El buck puro deja de regular bajo $\sim$7,2--7,5~V, insuficiente frente al rango real del pack (4,8--8,7~V); LDO duales en paralelo aíslan el ruido digital del acondicionamiento analógico             \\
+  Almacenamiento    & microSD 1~GB, FAT16, tramas de 512~B               & ---                        & Presupuesto de $\sim$310~MB/24~h con margen amplio; FAT16 es el formato nativo para tarjetas $<$2~GB y permite extracción física sin driver adicional                      \\
+  Bomba y válvula   & Bomba + válvula solenoide NC, accionadas por Mosfet high-side (NMOS+PMOS, IRLML6344/6401 \cite{irlml6344_ds,irlml6401_ds})               & Válvula normalmente abierta (NA)                        & La válvula NC hacia la atmósfera resuelve la descarga de emergencia de forma intrínseca (mecánica) ante cualquier corte de energía o falla de firmware; topología high-side mantiene el actuador siempre referenciado a tierra                  \\
   \bottomrule
 \end{longtable}

@@ -1,0 +1,67 @@
+
+\subsection{Alcance del sistema}
+Este dispositivo tiene como finalidad entregar una referencia sobre las pulsaciones y la presión arterial, sin la intención de reemplazar o actuar como un dispositivo de grado médico con el cual desarrollar diagnósticos. Esto quiere decir que los datos obtenidos no deben utilizarse para la detección de CVDs como la cardiopatía isquémica ni para determinar la ocurrencia de un accidente cerebrovascular (ACV).
+
+\subsection{Requerimientos por bloque}
+Los requerimientos por bloque son presentados de manera resumida en el Cuadro \ref{tab:requerimientos}, en donde se divide el proyecto según los bloques de alto nivel establecidos en la Fig. \ref{fig:bloques}.
+
+\begin{table*}[t]
+  \centering
+  \caption{Síntesis de requerimientos por bloque}
+  \label{tab:requerimientos}
+  \begin{tabular}{@{}L{1.2cm}L{14.7cm}C{1.3cm}@{}}
+    \toprule
+    \textbf{Bloque} & \textbf{Requerimiento clave} & \textbf{ID} \\
+    \midrule
+    ECG             & Amplitud del pico R al menos 3 veces mayor que el ruido de fondo (SNR > 10 dB).  & ECG-1 \\
+    ECG             & Rechazo en modo común (CMRR) $\ge 80 \text{ dB}$ a 50/60 Hz; la señal no debe saturar el ADC del MCU bajo movimiento. & ECG-2 \\
+    ECG             & Banda de paso analógica de 7 Hz a 24 Hz (-3 dB); muestreo digital a $250 \text{ Hz}$ continuo sin pérdida de paquetes. & ECG-3 \\
+    ECG             & Error menor al 5\% (o $\pm 3$ LPM) en un rango de 40 a 180 LPM bajo condiciones estacionarias. & ECG-4 \\
+    ECG             & Detección de electrodos sueltos en $< 2 \text{ s}$. Detección de saturación si la señal toca límites del ADC por $> 500 \text{ ms}$. & ECG-5 \\
+    Presión         & Estimar la presión arterial mediante el método oscilométrico, inflando la manga hasta cubrir el rango completo de interés (0-40\,kPa / 300\,mmHg) y obteniendo PAM, PAS y PAD a partir de la envolvente de oscilaciones durante el desinflado. & PRS-1 \\
+    Presión         & Acondicionar la señal del sensor de puente resistivo diferencial y separarla en dos rutas: una DC (tendencia de presión) y una AC de mayor ganancia ($\sim$30\,dB adicionales) para aislar las oscilaciones cardíacas. & PRS-2 \\
+    Presión         & Calibrar el sensor frente a un manómetro de referencia, con un error objetivo acorde a estándares de monitores oscilométricos no invasivos (error medio $\le 5$\,mmHg, desviación estándar $\le 8$\,mmHg). & PRS-3 \\
+    Presión         & Controlar la secuencia de inflado y desinflado de la manga mediante bomba y válvula, con desinflado controlado del orden de 2-3\,mmHg/s, y con corte de seguridad si la presión supera los 300\,mmHg. & PRS-4 \\
+    Presión         & Determinar la PAM en el máximo de la envolvente oscilométrica normalizada, y la PAS/PAD mediante el método de razón fija (70\% de la amplitud máxima en la rama ascendente y 65\% en la descendente). & PRS-5 \\
+    MCU / control   & Se almacena un Timestamp junto a los datos gracias al RTC & EMB-1 \\
+    MCU / control   & Se utiliza una micro SD de $1 GB$ para obtener almacenamiento de sobra.  & EMB-2 \\
+    MCU / control   & Se posee un lector SD que permite descargar los datos y almacenarlos en un computator para su procesamiento offline & EMB-3 \\
+    MCU / control   & Por software se miden valores que no excedan umbrales o que saturen, disparando alarmas. Además, en el hilo de análisis se mide la batería, en el anterior y en el hilo NIBP también se monitoreo valores ruidosos (mala calidad) o fallas.   & EMB-4 \\
+    MCU / control   & Se definieron los estados de reposo, adquisición de ecg, adquisición de presión, descarga de manguito, falla y apagado seguro. Estos se detallan en la sección de tareas  & EMB-5 \\
+    Offline  & Existe procesamiento offline de todos los datos ECG, IMU y Presión arterial respaldados por artículos de biomedicina. Se detalla en la sección de procesamiento offline.  & OFF-1 \\
+    Offline  & El ECG tiene un filtro Butterworth de quinto orden pasabanda de entre 0.5 y 40 Hz, y la presión con un Butterworth de primer orden entre 0.5 y 5 Hz. & OFF-2 \\
+    Offline   & Se detetan los eventos cardiovasculares evaluando calidad con un modelo de Isolation Forest y la posterior implementación de una CNN unidemnsional para la segmentación de ondas R.  & OFF-3 \\
+    Offline   &  Los de mala calidad detectados por el modelo de Isolation Forest son descartados.  & OFF-4 \\
+    Offline   & Con los datos procesados, se generan los gráficos para observar la correcta detección de los segmentos y los pulsos.  & OFF-5 \\
+    Offline   & Luego, bajo el mismo código python u otro lenguaje escogido, se miden y comparan estadísticos de los pulsos y de señal.  & OFF-6 \\
+    Alarma  & Los umbrales son configurables por el modo técnico del nodo familiar, enviados por BLE y luego almacenados en la memoria Flash del MCU.  & ALM-1 \\
+    Alarma  & Estas se encuentran en el cuadro VI y su detección se encuentra en los hilos de Análisis y NIBP.  & ALM-2 \\
+    Alarma  & Estas alarmas se encuentran detalladas en el cuadro VII y su detección se encuentra repartido en los hilos.  & ALM-3 \\
+    Alarma  & El dashboard se encuentra en el OLED de la interfaz física. En esta se muestra el código de la alarma en caso de existir y suena el buzzer durante $1$ segundo. En la página del nodo cuidador también se observa la alarma en caso de encontrarse conectado y debe interactuar marcando su recepción para enviar el ACK.  & ALM-4 \\
+    Alarma  & Gracias a la cabecera de los datos que se graban en la tarjeta micro SD, se distingue entre alarma y medición. Luego, para las alarmas se almacena el timestamp y el código de la alarma. Para cuando se recibe el ACk, se utiliza el mismo dato pero con otra cabecera y el nuevo timestamp.  & ALM-5 \\
+    Energía         & Regular de forma independiente tres dominios desde el bus de baterías: 6\,V para bomba y válvula, y 3.3\,V para electrónica digital y para acondicionamiento analógico mediante dos LDO en paralelo. & PWR-1 \\
+    Energía         & Medir el nivel de batería mediante un divisor resistivo conmutado por un mosfet high-side, activo solo durante la ventana de muestreo para minimizar su impacto en la autonomía. & PWR-2 \\
+    Energía         & Limitar la corriente que puede alcanzar al usuario en condición de falla y proteger las interfaces eléctricas expuestas (electrodos de ECG y conector USB) frente a descargas electrostáticas. La manga es puramente neumática y no constituye una interfaz eléctrica. & PWR-3 \\
+    Energía         & Impedir que el usuario quede conectado simultáneamente a los electrodos de ECG y a una fuente de alimentación no aislada durante el uso. & PWR-4 \\
+    Energía         & Justificar, si se utiliza USB durante pruebas con el usuario conectado, el aislamiento galvánico o el procedimiento operativo que garantice su seguridad eléctrica. & PWR-5 \\
+    Energía         & Forzar un apagado seguro del sistema (cierre de archivos, desactivación de actuadores) ante batería baja o falla crítica detectada por el firmware. & PWR-6 \\
+    Energía         & Medir experimentalmente el consumo del sistema completo (MCU, BLE, sensores, actuadores) y demostrar que la energía disponible sustenta 24\,h continuas de operación. & PWR-7 \\
+    Interfaz y Nodo  & Cada $1$ Hz se actualizar la pantalla  OLED con el pulso, batería, íconos de estado y además el código de la alarma si existe en ese momento. La frecuencia de muestreo de las señales ECG son de $250$ Hz y de Presión arterial de $50$ Hz. & MON-1 \\
+    Interfaz y Nodo  & Todos los datos transmitidos por BLE al nodo son definidos en las características del GATT creado en la sección de perfiles de comunicación. & MON-2 \\
+    Interfaz y Nodo  & Se escoge BLE por eficiencia, estabilidad y conexión únicamente entre $2$ dispositivos & MON-3 \\
+    Interfaz y Nodo  & El proceso de reconocimiento es automático y luego de la primera conexión manual, el Holter recuerda la dirección del nodo. & MON-4 \\
+    Interfaz y Nodo  & Cuando se restablece la conexión, se envían las alarmas pendientes que no han recibido su ACK. & MON-5 \\
+    Interfaz y Nodo  & El almacenamiento corre en su propio hilo independiente del de BLE y de menor prioridad al ser más lento. & MON-6 \\
+    \bottomrule
+  \end{tabular}
+\end{table*}
+
+Además de los requisitos funcionales, el diseño del sistema está estrictamente condicionado por requerimientos no funcionales orientados a garantizar la viabilidad, ergonomía y seguridad del dispositivo. En primer lugar, la seguridad eléctrica del paciente es primordial. Dado que los electrodos tienen contacto directo con la piel, el equipo debe aislar al usuario y evitar cualquier descarga. Aunque su enfoque es no diagnóstico, el diseño de potencia y protección se rige por los lineamientos de la norma internacional IEC 60601-1, limitando las corrientes de fuga a un máximo de 10 microamperios para prevenir microchoques \cite{IEC60601}. 
+
+Por otro lado, para cumplir con el propósito de un monitor Holter, el sistema requiere una autonomía de batería capaz de operar de manera ininterrumpida durante al menos 24 horas desde un pack 2S cuyo rango real de operación (aprox. 4.8-8.7\,V, acotado por los umbrales de protección del BMS HX-2S-JH20) exige que la arquitectura de alimentación mantenga eficiencia aceptable en todo ese rango, no solo en el punto nominal de 7.4\,V.
+
+Esto impone restricciones severas en el presupuesto energético, lo que exige el uso de modos de suspensión en el microcontrolador nRF52840 y la minimización del ciclo de trabajo de las transmisiones por Bluetooth. Acoplado a lo anterior se encuentra el requerimiento de portabilidad y peso. El dispositivo no debe interferir con la dinámica del usuario durante el ejercicio ni generar incomodidad durante el sueño, por lo que el diseño del circuito impreso y la elección de la batería deben restringir el peso total a menos de 300 gramos, que considera tanto el sistema de medición de presión como de frecuencia cardíaca. Finalmente, respecto al tiempo de respuesta ante eventos críticos, como la desconexión prolongada de un electrodo o la lectura de una frecuencia cardíaca anómala, la latencia desde la detección en el hardware hasta la notificación en la interfaz con la persona a través de sonido y pantalla debe ser menor a 10 segundos y en caso de encontrarse en la cercanía del nodo cuidador, este va a alertar en el servidor nuevamente en menos de 10 segundos para garantizar una asistencia oportuna \cite{Baig2013}.
+
+%===========================
+%Dentro de los requerimientos no funcionales, la autonomía de batería es la más restrictiva para el bloque de energía: 24\,h continuas operando desde un pack 2S cuyo rango real de operación (aprox. 4.8-8.7\,V, acotado por los umbrales de protección del BMS HX-2S-JH20) exige que la arquitectura de alimentación mantenga eficiencia aceptable en todo ese rango, no solo en el punto nominal de 7.4\,V.
+

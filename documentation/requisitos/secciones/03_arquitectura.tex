@@ -11,10 +11,20 @@ está terminado.}
 
 \begin{figure}[H]
 \centering
-% \includegraphics[width=\textwidth]{figuras/diagrama_bloques.pdf}
-\fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering \todoo{diagrama de bloques del sistema}}}
-\caption{Arquitectura general del \nombreProyectoCorto.}
+\includegraphics[width=\textwidth]{figuras/block_diagram/block_diagram.pdf}
+\caption{Arquitectura general del \nombreProyectoCorto: nodo Holter, nodo cuidador y sistema externo (nube).}
 \label{fig:bloques}
+\end{figure}
+
+El detalle a nivel de bloques medios del nodo Holter (sensores, actuadores,
+procesamiento, interfaz y energía, con el tipo de señal de cada arco) se
+encuentra en la Figura~\ref{fig:bloques-medio}.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/block_diagram/block_diagram_medio.pdf}
+\caption{Diagrama de bloques de medio nivel del Holter.}
+\label{fig:bloques-medio}
 \end{figure}
 
 \subsection{Descripción de los bloques}
@@ -49,12 +59,12 @@ cerrada \emph{antes} de rutear la PCB.}
 \toprule
 \textbf{ID} & \textbf{Entre} & \textbf{Tipo / protocolo} & \textbf{Rango, niveles y notas} \\
 \midrule
-\rid{IF-1} & Frontend ECG $\rightarrow$ ADC & Analógica & \todoo{rango de tensión, impedancia, ancho de banda} \\
-\rid{IF-2} & Sensor presión $\rightarrow$ ADC & Analógica & \todoo{rango, offset, sensibilidad} \\
-\rid{IF-3} & MCU $\rightarrow$ bomba/válvula & Digital + potencia & \todoo{niveles, corriente, protección de retorno inductivo} \\
-\rid{IF-4} & MCU $\leftrightarrow$ almacenamiento & \todoo{SPI/SDIO/otro} & \todoo{velocidad, formato de registro} \\
-\rid{IF-5} & Nodo Holter $\leftrightarrow$ nodo cuidador & \todoo{BLE / WiFi / ESP-NOW} & \todoo{formato de trama, tasa, reintentos, ACK} \\
-\rid{IF-6} & Nodo Holter $\rightarrow$ dashboard & \todoo{protocolo} & \todoo{variables y frecuencia de refresco} \\
+\rid{IF-1} & Frontend ECG (AD8232) $\rightarrow$ SAADC del MCU & Analógica, un solo canal & Salida 0--3,3~V referida a VDD/2; SAADC con sobremuestreo por hardware (Burst) a \SI{250}{\hertz}, efectivo hasta 14 bits \cite{nordic_saadc}. \\
+\rid{IF-2} & Sensor de presión (ruta DC / ruta AC) $\rightarrow$ SAADC del MCU & Analógica, dos canales & Ruta DC: tendencia de presión de la manga (0--300~mmHg). Ruta AC: oscilaciones cardíacas filtradas 0,5--5~Hz con $\sim$30~dB de ganancia adicional sobre la ruta DC \cite{ti_tida010266}. Ambas muestreadas a \SI{50}{\hertz} (1 de cada 5 muestras del SAADC compartido con ECG). \\
+\rid{IF-3} & MCU (PWM) $\rightarrow$ Mosfet high-side (NMOS+PMOS) $\rightarrow$ bomba/válvula & Digital (GPIO/PWM) + potencia (riel de \SI{6}{\volt}) & Portadora PWM $\sim$\SI{100}{\hertz} (fuera de la banda 0,5--5~Hz de la ruta AC); estado fail-safe apagado por defecto (pulldown/pullup en los gates); fusible reseteable en el riel de 6~V. \\
+\rid{IF-4} & MCU $\leftrightarrow$ tarjeta microSD & SPI (API \texttt{fs} de Zephyr) & Tramas fijas de 512~B (cabecera + timestamp de 4~B + payload ECG/presión + CRC), formato FAT16; hilo de almacenamiento de prioridad baja, alimentado por colas FIFO. \\
+\rid{IF-5} & Nodo Holter $\leftrightarrow$ nodo cuidador (ESP32) & BLE GATT personalizado & 7 características (\texttt{Slow\_Telemetry} 1~Hz, \texttt{Fast\_Telemetry} 5~Hz, \texttt{Alarms}/\texttt{Alarm\_ACK}, \texttt{Threshold\_Setup}, \texttt{Device\_Status}, \texttt{Session\_Control}); serialización Little-Endian byte a byte, sin \textit{padding} de C \cite{seicert_dcl39c}; reenvío en ráfaga de alarmas no confirmadas tras reconexión. \\
+\rid{IF-6} & Nodo cuidador (ESP32) $\rightarrow$ dashboard remoto & WiFi/HTTP, servidor web local (HTML) & Panel accesible desde cualquier navegador en la red; alarma empujada desde BLE, ACK confirmado por el cuidador vía petición HTTP que dispara una escritura GATT sobre \texttt{Alarm\_ACK}. \\
 \bottomrule
 \end{tabularx}
 
@@ -72,20 +82,44 @@ Requisito \rid{EMB-5}. Completar la tabla y adjuntar el diagrama de estados en
 \toprule
 \textbf{Estado} & \textbf{Qué ocurre en él} & \textbf{Transiciones (evento $\rightarrow$ destino)} \\
 \midrule
-Reposo & \todoo{} & \todoo{} \\
-Adquisición de ECG & \todoo{} & \todoo{} \\
-Medición de presión & \todoo{} & \todoo{} \\
-Descarga del brazalete & \todoo{} & \todoo{} \\
-Falla & \todoo{} & \todoo{} \\
-Apagado seguro & \todoo{} & \todoo{} \\
+Reposo & Periféricos analógicos y Hilo de Control NIBP suspendidos; Hilo BLE en modo de baja potencia escuchando al ESP32. & Comando de inicio de sesión desde el nodo cuidador (\texttt{Session\_Control}) $\rightarrow$ Adquisición de ECG. \\
+Adquisición de ECG & Estado continuo principal: hardware captura autónomamente vía PPI/EasyDMA; la Workqueue de Análisis estima FC y evalúa umbrales. & Cada 30~min (día) / 60~min (noche) por RTC $\rightarrow$ Medición de presión. Presión $>$310~mmHg, falla de bomba/válvula, mala calidad sostenida $\rightarrow$ Falla. Batería $\le$6~V de pack $\rightarrow$ Apagado seguro. \\
+Medición de presión & El Hilo de Control NIBP asume el PWM de la bomba; inflado hasta cubrir el rango de interés. & Fin del inflado o corte de seguridad (300~mmHg, comparador COMP) $\rightarrow$ Descarga del brazalete. \\
+Descarga del brazalete & El Hilo de Control NIBP desactiva la bomba y regula la válvula (PWM sobre válvula NC); calcula MAP/SBP/DBP \textit{online}. & Fin del desinflado controlado (2--3~mmHg/s) $\rightarrow$ Adquisición de ECG. Presión $>$310~mmHg o falla de válvula $\rightarrow$ Falla. \\
+Falla & Hilo de Control NIBP suspendido; Hilo BLE transmite la alarma urgentemente; OLED y buzzer se activan mostrando el código de alarma. & Reconocimiento/reset manual o resolución de la causa $\rightarrow$ Adquisición de ECG. Persistencia de batería crítica $\rightarrow$ Apagado seguro. \\
+Apagado seguro & El Hilo de Almacenamiento SD cierra los archivos FAT16; el Hilo BLE notifica al ESP32 la desconexión inminente antes del corte del BMS. & Estado terminal (requiere reinicio físico tras recarga). \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Particionado hardware / firmware / software}
 
-\nota{Indicar qué se resuelve en analógico, qué en firmware y qué en el
-procesamiento offline, y por qué. Ejemplo de pregunta a responder de forma
-explícita: ¿qué parte del filtrado ocurre antes del ADC y qué parte después, y
-qué obliga a esa división?}
+El filtrado analógico previo al ADC se limita a lo que el AD8232 resuelve
+internamente (amplificación de instrumentación, rechazo de RFI, recuperación
+rápida ante saturación) y a la red pasiva de protección/polarización de los
+electrodos: no se agrega una etapa activa adicional antes del SAADC, porque el
+front-end integrado ya entrega el CMRR y el nivel de ruido exigidos
+(\rid{ECG-1}, \rid{ECG-2}) sin incrementar el área de PCB ni la
+susceptibilidad a ruido de un diseño discreto. De igual forma, la señal de
+presión solo recibe el acondicionamiento analógico DC/AC de dos INA por ruta
+antes del ADC (\rid{PRS-2}); toda la extracción de la envolvente oscilométrica
+ocurre en firmware o en el procesamiento offline, no en hardware analógico
+adicional.
 
-\todoo{justificación del particionado}
+En firmware, el procesamiento se limita deliberadamente a lo que debe
+ejecutarse en tiempo real para sostener las alarmas locales sin sobrecargar el
+nRF52840: un IIR de primer orden (bajo 40~Hz para ECG, 0,5--5~Hz para presión)
+seguido de detección de umbral adaptativo para la onda R, y de máximos/mínimos
+locales para las oscilaciones de presión. Estos algoritmos son
+computacionalmente livianos por diseño (\rid{EMB-4}), a costa de precisión
+frente a los métodos offline.
+
+Todo lo que exige mayor costo computacional, memoria o un modelo entrenado
+--- el filtro Butterworth de orden superior (quinto orden para ECG), la
+evaluación de calidad por ventanas, el modelo Isolation Forest y la CNN 1D de
+segmentación de ondas R, y el ajuste polinomial de sexto orden de la envolvente
+oscilométrica --- se posterga al procesamiento offline sobre los datos crudos
+almacenados en la microSD (\rid{OFF-1}--\rid{OFF-6}), ejecutado en un
+computador y no en el MCU. Esta división es la que permite, a la vez, alarmas
+oportunas ($<10$~s, requisito no funcional descrito en el Informe~1)
+y métricas de calidad clínica-referencial sin exceder la
+capacidad de cómputo ni el presupuesto energético del nRF52840 a 64~MHz.

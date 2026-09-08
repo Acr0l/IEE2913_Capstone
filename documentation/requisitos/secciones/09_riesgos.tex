@@ -16,15 +16,15 @@ concreta y sin responsable es una preocupación, no un riesgo gestionado.}
 \textbf{ID} & \textbf{Riesgo} & \textbf{P} & \textbf{I} & \textbf{Mitigación / plan B} & \textbf{Resp.} \\
 \midrule
 \endhead
-\rid{R-01} & Plazo de fabricación y envío de la PCB mayor al planificado. & \todoo{} & \todoo{} & \todoo{fecha límite de congelamiento del diseño} & \todoo{} \\
-\rid{R-02} & Componente crítico sin stock o con plazo largo. & \todoo{} & \todoo{} & \todoo{segunda fuente y footprint compatible} & \todoo{} \\
-\rid{R-03} & Interferencia de red y artefactos que impiden detectar latidos de forma confiable. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-04} & Consumo real superior al presupuestado; no se alcanzan las \SI{24}{\hour}. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-05} & Ruido de la bomba (eléctrico y mecánico) contamina el canal de ECG. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-06} & Errores de soldadura o encapsulados difíciles de montar a mano. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-07} & Enlace inalámbrico inestable o pérdida de registros al reconectar. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-08} & Se agota el cupo de placas financiadas antes de tener un diseño funcional. & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
-\rid{R-09} & \todoo{riesgo de equipo: disponibilidad, carga académica, dependencia de una sola persona} & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+\rid{R-01} & Plazo de fabricación y envío de la PCB mayor al planificado. & 3 & 4 & Congelamiento de diseño de PCB~1 en S2 (07/09--20/09/2026), con margen antes de H1 (12/09); layout y BOM cerrados en S3 (fin 04/10) para dejar tiempo de fabricación antes de S4. & BL \\
+\rid{R-02} & Componente crítico sin stock o con plazo largo. & 3 & 4 & Segunda fuente ya evaluada y con footprint compatible para los componentes de mayor riesgo: MPS20N0040D (Mechatronics, Chile) como respaldo del XGZP6847A; compra anticipada en S2 (Cuadro de componentes críticos, Sección~\ref{sec:req-func}). & Equipo \\
+\rid{R-03} & Interferencia de red y artefactos que impiden detectar latidos de forma confiable. & 3 & 3 & Banda de paso 7--24~Hz analógica y 0,5--40~Hz digital deja los 50~Hz de red fuera de banda por diseño; filtrado adaptativo LMS con IMU para artefactos de movimiento \cite{beach2021}; validado en \rid{VT-01}--\rid{VT-04}. & SL \\
+\rid{R-04} & Consumo real superior al presupuestado; no se alcanzan las \SI{24}{\hour}. & 3 & 5 & Mosfet high-side apaga sensores/acondicionamiento de presión y divisor de batería fuera de la ventana de medición; modos de suspensión en el nRF52840; caracterización temprana con INA219 (\rid{VT-09}) para detectar desvíos antes de S5. & BL \\
+\rid{R-05} & Ruido de la bomba (eléctrico y mecánico) contamina el canal de ECG. & 2 & 3 & Rieles analógico y digital separados con LDO independientes; portadora PWM de bomba/válvula ($\sim$100~Hz) fuera de la banda AC de presión (0,5--5~Hz) y del ancho de banda de ECG (7--24~Hz); a confirmar en \rid{VT-01}, \rid{VT-08}. & BL \\
+\rid{R-06} & Errores de soldadura o encapsulados difíciles de montar a mano. & 3 & 3 & Priorizar encapsulados SOIC/SOT sobre QFN cuando exista alternativa; revisión de footprints contra hoja de datos previa a fabricación (checklist Anexo~\ref{sec:checklist-pcb}); soldadura de prueba sobre placa de bloque antes de la placa integrada. & Equipo \\
+\rid{R-07} & Enlace inalámbrico inestable o pérdida de registros al reconectar. & 2 & 3 & Registro maestro en microSD independiente del enlace BLE; búfer circular en RAM con reenvío en ráfaga y ACK al reconectar (\rid{MON-5}); mecanismo de \textit{heartbeat} a 1~Hz con alarma 0x15 tras 10~s sin telemetría. & GH \\
+\rid{R-08} & Se agota el cupo de placas financiadas antes de tener un diseño funcional. & 2 & 4 & Plan de iteraciones acotado a v1.0/v1.1/v2.0 (Sección~\ref{sec:plan-placas}); placa de bloque antes de la integrada para concentrar correcciones en la primera revisión. & Equipo \\
+\rid{R-09} & Carga académica cruzada con otros ramos reduce las horas disponibles cerca de los hitos H2/H3. & 3 & 3 & Cada bloque tiene un responsable único (Cuadro de responsables) sin respaldo formal asignado aún (Anexo~\ref{sec:anexo-responsables}); planificar con margen antes de cada hito y repartir tareas de integración entre los tres integrantes. & Equipo \\
 \bottomrule
 \end{longtable}
 
@@ -38,9 +38,9 @@ adicionales requieren justificación técnica (\rid{PCB-3}).
 \toprule
 \textbf{Rev.} & \textbf{Alcance} & \textbf{Qué se busca validar antes de la siguiente revisión} & \textbf{Fecha objetivo} \\
 \midrule
-v1.0 & \todoo{p. ej. placa de bloque: frontend + adquisición} & \todoo{} & \todoo{} \\
-v1.1 & \todoo{correcciones de v1.0} & \todoo{} & \todoo{} \\
-v2.0 & \todoo{placa integrada} & \todoo{} & \todoo{} \\
+v1.0 & PCB~1: primera integración por bloques (ECG, presión, energía, MCU) & Soldadura y test por bloque, integración y campaña de ensayos de laboratorio (\rid{VT-01}--\rid{VT-09}); primer prototipo funcional. & Fabricación en S3--S4; validado para H2 (01/11/2026) \\
+v1.1 & Correcciones de v1.0 detectadas en la integración y en la campaña de ensayos & Cierre de hallazgos de la campaña de ensayos de laboratorio antes de reducir tamaño de placa. & Dentro de S5 (19/10--01/11/2026), si el hallazgo lo requiere \\
+v2.0 & PCB~2: reducción de tamaño, caja revisada y correcciones de firmware & Validación en entorno real (\rid{VT-11}--\rid{VT-17}), medición de consumo de 24~h y demostración mínima final. & Fabricación en S6; validado para H3 (23/11/2026) y H4 (30/11/2026) \\
 \bottomrule
 \end{tabularx}
 
@@ -57,9 +57,12 @@ para correcciones descubiertas en la integración.}
 \toprule
 \textbf{Hito} & \textbf{Contenido comprometido} & \textbf{Evidencia} & \textbf{Fecha} \\
 \midrule
-Presentación 1 & Contexto, motivación, requisitos, arquitectura y plan de trabajo (\rid{PRE-1}). & Este documento v\todoo{x} & \todoo{} \\
-Presentación intermedia & Avances, diseño, pruebas, dificultades, mediciones y cumplimiento parcial (\rid{PRE-2}). & \todoo{} & \todoo{} \\
-Congelamiento de PCB & Diseño aprobado por ayudantes (\rid{PCB-4}). & Checklist Anexo \ref{sec:checklist-pcb} & \todoo{} \\
-Presentación final & Verificación cuantitativa del cumplimiento (\rid{PRE-4}) y demostración mínima. & Sección \ref{sec:trazabilidad} & \todoo{} \\
+Presentación 1 (PRE-1) & Contexto, motivación, requisitos, arquitectura y plan de trabajo. & Este documento v\versionDoc{} e Informe~1 (\ruta{ensayos/informes/informe1/}) & 29/08/2026 \\
+H1 --- Fin de la etapa de diseño & Diseño de alto, medio y bajo nivel cerrado; BOM final y compra de componentes iniciada. & Secciones \ref{sec:arquitectura}--\ref{sec:especificaciones} de este documento & 12/09/2026 \\
+Presentación intermedia (PRE-2--PRE-5) & Avances, diseño, pruebas, dificultades, mediciones y cumplimiento parcial, según el detalle por bloque del Informe~1 (Sección de Planificación). & Matriz de trazabilidad (Sección~\ref{sec:trazabilidad}) actualizada & S2--S6 (una por sprint) \\
+Congelamiento de PCB~1 & Diseño aprobado por ayudantes (\rid{PCB-4}). & Checklist Anexo \ref{sec:checklist-pcb} & Fin de S3 (04/10/2026) \\
+H2 --- Primer prototipo & Soldadura, test por bloque, integración y campaña de ensayos de laboratorio. & Fichas \rid{VT-01}--\rid{VT-09} & 01/11/2026 \\
+H3 --- Segundo prototipo & PCB~2 validada en entorno real, medición de consumo de 24~h. & Fichas \rid{VT-10}--\rid{VT-17} & 23/11/2026 \\
+Presentación final (PRE-6) / H4 --- Cierre & Verificación cuantitativa del cumplimiento y demostración mínima final (Sección~\ref{sec:demo-minima}). & Sección \ref{sec:trazabilidad} & 30/11/2026 \\
 \bottomrule
 \end{tabularx}
