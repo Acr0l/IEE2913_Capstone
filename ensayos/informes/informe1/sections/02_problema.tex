@@ -25,18 +25,18 @@ Los requerimientos por bloque son presentados de manera resumida en el Cuadro \r
     Presión         & Determinar la PAM en el máximo de la envolvente oscilométrica normalizada, y la PAS/PAD mediante el método de razón fija (70\% de la amplitud máxima en la rama ascendente y 65\% en la descendente). & PRS-5 \\
     MCU / control   & Se almacena un Timestamp junto a los datos gracias al RTC & EMB-1 \\
     MCU / control   & Se utiliza una micro SD de $1 GB$ para obtener almacenamiento de sobra.  & EMB-2 \\
-    MCU / control   & Se posee un lector SD que permite descargar los datos y almacenarlos en un computator para su procesamiento offline & EMB-3 \\
-    MCU / control   & Por software se miden valores que no excedan umbrales o que saturen, disparando alarmas. Además, en el hilo de análisis se mide la batería, en el anterior y en el hilo NIBP también se monitoreo valores ruidosos (mala calidad) o fallas.   & EMB-4 \\
-    MCU / control   & Se definieron los estados de reposo, adquisición de ecg, adquisición de presión, descarga de manguito, falla y apagado seguro. Estos se detallan en la sección de tareas  & EMB-5 \\
+    MCU / control   & Se posee un lector SD que permite descargar los datos y almacenarlos en un computador para su procesamiento offline & EMB-3 \\
+    MCU / control   & Por software se verifica que ningún valor exceda los umbrales configurados o sature el ADC, disparando la alarma correspondiente. El hilo de Análisis mide además el nivel de batería, y tanto este como el hilo de NIBP monitorean la calidad de la señal (ruido) y posibles fallas.   & EMB-4 \\
+    MCU / control   & Se definieron los estados de reposo, adquisición de ECG, adquisición de presión, descarga de manguito, falla y apagado seguro. Estos se detallan en la sección de tareas  & EMB-5 \\
     Offline  & Existe procesamiento offline de todos los datos ECG, IMU y Presión arterial respaldados por artículos de biomedicina. Se detalla en la sección de procesamiento offline.  & OFF-1 \\
     Offline  & El ECG tiene un filtro Butterworth de quinto orden pasabanda de entre 0.5 y 40 Hz, y la presión con un Butterworth de primer orden entre 0.5 y 5 Hz. & OFF-2 \\
-    Offline   & Se detetan los eventos cardiovasculares evaluando calidad con un modelo de Isolation Forest y la posterior implementación de una CNN unidemnsional para la segmentación de ondas R.  & OFF-3 \\
+    Offline   & Se detectan los eventos cardiovasculares evaluando calidad con un modelo de Isolation Forest y la posterior implementación de una CNN unidimensional para la segmentación de ondas R.  & OFF-3 \\
     Offline   &  Los de mala calidad detectados por el modelo de Isolation Forest son descartados.  & OFF-4 \\
     Offline   & Con los datos procesados, se generan los gráficos para observar la correcta detección de los segmentos y los pulsos.  & OFF-5 \\
     Offline   & Luego, bajo el mismo código python u otro lenguaje escogido, se miden y comparan estadísticos de los pulsos y de señal.  & OFF-6 \\
     Alarma  & Los umbrales son configurables por el modo técnico del nodo familiar, enviados por BLE y luego almacenados en la memoria Flash del MCU.  & ALM-1 \\
-    Alarma  & Estas se encuentran en el cuadro VI y su detección se encuentra en los hilos de Análisis y NIBP.  & ALM-2 \\
-    Alarma  & Estas alarmas se encuentran detalladas en el cuadro VII y su detección se encuentra repartido en los hilos.  & ALM-3 \\
+    Alarma  & Estas se encuentran en el Cuadro~\ref{tab:alarmas_fisiologicas} y su detección se encuentra en los hilos de Análisis y NIBP.  & ALM-2 \\
+    Alarma  & Estas alarmas se encuentran detalladas en el Cuadro~\ref{tab:alarmas_tecnicas} y su detección se encuentra repartida entre los hilos.  & ALM-3 \\
     Alarma  & El dashboard se encuentra en el OLED de la interfaz física. En esta se muestra el código de la alarma en caso de existir y suena el buzzer durante $1$ segundo. En la página del nodo cuidador también se observa la alarma en caso de encontrarse conectado y debe interactuar marcando su recepción para enviar el ACK.  & ALM-4 \\
     Alarma  & Gracias a la cabecera de los datos que se graban en la tarjeta micro SD, se distingue entre alarma y medición. Luego, para las alarmas se almacena el timestamp y el código de la alarma. Para cuando se recibe el ACk, se utiliza el mismo dato pero con otra cabecera y el nuevo timestamp.  & ALM-5 \\
     Energía         & Regular de forma independiente tres dominios desde el bus de baterías: 6\,V para bomba y válvula, y 3.3\,V para electrónica digital y para acondicionamiento analógico mediante dos LDO en paralelo. & PWR-1 \\

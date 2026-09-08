@@ -1,0 +1,8 @@
+EESchema-DOCLIB  Version 2.0
+#
+$CMP AD8232
+D AD8232 ECG
+K ECG EKG AD8232
+$ENDCMP
+#
+#End Doc Library
