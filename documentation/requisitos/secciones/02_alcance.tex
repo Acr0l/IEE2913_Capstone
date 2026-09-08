@@ -17,9 +17,15 @@ Firmware de adquisición, almacenamiento, estados de operación y detección de 
 Estudios estadísticos de exactitud clínica frente a un patrón de oro médico. \\
 \addlinespace
 Enlace inalámbrico nodo Holter $\leftrightarrow$ nodo cuidador y dashboard local. &
-\todoo{lo que el grupo decida dejar fuera, con su justificación} \\
+Aplicación móvil comercial: se descarta a favor de un nodo ESP32 dedicado con
+servidor web local, para evitar las restricciones de los sistemas operativos
+móviles (suspensión en segundo plano, permisos de ubicación) sobre un enlace
+que debe monitorear continuamente. \\
 \addlinespace
-Procesamiento offline de las señales almacenadas. & \\
+Procesamiento offline de las señales almacenadas. &
+Detección de arritmias específicas o de accidente cerebrovascular (ACV): el
+sistema reporta frecuencia cardíaca y presión arterial como referencia, no
+como herramienta de diagnóstico clínico (ver alcance no diagnóstico). \\
 \bottomrule
 \end{tabularx}
 
@@ -30,10 +36,27 @@ que, si resulta falso, obliga a rediseñar. Escribirlos explícitamente es lo qu
 permite detectar a tiempo cuál se cayó.}
 
 \begin{enumerate}
-  \item \todoo{p. ej. amplitud esperada de la señal en la entrada y su rango dinámico}
-  \item \todoo{p. ej. ancho de banda de interés y frecuencia de muestreo mínima aceptable}
-  \item \todoo{p. ej. condiciones ambientales y de uso durante las 24 h}
-  \item \todoo{p. ej. disponibilidad de componentes y plazos de fabricación de PCB}
+  \item El vector principal de despolarización ventricular en derivación Lead~II
+        produce una onda R de amplitud suficiente para el AD8232 sin requerir una
+        segunda derivación (Mason-Likar) \cite{masonlikar1966}; si el CMRR o la
+        amplitud resultan insuficientes en la validación (\rid{VT-01}, \rid{VT-02}),
+        se reevalúa pasar a dos derivaciones.
+  \item El ancho de banda cardiovascular de interés no supera los 40~Hz en ECG
+        ni los 5~Hz en la componente oscilométrica de presión (equivalente a
+        300~bpm); las frecuencias de muestreo de
+        \SI{250}{\hertz} (ECG) y \SI{50}{\hertz} (presión) se asumen suficientes
+        por Nyquist con margen \cite{claassen2016}.
+  \item El movimiento relativo entre los tres electrodos de ECG durante el uso
+        normal (reposo, sueño, actividad cotidiana) es pequeño frente al
+        movimiento global del torso, por lo que un único IMU central es
+        suficiente como referencia de movimiento para el filtrado adaptativo
+        \cite{beach2021}, en vez de un IMU por electrodo.
+  \item Los componentes seleccionados (AD8232, XGZP6847A/MPS20N0040D, IP2326,
+        TPS63070, SuperMini nRF52840) están disponibles en tiendas de Santiago o
+        vía Aliexpress con plazos compatibles con la carta Gantt del proyecto
+        (Sección ``Planificación del Trabajo Semestral'' del Informe~1); si un componente crítico
+        se agota, se recurre a la segunda alternativa ya evaluada en el
+        Cuadro~\ref{tab:componentes}.
 \end{enumerate}
 
 \subsection{Restricciones impuestas por el curso}

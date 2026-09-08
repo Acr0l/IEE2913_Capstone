@@ -1,0 +1,126 @@
+% =====================================================================
+%  IEE2913 Diseño Eléctrico — Capstone
+%  Informe 1 — Análisis del problema, soluciones, bosquejo del
+%  prototipo, diagrama de bloques y planificación del trabajo semestral
+%  Proyecto: Holter cardiovascular y de presión arterial (no diagnóstico)
+%
+%  Compilar:  .\compilar.ps1        (o: latexmk -pdf informe1.tex)
+%  Revisar contenido pendiente:  .\compilar.ps1 -Check
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+% ---------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{cite}
+\usepackage[hidelinks,colorlinks=true,linkcolor=azulPUC,citecolor=azulPUC,urlcolor=azulPUC]{hyperref}
+
+% Encabezados de Abstract / Index Terms en español
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+% ---------------------------------------------------------------------
+% Colores y marcas de contenido pendiente
+% (mismo criterio que documentation/requisitos/preambulo.tex)
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{rojoTodo}{RGB}{190,30,45}
+
+% \placeholder{texto guía} imprime una instrucción en rojo itálica:
+% marca lo que falta por completar. Buscar "placeholder{" para
+% ver todo lo pendiente antes de una entrega (ver compilar.ps1 -Check).
+\newcommand{\placeholder}[1]{\textcolor{rojoTodo}{\textit{[#1]}}}
+
+% Caja punteada para figuras que aún no existen como archivo.
+% Uso: \figuraPendiente{ancho}{alto}{texto}
+\newcommand{\figuraPendiente}[3]{%
+  \begin{tikzpicture}
+    \node[draw=rojoTodo, dashed, thick, minimum width=#1, minimum height=#2,
+          align=center, font=\small\itshape, text=rojoTodo] {#3};
+  \end{tikzpicture}%
+}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\sisetup{detect-all,per-mode=symbol,output-decimal-marker={,}}
+\DeclareSIUnit{\mmHg}{mmHg}
+
+\begin{document}
+
+\title{Informe 1\\ Análisis del problema y solución propuesta para un Holter cardiovascular y de presión arterial}
+
+\author{
+  \IEEEauthorblockN{Germán Hoffman, Benjamín Landeta y Sebastián Lorca}
+  \IEEEauthorblockA{Escuela de Ingeniería, Pontificia Universidad Católica de Chile\\
+  IEE2913 --- Diseño Eléctrico, Grupo 2, Semestre 2026-2\\
+  Email: ghoffmann@uc.cl, bilandeta@uc.cl, sdlorca@uc.cl}
+}
+
+\maketitle
+
+\begin{abstract}
+Se diseña un sistema Holter cardiovascular portátil, de bajo costo y no diagnóstico, para monitorear ECG y presión arterial durante 24 horas continuas. Se definieron requerimientos por bloque y se justificaron las decisiones técnicas: AD8232 para ECG, método oscilométrico con sensores de puente resistivo para presión, arquitectura de energía con LDOs duales, y Zephyr como sistema operativo embebido con hilos priorizados. El sistema incluye protecciones redundantes ante sobrepresión, un nodo cuidador vía ESP32/BLE/WiFi, y procesamiento de señales en tiempo real y offline (filtrado Butterworth, Isolation Forest, CNN 1D), cumpliendo los requerimientos planteados como base para la implementación del prototipo.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Holter, ECG, NIBP, MCU, SD, Filter, BLE, IMU
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Introducción}
+% =====================================================================
+\input{sections/01_introduccion}
+
+% =====================================================================
+\section{Análisis del Problema y sus Requerimientos}
+\label{sec:problema}
+% =====================================================================
+\input{sections/02_problema}
+
+% =====================================================================
+\section{Análisis de Soluciones}
+\label{sec:soluciones}
+% =====================================================================
+\input{sections/03_soluciones}
+% =====================================================================
+\section{Bosquejo del Prototipo}
+\label{sec:bosquejo}
+% =====================================================================
+\input{sections/04_bosquejo}
+
+% =====================================================================
+\section{Diagrama de Bloques a Nivel de Sistema}
+\label{sec:diagrama}
+% =====================================================================
+\input{sections/05_bloques}
+
+% =====================================================================
+\section{Planificación del Trabajo Semestral}
+\label{sec:planificacion}
+% =====================================================================
+\input{sections/06_planificacion}
+
+% =====================================================================
+\section{Conclusiones}
+% =====================================================================
+\input{sections/07_conclusiones}
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{bib/referencias}
+
+\end{document}

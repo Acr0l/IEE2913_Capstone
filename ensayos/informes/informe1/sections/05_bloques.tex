@@ -1,0 +1,44 @@
+
+La Figura~\ref{fig:bloques} muestra la arquitectura funcional del sistema a
+nivel de alto nivel: el nodo Holter (sensado ECG y presión, procesamiento
+local, almacenamiento y comunicación inalámbrica), el nodo cuidador
+(recepción, HMI local y subida a la nube) y el enlace entre ambos.
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{fig/block_diagram.png}{%
+  \includegraphics[width=0.92\textwidth]{fig/block_diagram.png}%
+}{%
+  \figuraPendiente{0.85\textwidth}{5cm}{Diagrama de bloques a nivel de sistema\\\placeholder{compilar documentation/requisitos/figuras/block\_diagram/block\_diagram.tex}}%
+}
+\caption{Diagrama de bloques a nivel de sistema: nodo Holter, nodo cuidador y sistema externo (nube).}
+\label{fig:bloques}
+\end{figure*}
+
+\begin{figure*}[t]
+    \centering
+    \IfFileExists{fig/Nodo.png}{%
+        \includegraphics[width=0.92\textwidth]{fig/Nodo.png}%
+        \caption{Diagrama de bloques del nodo cuidador}
+        \label{fig:bloques}
+    }{}
+\end{figure*}
+\begin{figure*}[t]
+    \centering
+    \IfFileExists{fig/MCU.png}{%
+        \includegraphics[width=0.92\textwidth]{fig/MCU.png}%
+        \caption{Diagrama de bloques del MCU}
+        \label{fig:bloques}
+    }{}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{fig/block_diagram_medio.png}{%
+  \includegraphics[width=0.92\textwidth]{fig/block_diagram_medio.png}%
+}{%
+  \figuraPendiente{0.85\textwidth}{5cm}{iagrama de bloques de medio nivel del Holter.\\\placeholder{compilar documentation/requisitos/figuras/block\_diagram/block\_diagram.tex}}%
+}
+\caption{Diagrama de bloques de medio nivel del Holter.}
+\label{fig:bloques}
+\end{figure*}

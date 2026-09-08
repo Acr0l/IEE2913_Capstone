@@ -27,11 +27,11 @@ y permitir el procesamiento digital offline de las señales \cite{enunciadoHolte
 
 \begin{enumerate}
   \item Proveer una entrada referida a ruido menor a \qty{10}{\micro \volt} sobre \qtyrange{0.3}{37}{\hertz}, con electrodos en cortocircuito y con una impedancia de entrada de \qty{51}{\kilo\ohm}/\qty{47}{\nano\farad}, comprobado en VT-01 y VT-02.
-  \item \todoo{objetivo del frontend analógico de ECG}
-  \item \todoo{objetivo del subsistema de presión}
-  \item \todoo{objetivo de adquisición, almacenamiento y autonomía}
-  \item \todoo{objetivo de comunicación y alarmas}
-  \item \todoo{objetivo de procesamiento offline}
+  \item Adquirir la señal de ECG con el AFE AD8232 en configuración de una derivación (Lead~II, tres electrodos) \cite{datasheetFrontend}, con banda de paso analógica de 7 a 24~Hz, muestreo digital a \SI{250}{\hertz} y estimación de la frecuencia cardíaca con error menor al 5\,\% en el rango de 40 a 180~LPM (\rid{ECG-1}--\rid{ECG-5}).
+  \item Estimar la presión arterial (PAM, PAS, PAD) mediante el método oscilométrico sobre el rango 0--40~kPa, con un sensor de puente resistivo (XGZP6847A o MPS20N0040D) acondicionado en rutas DC/AC independientes, controlando el inflado/desinflado de la manga a 2--3~mmHg/s y con corte de seguridad a 300~mmHg redundado en tres capas: mecánica, hardware y firmware (\rid{PRS-1}--\rid{PRS-5}).
+  \item Adquirir, marcar temporalmente y almacenar localmente en microSD (formato FAT16, tramas de 512~B) las señales de ECG, IMU y presión durante \SI{24}{\hour} continuas, con un presupuesto de almacenamiento de referencia de $\sim$310~MB por sesión, y permitir su descarga posterior para procesamiento offline (\rid{EMB-1}--\rid{EMB-5}).
+  \item Comunicar el nodo Holter con un nodo cuidador basado en ESP32 mediante un perfil BLE GATT propio (telemetría lenta a 1~Hz, telemetría rápida de ECG a 5~Hz, alarmas con ACK), reconectando automáticamente y reenviando alarmas pendientes, con latencia de notificación menor a 10~s desde la detección hasta la alerta local y remota (\rid{MON-1}--\rid{MON-6}, \rid{ALM-1}--\rid{ALM-5}).
+  \item Procesar offline las señales almacenadas: filtrado Butterworth pasabanda (ECG 0,5--40~Hz de quinto orden; presión 0,5--5~Hz de primer orden), evaluación de calidad por ventanas, detección de anomalías con Isolation Forest, segmentación de ondas R con una CNN 1D y estimación de PAM/PAS/PAD por ajuste polinomial de la envolvente oscilométrica (\rid{OFF-1}--\rid{OFF-6}).
 \end{enumerate}
 
 \subsection{Alcance no diagnóstico y postura de seguridad}
@@ -61,7 +61,12 @@ sistema con señales de prueba, simuladores o referencias controladas.
   Nodo Holter      & Dispositivo portátil que porta el usuario.                                                       \\
   Nodo cuidador    & Receptor fijo o móvil que recibe registros y alarmas.                                            \\
   ACK              & Confirmación de recepción de un mensaje o alarma.                                                \\
-  \todoo{término}  & \todoo{definición}                                                                               \\
+  NIBP             & \emph{Non-Invasive Blood Pressure}: presión arterial medida de forma no invasiva (oscilometría). \\
+  BLE              & \emph{Bluetooth Low Energy}: enlace inalámbrico de bajo consumo entre el nodo Holter y el nodo cuidador. \\
+  GATT             & \emph{Generic Attribute Profile}: estructura de características y servicios usada sobre BLE. \\
+  IMU              & Unidad de medición inercial (acelerómetro + giroscopio); referencia de movimiento para el filtrado adaptativo del ECG. \\
+  MCU              & Microcontrolador; en este proyecto, la placa SuperMini basada en el SoC Nordic nRF52840. \\
+  BMS              & \emph{Battery Management System}: módulo de protección y balanceo del pack de baterías. \\
   \bottomrule
 \end{tabularx}
 
@@ -70,5 +75,6 @@ sistema con señales de prueba, simuladores o referencias controladas.
 \begin{itemize}
   \item Restricciones y entregables comunes del curso \cite{restriccionesIEE2913}.
   \item Enunciado del proyecto \cite{enunciadoHolter}.
-  \item \todoo{hojas de datos de los componentes críticos, guardadas en documentation/data\-sheets/}
+  \item Informe 1 --- análisis del problema y solución propuesta, \ruta{ensayos/informes/informe1/}: desarrollo completo de la justificación técnica resumida en este documento.
+  \item Hojas de datos de los componentes críticos, en \ruta{documentation/datasheets/}: AD8232 \cite{datasheetFrontend}, ADS1292 \cite{ads1292_ds}, MPS20N0040D, TIDA-010266 \cite{ti_tida010266}.
 \end{itemize}

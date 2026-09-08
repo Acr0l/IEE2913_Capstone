@@ -29,13 +29,13 @@ final el sistema completo.
   \toprule
   \textbf{Instrumento / recurso}          & \textbf{Uso en el proyecto} & \textbf{Disponibilidad} \\
   \midrule
-  Osciloscopio                            & \todoo{}                    & \todoo{}                \\
-  Generador de señales / simulador de ECG & \todoo{}                    & \todoo{}                \\
-  Multímetro y fuente de laboratorio      & \todoo{}                    & \todoo{}                \\
-  Manómetro de referencia                 & \todoo{}                    & \todoo{}                \\
-  Carga electrónica o resistiva           & \todoo{}                    & \todoo{}                \\
-  Analizador lógico                       & \todoo{}                    & \todoo{}                \\
-  \todoo{otro}                            & \todoo{}                    & \todoo{}                \\
+  Osciloscopio                            & Respuesta en frecuencia y ganancia de la cadena de ECG (\rid{VT-01}); rizado de conmutación de la portadora PWM (bomba/válvula, $\sim$100~Hz) fuera de la banda AC de presión. & Laboratorio de Mediciones Eléctricas (equipo del curso) \\
+  Generador de señales / simulador de ECG & Barrido de frecuencias para validar los polos del filtro analógico (\rid{VT-03}); inyección de señal de ruido en modo común (\rid{VT-02}). No se usa el ECG del Laboratorio de Mediciones Eléctricas (prohibido); se construye un atenuador propio desde el generador. & A construir / laboratorio \\
+  Multímetro y fuente de laboratorio      & Caracterización de los rieles de alimentación (6~V, 3,7~V, 3,3~VA/VD) en todo el rango del pack; ensayo de carga/descarga del BMS. & Laboratorio del curso \\
+  Manómetro de referencia                 & Calibración del sensor de presión contra referencia externa mediante empalme en T (\rid{VT-06}); validación de la tasa de desinflado (\rid{VT-07}). & \todoo{a definir: manómetro digital o analógico de precisión} \\
+  Carga electrónica o resistiva           & Caracterización de los convertidores TPS63070 y del buck a 3,7~V bajo carga variable. & Laboratorio del curso \\
+  Analizador lógico                       & Verificación del protocolo SPI hacia la microSD y de los tiempos de PWM de bomba/válvula. & \todoo{a confirmar disponibilidad} \\
+  Sensor de corriente INA219               & Caracterización del consumo por estado sincronizada con la máquina de estados del MCU (\rid{VT-09}, \rid{PWR-7}). & A adquirir (BOM) \\
   \bottomrule
 \end{tabularx}
 
@@ -75,7 +75,8 @@ final el sistema completo.
   \rid{VT-15}   & Dashboard: variables mostradas y tasa de refresco                                                                                 & N3             & \rid{MON-1}, \rid{MON-2}               & \estPend        \\
   \rid{VT-16}   & Procesamiento offline: filtrado, detección y métricas                                                                             & N4             & \rid{OFF-1}--\rid{OFF-6}               & \estPend        \\
   \rid{VT-17}   & Ensayo de \SI{24}{\hour} completo (demostración mínima final)                                                                     & N4             & Sección \ref{sec:demo-minima}          & \estPend        \\
-  \todoo{VT-xx} & \todoo{ensayos adicionales que el grupo identifique}                                                                              &                &                                        & \estPend        \\
+  \rid{VT-18}   & Limitación de corriente en electrodos y protección ESD (inyección de descarga controlada en el conector) & N2             & \rid{PWR-3}               & \estPend        \\
+  \rid{VT-19}   & Corte del bloque ECG al conectar alimentación USB externa (verificación del Mosfet high-side) & N2             & \rid{PWR-4}               & \estPend        \\
   \bottomrule
 \end{longtable}
 
@@ -107,15 +108,15 @@ cuál es el criterio de éxito \emph{antes} de mostrar el resultado).
 \vspace{0.6cm}
 \begin{tabularx}{\textwidth}{L{3.4cm} X}
   \toprule
-  \multicolumn{2}{l}{\textbf{\rid{VT-05} --- Calibración del sensor de presión contra manómetro}}        \\
+  \multicolumn{2}{l}{\textbf{\rid{VT-06} --- Calibración del sensor de presión contra manómetro}}        \\
   \midrule
-  Objetivo               & \todoo{}                                                                      \\
+  Objetivo               & Demostrar que la cadena sensor-acondicionamiento-ADC de presión cumple el error objetivo frente a un barómetro de referencia, atribuyendo cualquier discrepancia al sensor y su acondicionamiento y no a la repetibilidad de la bomba. \\
   Requisitos cubiertos   & \rid{PRS-2}, \rid{PRS-3}; especificaciones \rid{PRSS-03}, \rid{PRSS-04}.      \\
-  Montaje                & \todoo{}                                                                      \\
-  Procedimiento          & \todoo{incluir número de puntos de calibración, rango barrido y repeticiones} \\
-  Variable medida        & \todoo{}                                                                      \\
-  Criterio de aceptación & \todoo{error máximo admisible y sobre qué rango}                              \\
-  Evidencia esperada     & \todoo{}                                                                      \\
+  Montaje                & Barómetro de referencia conectado mediante un empalme en T sobre el mismo circuito neumático que el sensor bajo prueba (XGZP6847A o MPS20N0040D), de modo que ambos queden expuestos a la misma presión en el mismo instante. \\
+  Procedimiento          & Generar con la bomba una rampa ascendente hasta 300~mmHg y su posterior desinflado controlado, registrando de forma sincronizada la lectura del ADC del sensor bajo prueba y la del barómetro de referencia. Se adopta un barrido continuo (no puntos fijos) porque permite verificar la linealidad en todo el rango con una única corrida y valida indirectamente la tasa de desinflado de \rid{PRS-4}. \\
+  Variable medida        & Pares (lectura ADC del sensor, lectura del barómetro) a lo largo de la rampa. \\
+  Criterio de aceptación & Recta ajustada sobre el conjunto de pares con error medio $\le$5~mmHg y desviación estándar $\le$8~mmHg en todo el rango 0--300~mmHg (\rid{PRSS-03}). \\
+  Evidencia esperada     & Datos crudos sincronizados sensor/referencia y recta de ajuste (offset), en \ruta{ensayos/datos/}. \\
   Ejecutado por / fecha  & \todoo{}                                                                      \\
   Resultado              & \estPend                                                                      \\
   Observaciones          & \todoo{}                                                                      \\

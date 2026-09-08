@@ -44,28 +44,35 @@ $\square$ & Commit congelado y etiquetado; salidas guardadas en \ruta{hardware/s
 \nota{Definir el formato ahora evita rehacer el procesamiento offline después.
 Debe permitir reconstruir la señal (\rid{OFF-1}) sin información externa.}
 
+Formato binario (\texttt{.bin}), sin texto, en tramas de longitud fija de
+512~B alineadas al tamaño de sector físico de la microSD (FAT16). Cada trama
+finaliza con un CRC; una trama corrupta se descarta y el lector salta a la
+siguiente trama válida.
+
 \begin{tabularx}{\textwidth}{L{3.2cm} L{2.6cm} X}
 \toprule
 \textbf{Campo} & \textbf{Tipo / tamaño} & \textbf{Descripción} \\
 \midrule
-Cabecera & \todoo{} & \todoo{versión de formato, $f_s$, resolución, ganancia, fecha de inicio} \\
-Marca temporal & \todoo{} & \todoo{absoluta o relativa; resolución} \\
-Muestra ECG & \todoo{} & \todoo{crudo del ADC o convertido a unidades físicas} \\
-Muestra presión & \todoo{} & \todoo{} \\
-Eventos / alarmas & \todoo{} & \todoo{} \\
-Calidad de señal & \todoo{} & \todoo{} \\
+Byte de sincronización / cabecera & 1~B & Marca el inicio de trama y distingue su tipo: medición, alarma o confirmación (ACK). \\
+Marca temporal & 4~B & Timestamp absoluto entregado por el RTC (DS3231), común a mediciones, alarmas y su ACK. \\
+Muestra ECG & 2~B/muestra & Valor crudo del SAADC (14~bits efectivos por sobremuestreo), 250 muestras/s. \\
+Muestra IMU & \todoo{B/muestra según los 6 ejes} & 6 ejes (acelerómetro + giroscopio), muestreados de forma simultánea al ECG; 3000~B/s en conjunto. \\
+Muestra presión & \todoo{B/muestra} & Rutas DC y AC del acondicionamiento de presión, 50 muestras/s (1 de cada 5 muestras del SAADC compartido con ECG). \\
+Eventos / alarmas & 1~B código + 4~B timestamp & Código hexadecimal de alarma (Cuadros~\ref{tab:alarmas-fisio-req}, \ref{tab:alarmas-tec-req}); el ACK se registra como un segundo evento con otra cabecera y nuevo timestamp. \\
+Calidad de señal & \todoo{} & Bandera de segmento bueno/aceptable/inaceptable evaluada offline (\rid{OFF-4}); no se almacena en la trama cruda, se deriva en el procesamiento posterior. \\
 \bottomrule
 \end{tabularx}
 
 \subsection{Asignación de responsabilidades}
+\label{sec:anexo-responsables}
 
 \begin{tabularx}{\textwidth}{L{3.6cm} X L{3.2cm}}
 \toprule
 \textbf{Integrante} & \textbf{Bloques a cargo} & \textbf{Respaldo (backup)} \\
 \midrule
-\todoo{} & \todoo{} & \todoo{} \\
-\todoo{} & \todoo{} & \todoo{} \\
-\todoo{} & \todoo{} & \todoo{} \\
+Sebastián Lorca (SL) & ECG + protecciones; Interfaz (HMI) & \todoo{a definir por el equipo} \\
+Benjamín Landeta (BL) & Presión + protecciones; Alimentación + protecciones & \todoo{a definir por el equipo} \\
+Germán Hoffman (GH) & MCU + control; Nodo cuidador & \todoo{a definir por el equipo} \\
 \bottomrule
 \end{tabularx}
 

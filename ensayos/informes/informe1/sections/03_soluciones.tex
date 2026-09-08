@@ -1,0 +1,434 @@
+\subsection{Justificación del Diseño del Sistema}
+
+\subsubsection{Bloque Sensores}\medskip 
+
+\textbf{ECG}
+
+Para el sistema de adquisición de señales biopotenciales del electrocardiograma (ECG), se evaluaron dos alternativas respecto a la cantidad de electrodos: una configuración de una derivación (con tres electrodos) y una de dos derivaciones (con cuatro electrodos).
+
+La configuración de una única derivación mediante tres electrodos en disposición \textit{Lead II} (véase la Figura \ref{fig:lead_ii}) permite capturar la señal a lo largo de un eje eléctrico de aproximadamente 60°. Esta orientación es casi paralela al vector principal de despolarización ventricular, lo que maximiza significativamente la amplitud de la onda R en el complejo QRS \cite{Kligfield2007}. La principal ventaja de este enfoque radica en su compatibilidad directa con \textit{Analog Front-Ends} (AFE) integrados de un solo canal, como el AD8232, alineándose de forma óptima con el alcance no diagnóstico del dispositivo, el cual prioriza el rechazo de movimiento y la estimación robusta de la frecuencia cardíaca. Por otro lado, implementar dos o más derivaciones utilizando disposiciones como la de Mason-Likar \cite{Mason1966} permitiría un análisis morfológico superior y proporcionaría mayor redundancia frente a artefactos de movimiento. Sin embargo, dada la naturaleza no diagnóstica del equipo, la complejidad de integrar un AFE multicanal y las restricciones de desarrollo, se concluye que la configuración de una única derivación es suficiente y adecuada para el dispositivo Holter propuesto.
+
+Una vez definida la arquitectura de los electrodos, resulta imperativo seleccionar el circuito integrado encargado del acondicionamiento de la señal. Para este diseño, se analizaron tres posibles aproximaciones metodológicas:
+
+\begin{enumerate}
+    \item \textbf{AD8232 (Analog Devices):} AFE analógico optimizado para el acondicionamiento de señales biopotenciales en aplicaciones móviles e instrumentación portátil. Integra amplificación de instrumentación, filtro de interferencia de radiofrecuencia (RFI), detección de desconexión de electrodos (\textit{lead-off}), y un circuito de recuperación rápida (\textit{fast restore}) ante saturaciones. Su salida es analógica, delegando la digitalización al microcontrolador \cite{AnalogDevices2022}.
+    \item \textbf{ADS1292 (Texas Instruments):} AFE digital que cuenta con dos canales simultáneos y conversores analógico-digitales (\textit{delta-sigma}) de 24 bits integrados. Ofrece un excepcional rechazo en modo común (CMRR), amplificadores de ganancia programable (PGA) y capacidad de medir la impedancia de respiración. Si bien sus prestaciones son de nivel clínico, requiere implementar comunicación por bus SPI y un diseño de firmware y \textit{hardware} de ruteo significativamente más complejo \cite{TexasInstruments2021}.
+    \item \textbf{Desarrollo de un AFE discreto:} El diseño a medida utilizando amplificadores operacionales y de instrumentación otorgaría un control paramétrico absoluto sobre cada etapa del filtrado. No obstante, esta alternativa carece de ventajas operativas para este proyecto: incrementa drásticamente el área del circuito impreso (PCB) y la susceptibilidad al ruido electromagnético. Además, requeriría un proceso extenso de diseño iterativo para lograr igualar el CMRR y el bajo nivel de ruido que las soluciones comerciales integradas ya garantizan \cite{Webster2009}.
+\end{enumerate}
+
+En base al análisis técnico expuesto, se determinó utilizar el \textit{front-end} AD8232 configurado para una derivación. Este componente satisface íntegramente los requerimientos funcionales de adquisición del proyecto, presenta una relación costo-beneficio óptima y, fundamentalmente, cuenta con disponibilidad inmediata en las tiendas y distribuidoras de electrónica en Santiago, lo cual mitiga riesgos de retraso en la fase de prototipado.
+
+\textbf{Medición de Presión Arterial}
+
+El requerimiento PRS-1 exige medir la presión arterial mediante un método seleccionado y justificado por el grupo, sobre un rango de 0 a 40\,kPa (300\,mmHg) según la síntesis de requerimientos de la Tabla~\ref{tab:requerimientos}. Se evaluaron dos sensores de presión diferencial del tipo puente resistivo, ambos compatibles con este rango:
+
+\begin{table}[h]
+\centering
+\caption{Comparación de alternativas - Sensor de presión}
+\label{tab:sensor_presion}
+\begin{tabular}{@{}L{1.6cm}L{2.6cm}L{2.6cm}@{}}
+\toprule
+\textbf{Criterio} & \textbf{XGZP6847A} & \textbf{MPS20N0040D} \\
+\midrule
+Rango & 0-40\,kPa & 0-40\,kPa \\
+Salida & Puente resistivo diferencial, acondicionado & Puente resistivo diferencial \\
+Disponibilidad & Aliexpress & Mechatronics (Chile) \\
+Costo aprox. & \$2.491 & \$6.890 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se selecciona el XGZP6847A como alternativa principal debido a que trae una etapa de acondicionamiento built-in. Ademas, tiene una documentación ligeramente superior a la del MPS20N0040D. El MPS20N0040D se mantiene como segunda opción por su disponibilidad en Chile, lo que reduce el riesgo de plazos de envío si el XGZP6847A presenta problemas de stock o de tiempo de llegada.
+
+El requerimiento PRS-3 exige verificar la exactitud de la cadena completa sensor-acondicionamiento-ADC contra una referencia externa, y no únicamente la del sensor. Para ello se conecta, mediante un empalme en T sobre el mismo circuito neumático, un barómetro de referencia. De este modo el sensor bajo prueba y el instrumento de referencia quedan expuestos a la misma presión en el mismo instante, lo que permite atribuir cualquier discrepancia al sensor y a su cadena de acondicionamiento, y no a la repetibilidad de la bomba. El procedimiento consiste en generar con la bomba una rampa ascendente hasta \SI{300}{\mmHg} y su posterior desinflado controlado, registrando de forma sincronizada la lectura del ADC del sensor bajo prueba y la del barómetro de referencia. Sobre el conjunto de pares obtenidos se ajusta una recta que entrega el offset. El barrido continuo se adopta por sobre un esquema de puntos fijos porque permite verificar la linealidad en todo el rango con una única corrida y, además, valida indirectamente la tasa de desinflado exigida por PRS-4.
+
+\textbf{Acondicionamiento señal de Presión Arterial}
+
+El XGZP6847A trae una etapa de acondicionamiento de un solo canal, mientras que el MPS20N0040D requiere de una etapa de acondicionamiento diferencial. De igual modo, se requiere en ambos casos otra etapa de acondicionamiento antes del ADC, por lo que se sigue la arquitectura de referencia de Texas Instruments para monitores de presión arterial de bajo costo \cite{ti_tida010266}. La señal del puente se separa en dos rutas de acondicionamiento independientes, ambas basadas en un amplificador de instrumentación (INA):
+
+\begin{itemize}[leftmargin=*]
+  \item Ruta DC: extrae la tendencia lenta de presión de la manga (la envolvente de inflado/desinflado), utilizada para determinar la presión de la manga en cada instante y como entrada al corte de seguridad por sobrepresión.
+  \item Ruta AC: aísla las oscilaciones cardíacas superpuestas sobre la tendencia DC mediante un filtro pasa-banda de dos etapas, con una ganancia total considerablemente mayor a la de la ruta DC (del orden de \SI{30}{\deci\bel} adicionales), dado que la componente pulsátil tiene una amplitud varios órdenes de magnitud menor que la componente DC \cite{ti_tida010266}.
+\end{itemize}
+
+Esta separación DC/AC es la que finalmente permite estimar PAM, PAS y PAD mediante el método de razón fija descrito en la Sección de procesamiento online y offline (PRS-5), evitando tener que resolver ambas
+componentes con un único acondicionamiento de banda ancha.
+
+\subsubsection{Bloque Actuadores}
+
+\textbf{Control de Presión Arterial}
+El control de inflado/desinflado de la manga (PRS-4) se resuelve con una bomba y una válvula solenoide, ambas accionadas mediante un Mosfet high-side switch descrito en el próximo Bloque Energía. La válvula seleccionada es de tipo normalmente cerrada (NC) hacia la atmósfera: solo sella el circuito neumático y permite el inflado mientras está energizada. De este modo, ante cualquier corte de energía, desconexión o falla, la válvula vuelve a su estado de reposo y la manga se desinfla de forma pasiva. Esta decisión resuelve de manera intrínseca (a nivel de componente, no de software ni de electrónica de control) el requisito de
+descarga de emergencia PRSS-07 y aporta la primera de tres capas de protección ante sobrepresión:
+
+\begin{enumerate}[leftmargin=*]
+  \item Intrínseca (mecánica): válvula NC fail-safe descrita arriba.
+  \item Hardware: un comparador analógico dentro del MCU compara la señal DC de presión con una referencia fija correspondiente al límite de seguridad de PRSS-02, y corta el accionamiento de la bomba de forma independiente del firmware.
+  \item Software: el firmware monitorea el mismo umbral y fuerza el estado de Falla (EMB-4) si detecta presión excesiva, coherente con el límite de seguridad ampliamente utilizado en monitores de presión
+  comerciales de no superar los 300\,mmHg en la manga \cite{fda_cuff_pressure_safety}.
+\end{enumerate}
+
+Esta arquitectura redundante evita depender de una sola capa (en particular, de que el firmware esté funcionando correctamente) para garantizar la seguridad del usuario frente a una sobrepresión de la manga. Tanto la bomba como la válvula se accionan mediante PWM generado por el MCU. Durante el inflado, el ciclo de trabajo aplicado a la bomba fija el caudal y con ello la tasa de presurización. El desinflado se modula sobre la válvula normalmente cerrada: energizada de forma continua mantiene sellado el circuito neumático, y al aplicarle un PWM con un Duty Cycle alto se producen aperturas breves y periódicas hacia la atmósfera que generan una fuga controlada. La tasa resultante se regula en lazo cerrado, comparando la derivada de la señal de la ruta DC con la consigna de 2 a \SI{3}{\mmHg\per\second} exigida por PRS-4 y corrigiendo el ciclo de trabajo en consecuencia. La frecuencia de la portadora PWM queda acotada por dos condiciones opuestas: debe ser suficientemente baja para que el solenoide responda mecánicamente, y suficientemente alta para que el rizado de presión que introduce la conmutación quede fuera de la banda de 0.5 a \SI{5}{\hertz} de la ruta AC y sea atenuado por su filtro pasa-banda. Se adopta por ello una portadora del orden de \SI{100}{\hertz}, un orden de magnitud sobre el límite superior de la banda de interés, de modo que la modulación del desinflado no contamina la envolvente oscilométrica de la que se estiman PAM, PAS y PAD.
+
+\subsubsection{Bloque Energía}
+\textbf{Carga, descarga y protecciones de batería}
+
+El sistema utiliza un pack 2S de celdas 18650, con protección y balanceo a cargo del módulo \textbf{HX-2S-JH20} \cite{hx2sjh20_manual}. Este módulo protege cada celda de forma independiente (conexiones B+, BM, B-) y expone un único puerto común P+/P- por el cual circula tanto la carga como la descarga del sistema. Sus umbrales de protección son sobrecarga a 4.25-4.35\,V/celda y sobredescarga a 2.4-2.6\,V/celda (equivalentes a un pack de 8.5-8.7\,V y 4.8-5.2\,V respectivamente), con balanceo activo mediante el IC de carga HY2213-BB3A.
+
+El HX-2S-JH20 es un módulo de protección y balanceo únicamente: no regula el perfil de carga, por lo que requiere un cargador externo con gestión CC/CV real. Se evaluaron dos enfoques:
+
+\begin{table}[h]
+\centering
+\caption{Comparación de alternativas - Cargador de batería}
+\label{tab:cargador_bateria}
+\begin{tabular}{@{}L{1.9cm}L{2.4cm}L{2.4cm}@{}}
+\toprule
+\textbf{Criterio} & \textbf{Booster genérico de voltaje fijo} & \textbf{IC de carga dedicado (IP2326)} \\
+\midrule
+Regulación de carga & Ninguna, solo fuerza un voltaje de salida fijo & CC/CV completo, con perfil de carga real para baterías de Litio \\
+Riesgo & Sobrecorriente al inicio de carga & Protegido por diseño \\
+Protecciones integradas & Ninguna & OVP, OCP, UVLO, térmica, NTC \\
+Configuración 2S & No aplica & Seleccionable por pin \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se selecciona el IP2326 \cite{ip2326_datasheet}, un IC de carga boost dedicado para baterías de Litio 2S/3S: entrada 4.5-9.5\,V (compatible con los 5\,V de USB), salida de 8.4\,V para configuración 2S, corriente de carga ajustable hasta 1.5\,A, y protecciones OVP/OCP/UVLO/térmica integradas, además de requerir un termistor NTC en el pack para su protección térmica. El IP2326 también incluye balanceo activo propio, redundante con el del HX-2S-JH20 (ambos basados en el mismo IC balanceador).
+
+La topología resultante es: entrada USB (5\,V) $\rightarrow$ IP2326 (carga a 8.4\,V) $\rightarrow$ puerto común P+/P- del HX-2S-JH20 $\rightarrow$ baterías. El mismo puerto P+/P- alimenta al resto del sistema, por lo que la carga y la descarga comparten el nodo de salida del BMS.
+
+Dado que el puerto es común, se define como procedimiento operativo que el dispositivo nunca se carga mientras está en uso sobre el paciente, lo que resuelve PWR-5 sin necesidad de aislamiento galvánico adicional durante pruebas con usuario.
+
+\textbf{Medición de batería}
+
+El requerimiento PWR-2 exige medir o estimar el nivel de batería. Se emplea un divisor resistivo que escala el bus de baterías (2S) al rango de entrada del ADC del MCU (0-3.3\,V), dimensionado para el extremo superior del rango de operación del pack.
+
+Un divisor resistivo permanentemente conectado entre el bus de baterías y tierra consume corriente de forma continua durante las 24\,h de autonomía exigidas por PWR-7, aun cuando la medición de batería no necesita
+actualizarse más que ocasionalmente. Por ello, la linea de alimentación del divisor se conmuta con un Mosfet high-side switch, controlado directamente por un GPIO del MCU: el divisor solo conduce corriente durante la ventana breve en que se realiza la lectura del ADC, y permanece desconectado (sin consumo) el resto del tiempo.
+
+\textbf{Rieles de alimentación}
+El sistema requiere alimentar tres dominios con requisitos distintos entre sí: los actuadores neumáticos (bomba y válvula solenoide), la electrónica digital (procesamiento, HMI, almacenamiento y comunicación inalámbrica) y el acondicionamiento analógico de los sensores. Regularlos de forma independiente responde directamente a PWR-1 (regular las etapas analógicas, digitales y de actuadores).
+
+Para el riel de bomba y válvula se descartó un buck puro porque su tensión de entrada mínima para sostener 6\,V queda cerca de 7.2-7.5\,V \cite{lm2596_datasheet}, un margen insuficiente frente al rango real de operación del pack (4.8-8.7\,V, según los umbrales del BMS HX-2S-JH20).
+
+\begin{table}[h]
+\centering
+\caption{Comparación de alternativas - Regulador del riel de 6\,V}
+\label{tab:regulador_6v}
+\begin{tabular}{@{}L{1.9cm}L{2.4cm}L{2.4cm}@{}}
+\toprule
+\textbf{Criterio} & \textbf{Buck puro (LM2596)} & \textbf{Buck-boost (TPS63070)} \\
+\midrule
+Rango de entrada útil para 6\,V & Solo mientras VBAT $\geq$ 7.2-7.5\,V & Todo el rango del pack (2-16\,V) \\
+Comportamiento bajo VBAT $<$ 6\,V & Deja de regular, sale sin control & Sigue regulando en modo boost \\
+Corriente máxima de salida & 3\,A & 2\,A \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se selecciona el TPS63070 \cite{tps63070_datasheet}: entrada 2-16\,V (cubre todo el rango de operación del pack sin importar si está sobre o bajo los 6\,V de salida), salida ajustable a 6\,V por resistencias externas.
+
+Una segunda etapa reduce el voltaje de las baterías a \SI{3.7}{\volt} mediante un buck convencional (el piso del pack, ~4.8\,V, queda por sobre este objetivo en todo el rango de operación), del cual se derivan dos LDO independientes hacia \SI{3.3}{\volt}:
+
+\begin{itemize}[leftmargin=*]
+  \item El LDO integrado en la DevBoard SuperMini nRF52840 alimenta el dominio digital: MCU, comunicación BLE, HMI, almacenamiento y demás periféricos digitales.
+  \item Un LDO dedicado adicional, MCP1700-330 \cite{microchip_mcp1700}, alimenta en paralelo el dominio analógico: sensores y su acondicionamiento (INA, filtros).
+\end{itemize}
+
+Separar el riel de 3.3\,V en dos LDO en paralelo, en lugar de compartir un único riel de 3.3\,V para ambos dominios, aísla el ruido de conmutación digital del acondicionamiento analógico de señales de bajo nivel (la ruta AC de presión, en particular, amplifica oscilaciones del orden de mV). Usar un buck como pre-regulador a 3.7\,V y luego LDO locales para la limpieza final de cada riel de 3.3\,V combina la eficiencia del buck (evita disipar en el LDO toda la caída entre la tensión de batería y 3.3\,V) con el bajo ruido de salida propio de un LDO.
+
+\textbf{Protecciones de interfaces expuestas y del riel de actuadores}
+El requerimiento PWR-3 abarca dos problemas que se resuelven por separado: la limitación de la corriente que puede alcanzar al usuario y la protección de la electrónica frente a descargas electrostáticas. La manga de la manga es un elemento puramente neumático y no constituye una interfaz eléctrica, de modo que las únicas superficies expuestas del sistema son los electrodos de ECG y el conector USB de carga. La limitación de corriente hacia el usuario se resuelve en el bloque de ECG mediante resistencias en serie en cada electrodo. La protección frente a descargas electrostáticas se implementa con diodos TVS ubicados en el punto de entrada de cada interfaz expuesta, o sea, físicamente entre el conector y el resto del circuito y antes de las resistencias en serie de los electrodos. Esta ubicación es la que determina su eficacia, el TVS deriva la descarga hacia el plano de tierra del dispositivo apenas ingresa por el conector, y la resistencia en serie situada aguas abajo limita la corriente residual que alcanza la entrada del amplificador.
+
+Adicionalmente, el riel de \SI{6}{\volt} que alimenta la bomba y la válvula incorpora un fusible reseteable en serie con la salida del convertidor. Este riel es el único del sistema que maneja corrientes del orden del ampere, y por lo tanto el único en que un cortocircuito puede generar una corriente capaz de dañar el convertidor o de descargar el pack de forma abrupta. Se decide por proteger el riel de \SI{6}{\volt} y no la salida general del BMS, porque una interrupción en el nodo común de la batería cortaría también la alimentación del microcontrolador y del almacenamiento.
+
+\textbf{Exclusión entre carga externa y conexión al usuario}
+El requerimiento PWR-4 exige impedir que el usuario permanezca conectado a los electrodos de ECG mientras el equipo recibe alimentación desde una fuente externa no aislada. Dado que la manga es puramente neumática, el bloque de presión no establece contacto eléctrico alguno con el paciente y la condición a evitar involucra exclusivamente a los electrodos de ECG. Se descarta el aislamiento galvánico de la entrada de carga por su volumen y peso, incompatibles con un dispositivo vestible de bajo costo, y se opta en cambio por hacer la condición físicamente imposible por hardware.
+
+La solución, incorporada al diagrama de bloques de nivel medio, consiste en derivar la línea de alimentación proveniente del conector USB hacia el terminal de control de un Mosfet high-side switch que conmuta la alimentación completa del bloque de ECG. La presencia de tensión en el conector de carga fuerza el corte de ese switch, dejando todo el bloque del ECG sin alimentación mientras dure la conexión externa. Su topología lo hace seguro debido a que el accionamiento no depende del firmware y por lo tanto permanece activo aunque el programa se encuentre bloqueado, en un estado durmiente o simplemente no se haya iniciado. Esta medida se complementa con una medida procedimental adoptada para PWR-5, donde el dispositivo no se carga mientras se encuentra en uso sobre el paciente. Asimismo, el conector USB propio de la placa de desarrollo permanece en el interior de la caja, fuera del alcance del usuario.
+
+\textbf{Umbral de apagado seguro}
+El requerimiento PWR-6 exige forzar un apagado ordenado del sistema ante batería baja, con cierre de archivos y desactivación de actuadores. El estado de Apagado seguro de la máquina de estados descrita en la sección del microcontrolador implementa esa secuencia. Lo que define el bloque de energía es el umbral que la dispara. El módulo de protección HX-2S-JH20 desconecta el pack al alcanzar 2.4 a \SI{2.6}{\volt} por celda, equivalentes a 4.8 a \SI{5.2}{\volt} de pack. Se fija por ello el umbral de firmware en \SI{6}{\volt} de pack, equivalentes a \SI{3}{\volt} por celda, medidos mediante el divisor explicado en PWR-2. Este valor corresponde al limite de descarga habitualmente aceptado para celdas de litio, por debajo del cual la energía restante es marginal y la degradación de la celda se acelera. 
+
+\textbf{Metodología de caracterización del consumo}
+El requerimiento PWR-7 exige demostrar experimentalmente que la energía disponible sustenta 24 horas continuas de operación, lo que nos obliga a construir un presupuesto energético. Nos interesa realizar una caracterización real del consumo de cada acción y bloque mediante un sensor de corriente INA219. La idea es muestrear de forma continua durante la operación real del sistema con tal de obtener un perfil de consumo en lugar de un único valor promedio. Para poder conectar cada tramo del perfil de consumo al bloque y al estado que lo origina, el microcontrolador marca mediante una señal digital el instante de las transiciones relevantes de su máquina de estados, de modo que el registro de corriente queda sincronizado con la secuencia de inflado, desinflado, adquisición, escritura, transmisión, entre otros.
+
+\textbf{Mosfet high-side switch}
+
+La alimentación de la bomba, válvula solenoide, sensor y etapas acondicionadoras de presión, ademas de la alimentación del divisor de medición de batería y del buck de \SI{6}{\volt} se activan mediante un Mosfet high-side switch que corta la línea de alimentación (V+) en lugar de la tierra de retorno, de modo que los sistemas y sobre todo los actuadores queda referenciados a tierra en todo momento y no puede quedar energizado por una ruta de retorno alternativa. Se evaluaron dos topologías:
+
+\begin{table}[h]
+\centering
+\caption{Comparación de alternativas - Conmutación de actuadores}
+\label{tab:switch_topologia}
+\begin{tabular}{@{}L{1.5cm}L{2cm}L{2cm}L{2cm}@{}}
+\toprule
+\textbf{Criterio} & \textbf{NMOS low-side} & \textbf{PMOS high-side} & \textbf{NMOS+PMOS high-side} \\
+\midrule
+Punto de corte & Tierra de retorno & Línea V+ & Línea V+ \\
+Nivel lógico apagado & LOW & HIGH & LOW \\
+Nivel lógico encendido & HIGH & LOW & HIGH \\
+Seguridad de referencia a tierra & Actuador puede flotar respecto a tierra si el retorno se corta & Actuador siempre referenciado a tierra & Actuador siempre referenciado a tierra \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Se selecciona la topología NMOS+PMOS high-side: un MOSFET IRLML6344 (NMOS, nivel lógico) \cite{infineon_irlml6344} conmutado por un GPIO del MCU controla el gate de un IRLML6401 (PMOS, nivel lógico) \cite{infineon_irlml6401}, el cual conduce cuando su gate es llevado a nivel bajo por el NMOS. Un resistor pullup en el gate del PMOS asegura que este permanezca apagado por defecto, y un resistor pulldown en el gate del NMOS asegura que la carga quede apagada por defecto. Esta combinación de resistores fija un estado fail-safe (bomba y válvula apagadas) sin depender del firmware. Ademas, se emplean para encender/apagar etapas que no requieren alimentación constante como el sensor y etapas acondicionadoras de presión, ademas de la alimentación del divisor de medición de batería y del buck de \SI{6}{\volt}, permitiendo ahorrar energía y encender estos bloques en el momento requerido.
+
+\subsubsection{Nodo Cuidador}
+Para la construcción de un nodo familiar alineado con las necesidades de un Holter cardiovascular no diagnóstico, centrado en la adquisición robusta de señales de bajo nivel y en su almacenamiento local, la implementación mediante una conexión a un nodo conectado por Bluetooth resulta técnica y estratégicamente más apropiada que el desarrollo de hardware dedicado.
+
+El requerimiento fundamental de almacenar la señal localmente durante 24 horas elimina la necesidad de transmitir continuamente datos de alta frecuencia hacia el exterior. En este contexto, el dispositivo puede utilizar \textit{Bluetooth Low Energy} (BLE) principalmente para transmitir información de estado de manera ocasional, como alertas relacionadas con la conexión de los electrodos, el nivel de batería o el correcto funcionamiento del sistema.
+
+Se descarta el uso de aplicaciones móviles comerciales. En su lugar, la arquitectura se divide en dos frentes físicos: un dashboard local integrado en el propio dispositivo y un nodo basado en un microcontrolador ESP32.
+
+Se utiliza Bluetooth Low Energy (BLE) para transmitir información de estado y alarmas hacia el nodo ESP32. El uso de un ESP32 dedicado como receptor elimina las restricciones impuestas por los sistemas operativos móviles (como la suspensión de procesos en segundo plano o problemas de permisos de ubicación), garantizando un monitoreo continuo mientras el nodo este en su alcance.
+
+Este nodo ESP32 se conecta de forma alámbrica y por WIfi al computador para levantar un servidor web. De esta forma, un dispostivo como un computador conectado a la red puede acceder al panel de control simplemente abriendo un navegador web (HTML), logrando un sistema verdaderamente multiplataforma sin necesidad de instalar software adicional.
+
+\subsubsection{Bloque Nodo y Comunicación}
+
+\textbf{Procesamiento diferido y reducción de la complejidad electrónica}
+
+El procesamiento digital de las señales, incluyendo el filtrado y la estimación de métricas, se realizará de manera \textit{offline}. Bajo este esquema, la incorporación de un \textit{gateway} de hardware adicional no aporta una ventaja significativa durante el período de adquisición.
+
+Por ello, resulta técnicamente apropiado centrar el almacenamiento de las señales de manera local dentro del Holter, realizar su extracción y procesamiento aparte una vez termine el uso, realizando una transferencia alámbrica de los datos hacia un computador con los algoritmos de procesamiento y, al mismo tiempo, delegar al nodo solo la visualización de métricas de baja frecuencia y recepción de alertas.
+
+Para cumplir con la función de dashboard local sin comprometer la autonomía de la batería de 7.4 V, se selecciona una pantalla OLED monocromática de 0.96 pulgadas basada en el controlador SSD1306. A diferencia de los LCD, los paneles OLED no requieren retroiluminación. Solo los píxeles encendidos consumen energía. La pantalla puede apagarse por completo mediante software y utiliza únicamente dos pines de datos (SDA y SCL).
+
+\textbf{Canal de Electrocardiografía (ECG)}
+
+Una frecuencia de muestreo de $250\,\mathrm{Hz}$ es adecuada para señales de ECG, ya que permite conservar con alta precisión la información necesaria para el análisis de los intervalos de pulsos R y de la variabilidad de la frecuencia cardíaca (HRV). Kwon et al. demostraron que, al reducir señales de ECG de $1000\,\mathrm{Hz}$ a $250\,\mathrm{Hz}$, se obtuvo una concordancia excelente en los parámetros de HRV. Además, $250\,\mathrm{Hz}$ ofrece un buen equilibrio entre precisión y cantidad de datos, evitando el almacenamiento y procesamiento innecesario de frecuencias de muestreo mayores \cite{Kwon2018}.
+
+Para implementar esta adquisición, el sistema hace uso intensivo del periférico SAADC (\textit{Successive Approximation Analog-to-Digital Converter}) incluido en el chip Nordic nRF52840. Se puede habilitar la característica de sobremuestreo por hardware en ráfaga (\textit{Burst Hardware Oversampling}), para permitir usar el sobremuestreo con más de un canal por separado (ECG y NIBP). Al configurar un factor de sobremuestreo, cada vez que el temporizador PPI (\textit{Programmable Peripheral Interconnect}, un bus que permite que un periférico, como el ADC, actúe en función de otro, como el RTC, de forma independiente del CPU \cite{nordic_nrf52840_ppi}) dispara la captura a $250\,\mathrm{Hz}$, el hardware toma internamente un número de muestras muy rápidas, las promedia matemáticamente en sus propios registros y entrega un único valor a la memoria RAM vía \textit{EasyDMA} (bus de Nordic Semiconductors que permite la transferencia de datos entre un periférico y la RAM sin intervención del CPU, liberándolo para realizar otras tareas \cite{nordic_nrf52840_easydma}). Ello mejora dramáticamente la relación señal a ruido de las mediciones \cite{nordic_nrf52840_saadc}.
+
+\textbf{Presión Arterial}
+
+Para la adquisición de la señal continua de presión arterial se recomienda una frecuencia de muestreo mínima de $50\,\mathrm{Hz}$. Dado que en las señales cardiovasculares no se espera una potencia significativa por encima de $20\,\mathrm{Hz}$, una frecuencia de $40\,\mathrm{Hz}$ sería suficiente desde el punto de vista teórico por Nyquist. Sin embargo, Claassen et al. \cite{Claassen2016TFA} recomiendan $50\,\mathrm{Hz}$ como valor mínimo para proporcionar un margen adicional.
+
+
+\textbf{Arquitectura de Comunicación}
+
+La interfaz de usuario remota se desarrollará mediante un servidor web alojado en el ESP32. El firmware del nodo ESP32 (programado en Platformio, usando el framework Arduino) actuará como cliente de BLE para recibir los datos del Holter, y como Servidor WiFi/HTTP para hospedar la interfaz. Por una parte la comunicación por BLE en un núcleo y el servidor en el otro.
+
+La vista del usuario se construirá utilizando HTML por simpleza. Cuando el Holter emite una alarma, el nodo ESP32 la recibe por BLE y la empuja a la interfaz web, desplegando una alerta visual y en el navegador del dispositivo. El cuidador interactúa haciendo clic en un botón de confirmación en el entorno HTML. Esta acción envía una petición HTTP al ESP32, el cual inmediatamente ejecuta una escritura \texttt{GATT} sobre la característica \textit{Alarm\_ACK} del Holter, cerrando el lazo de confirmación.
+
+\textbf{Perfiles de Comunicación (BLE GATT) y Serialización}
+
+La construcción del protocolo de los servicios y datos transferidos por BLE no se ajusta a los perfiles \texttt{GATT} (perfiles de atributos generales) disponibles bajo la organización SIG, la cual desarrolla las especificaciones de Bluetooth \cite{bluetooth_sig_le_primer}. Se diseña un perfil \texttt{GATT} personalizado:
+
+\begin{itemize}[leftmargin=*]
+    \item Char 1: \textit{Slow\_Telemetry} (notificación 1 Hz): batería, frecuencia cardíaca, banderas de estado de electrodos, bomba, válvula y fallas, valores de la presión sistólica, diastólica y presión arterial media.
+    \item Char 2: \textit{Fast\_Telemetry} (notificación 5 Hz): 50 muestras de ECG.
+    \item Char 3 y 4: \textit{Alarms} y \textit{Alarm\_ACK}: gestión bidireccional de alertas críticas.
+    \item Char 5: \textit{Threshold\_Setup} (escritura): configuración de umbrales para las alarmas desde el Modo Técnico.
+    \item Char 6: \textit{Device\_Status}: estado de conexión del dispositivo.
+    \item Char 7: \textit{Session\_Control}: Comando de control del sistema. Permite al nodo ESP32 enviar un comando de incio o fin del monitoreo.
+\end{itemize}
+
+Para el protocolo de serialización se descarta el envío directo de estructuras de C para evitar inconsistencias de memoria por \textit{padding} incluidos en las estructuras que envía el transmisor, agregadas por el compilador \cite{cert_c_struct_representation}. El firmware implementa serialización \textit{Little-Endian} insertando los datos byte a byte en un \textit{buffer}. Este protocolo permite controlar cada byte enviado para crear una secuencia construida con los datos de presión y ECG, y coincide con el orden nativo de ARM Cortex-M presentes en muchos MCU, lo cual puede facilitar la programación \cite{embeddedrelated_little_endian}. Se rechazan librerías como \textit{Nanopb} debido a que, aunque corrige el problema de \textit{padding} con codificación, su decodificación requiere un paso extra y mayor complejidad \cite{nanopb_documentation}.
+
+%\subsection{Entorno de Desarrollo e Interfaz}
+
+\textbf{Estructura de las Vistas}
+
+\begin{itemize}[leftmargin=*]
+    \item Dashboard Clínico: trazado continuo del ECG, FC instantánea, última MAP/SBP/DBP, e iconos de estado (calidad de electrodos, nivel de energía, válvula/bomba).
+    \item Modo Técnico (Oculto): interfaz protegida por PIN para calibrar los umbrales fisiológicos de disparo de alarmas al inicio del estudio.
+    \item Avisos Legales: por transparencia y un mayor grado de formalidad, se incluye un mensaje visual que indica: ``Dispositivo no diagnóstico. No reemplaza el criterio médico profesional.''
+\end{itemize}
+
+
+\textbf{Sistema Operativo}
+
+Con el objetivo de construir una arquitectura robusta que maneje las tareas de forma determinista y correcta, con alta configurabilidad, Zephyr es el sistema operativo escogido para gestionar la administración de tareas, tiempos y recursos de nuestro sistema embebido \cite{zephyr_services}. Se consideraron opciones de mayor abstracción y sencillez como FreeRTOS; sin embargo, este no integra servicios de BLE ni gestión avanzada de energía \cite{freertos_kernel_services}.
+
+
+\textbf{Sistema de Prioridades}
+
+Para lograr una correcta adquisición de las señales es imperativo evitar latencias en procesos fundamentales, tales como el registro de la medición del ECG en tiempo real y las interrupciones por alarmas. El CPU ARM Cortex-M4 de nuestro chip nRF52840 tiene 8 niveles de prioridad de interrupciones (de 0 a 7, siendo 0 la más alta) \cite{nrf52840_ps}. La siguiente estructura indica el orden por prioridad de las diferentes actividades:
+
+\begin{enumerate}
+    \item Prioridades de nivel 0, 1 y 4: reservadas para el funcionamiento de \textit{SoftDevice}, una pila para BLE que utiliza los niveles 0 y 1 para procesamiento crítico, mientras que el nivel 4 se usa para tareas secundarias. Nordic Semiconductors afirma que únicamente los niveles restantes se encuentran disponibles para otras interrupciones deseadas \cite{nordic_s140_interrupt_priority}.
+    
+    \item Prioridad nivel 2: en caso de detectar una presión de más de $300\,\mathrm{mmHg}$ en el manguito (no es la presión arterial), se activa una ISR para liberar inmediatamente el brazo. Este es un límite establecido como medida de protección y no es un estado al que se espere llegar \cite{fda_cuff_pressure_safety}. Para lograrlo se utilizará el comparador analógico (COMP) del chip, comparando la medición de presión con un voltaje de referencia interno. En caso de que uno de referencia no permita acercarse a $300$ mmHg, se implementará por software.
+    
+    \item Prioridad nivel 3: interrupción del SAADC cuando el \textit{EasyDMA} notifica que el \textit{buffer} del ECG está lleno. También actuará para el buffer de presión cuando este funcionando. El buffer se llenará cada $50$ muestras de ECG y también de Presión, pero el hilo de control NIBP solo guarda $1$ de cada $5$ muestras. La decisión de ello se basa en la necesidad de utilizar un único modo Burst para el sobremuestreo, lo cual exige una frecuencia de muestreo, por la parte del SAADC, que sea compartida por ambos canales.
+    
+    \item Prioridad nivel 5: gestiona los avisos de desconexión de electrodos y la detección de pulsaciones en el botón físico de usuario (encendido e interacción).
+\end{enumerate}
+
+\textbf{Tareas}
+
+Zephyr tiene un mecanismo de hilos preventivos ordenados por prioridad. Son unidades de ejecución que, gracias a la gestión del \textit{scheduler} de Zephyr, determinan de forma clara el uso de memoria \cite{zephyr_threads}. También tiene un sistema de colas de trabajo (\textit{System Workqueue}) que actúa en una etapa programable posterior a las rutinas de interrupción, permitiendo que las rutinas sean cortas, evitando latencias que bloqueen interrupciones \cite{zephyr_workqueue}. Con estos dos grandes atributos para el diseño del sistema, se establecen las siguientes tareas:
+
+\begin{enumerate}
+    \item Adquisición Autónoma (Nivel Hardware): el temporizador y el ADC operan vía PPI y \textit{EasyDMA}, esto quiere decir que la CPU no interviene hasta que un bloque completo de muestras está listo.
+    
+    \item Análisis (Prioridad Alta): despertada por la ISR del DMA del ECG o interrupciones GPIO. Se enfoca en el monitoreo continuo. Ejecuta la versión algorítmica ligera en tiempo real para estimar la FC actual, monitorea el divisor de tensión de la batería y procesa las fallas de electrodos. Si se superan los umbrales fisiológicos, empuja paquetes a la cola de alarmas. También monitorea la calidad de señal del ECG, si se detecta saturación o ruido durante $5$ segundos dispara la alarma.
+    
+    
+    \item Hilo de Control NIBP (Prioridad Media): un \texttt{K\_THREAD} (estructura de hilo) dedicado de forma exclusiva a gobernar la máquina de estados neumática. Este hilo consulta el Reloj de Tiempo Real (RTC) para determinar el periodo del día, programando su despertar cada 30 minutos en horario diurno (07:00 a 22:59) y cada 60 minutos en horario nocturno (23:00 a 06:59). Ajusta el PWM de la bomba y la válvula. Mide si se superan los $310$ mmHg en la presión de manguito, significando que la protección de hardware falló (debería actuar a los $300$ mmHg, esto es un mecanismo de doble protección). Es un mecanismo de doble protección. Durante el desinflado, calcula la MAP, SBP y DBP \textit{online} y cede la CPU con \texttt{k\_msleep} entre actualizaciones de PWM. Si detecta durante una ventana de tiempo que la bomba no incrementa su presión durante el ciclo de inflado o que la válvula no la libera durante el ciclo de desinflado, identifica la falla para mostrarla en el hilo de interfaz y comunicación de alarmas por BLE en el siguiente hilo. También detecta mala calidad de señal durante $5$ segundos.
+    
+    \item Hilo BLE (Prioridad Media-Baja): Empaqueta la telemetría periódica hacia el nodo ESP32. Recibe y valida los paquetes de confirmación (ACK) provenientes del servidor web comparando la marca de tiempo (timestamp), y gestiona las peticiones de actualización de umbrales provenientes del computador. En este hilo se actualizan los umbrales en las variables globales en la RAM.
+    
+    \item Hilo de Almacenamiento SD (Prioridad Baja): consume los datos crudos a través de colas de mensajes (FIFO) y ejecuta operaciones de escritura (\texttt{f\_write}) en el archivo binario.
+        \item Worqueue Interfaz de Usuario (Prioridad Baja): Tarea asíncrona dedicada a la pantalla OLED. Una interrupción de hardware (ISR) detecta la pulsación del botón físico. Si la pulsación se mantiene de forma continua durante $2$ segundos, esta tarea toma el control del bus I2C y enciende el panel OLED. Despliega de manera compacta: la frecuencia cardíaca actual, el porcentaje de batería, los iconos de estado de los actuadores y las alarmas (si existen). Se actualizan a una frecuencia de $1$ Hz. Tras un periodo de visualización de $10$ segundos, apaga la pantalla para conservar energía.
+    \item Hilo de Escritura en Memoria Flash: cada vez que se recibe una actualización de umbrales por BLE, estos se escriben en la memoria.
+    
+    \item Supervisión (\textit{Watchdog}): Rutina de seguridad ejecutada periódicamente que certifica que los hilos superiores operan cíclicamente, reseteando el hardware WDT para evitar bloqueos del sistema.
+\end{enumerate}
+
+\begin{enumerate}
+    \item El sistema minimiza su consumo energético. Los periféricos analógicos y el Hilo de Control NIBP están suspendidos. El hilo BLE se mantiene operando en modo de baja potencia escuchando al ESP32. Para pasar al estado de adquisición y comenzar el tiempo de $24$ horas, se debe transmitir desde el nodo cuidador.
+    \item Adquisición de ECG: Estado continuo principal. El hardware captura datos autónomamente. La Workqueue de Análisis evalúa la FC y umbrales. El usuario puede consultar el estado clínico en cualquier momento manteniendo el botón presionado $2$ segundos para invocar la Tarea de Interfaz Local.
+    \item Adquisición de presión: Estado activo intermitente. El sistema despierta este estado automáticamente cada 30 minutos durante el día y cada 60 minutos durante la noche. Durante este ciclo, el Hilo de Control NIBP asume el control del PWM de la bomba.
+    \item Descarga del manguito: El Hilo de Control NIBP desactiva la bomba y regula la válvula, calculando online la MAP, sistólica y diastólica.
+    \item Falla: Desencadenada por anomalías críticas, como superar los $310$ mmHg en la presión de manguito,  y también actúa frente a fallas de bomba y válvula. Se suspende el Hilo de Control NIBP. El hilo BLE transmite urgentemente la alarma al ESP32. Simultáneamente, el dashboard físico local (OLED) y el Buzzer se activan automáticamente para alertar de forma inminente al usuario sobre la falla. El OLED mostrará el código de la alarma.
+    \item Apagado seguro: Rutina de emergencia por batería crítica. El Hilo de Almacenamiento SD cierra los archivos FAT16 antes del corte de energía, y el Hilo BLE avisa al ESP32 de la desconexión inminente.
+\end{enumerate}
+
+\textbf{Sistema de Alarmas}
+
+Las alarmas se dividen en fisiológicas experimentales (arritmias/presión) y técnicas (saturación ADC, batería, electrodos sueltos).
+
+Para su transmisión, con el objetivo de lograr mayor eficiencia de transmisión y procesamiento, se descartan los mensajes ASCII textuales (debido a su elevado tamaño de \textit{payload} y procesamiento de cadenas de caracteres en C) y se adopta un sistema de codificación hexadecimal de 1 byte por prioridad. El sistema es el siguiente:
+
+\begin{table}[h!]
+    \centering
+    \caption{Alarmas fisiológicas experimentales}
+    \label{tab:alarmas_fisiologicas}
+    \begin{tabular}{|c|l|l|}
+        \hline
+        \textbf{Código} & \textbf{Alarma} & \textbf{Valor} \\ \hline
+        0x01 & Taquicardia (FC máxima excedida) & $> 100$ bpm \\ \hline
+        0x02 & Bradicardia (FC mínima excedida) & $< 50$ bpm\\ \hline
+        0x03 & Presión sistólica alta & $\geq 130$ mmHg \\ \hline
+        0x04 & Presión diastólica baja & $\geq 80$ mmHg \\ \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[h!]
+    \centering
+    \caption{Alarmas técnicas y fallas}
+    \label{tab:alarmas_tecnicas}
+    \begin{tabular}{|c|l|l|}
+        \hline
+        \textbf{Código} & \textbf{Alarma} & \textbf{Valor} \\ \hline
+        0x10 & Desconexión de electrodos (\textit{Lead-Off}) & Medición analógica \\ \hline
+        0x11 & Batería baja & $\leq 15\%$ \\ \hline
+        0x12 & Mala calidad de señal & Ruido por $5$ s \\ \hline
+        0x13 & Presión excesiva en el manguito & $\geq 300$ mmHg \\ \hline
+        0x14 & Falla de bomba o válvula &  Discrepancia de presión \\ \hline
+        0x15 & Pérdida prolongada de comunicación & 10 segundos  \\ \hline
+    \end{tabular}
+\end{table}
+
+La página contiene un modo ``técnico'' de acceso controlado para definir los valores críticos. En caso de modificarlos, se comunica desde el nodo hacia el MCU las actualizaciones mediante la característica \texttt{Threshold\_Setup}. Es imperativo que estos umbrales sobrevivan a reinicios o cambios de batería. Para ello, se utiliza la API \textit{Non-Volatile Storage} (NVS) de Zephyr.
+
+Para optimizar el rendimiento y evitar lecturas continuas a la memoria Flash (lo cual introduciría latencias inaceptables durante el procesamiento de señales a 250 Hz), el sistema implementa un mecanismo de \textit{Shadowing} en RAM. Durante la secuencia de arranque (\textit{boot}), el microcontrolador lee los umbrales desde la Flash una única vez y los almacena en variables globales en la memoria RAM. El sistema evalúa las alarmas consultando exclusivamente la RAM. Las operaciones de escritura en la Flash solo se ejecutan de manera asíncrona cuando se recibe un nuevo umbral válido.
+
+
+\textbf{Hardware, Firmware y Robustez Embebida}
+
+Para proteger al sistema contra bloqueos de software, el diseño integra un temporizador de vigilancia por hardware (WDT incluido en el chip nRF52840). Se configura con un límite de 2 segundos. Si el MCU se congela, su hilo deja de alimentarlo y el temporizador expira, forzando el hardware a un reinicio. Al reiniciar, el sistema operativo Zephyr lee la memoria NVS, restaura la máquina de estados previa al colapso y continúa su funcionamiento.
+
+Para monitorear la integridad del enlace, se utiliza un mecanismo de \textit{Heartbeat}. El ESP32 espera recibir la telemetría lenta a 1 Hz. Si deja de recibir paquetes durante un intervalo de 10 segundos, dispara la alarma \texttt{0x15} para su propio conocimiento.
+
+Para recibir alarmas pendientes luego de una reconexión, entrar a leer la micro SD es ineficiente. Por ello, cuando se genera una alarma, el evento se registra secuencialmente en la micro SD y, en paralelo, se almacena en un búfer circular estático en la RAM del microcontrolador. Al restablecerse el enlace, el hilo de comunicaciones extrae inmediatamente los paquetes no confirmados desde el búfer en RAM y los transmite en ráfaga hacia el nodo. Una vez que el nodo responde con el \textit{Acknowledgement} (ACK) correspondiente a cada paquete, el microcontrolador elimina la alarma del búfer volátil y anota secuencialmente en la tarjeta micro SD el registro de confirmación.
+
+
+\textbf{Almacenamiento Local}
+
+El formato utilizado en los datos de la tarjeta micro SD es FAT16, debido a que es el definido para tarjetas de menos de $2$ GB Además, garantiza la transferencia de los datos al computador por medio de la extracción física de la tarjeta \cite{SDAssociation_SD_Capacity}. Para ello, Zephyr tiene una API llamada \textit{fs} que permite manejar las escrituras y lecturas fácilmente.
+
+Para maximizar la eficiencia, se evita escribir cualquier texto en el archivo y se almacenan los datos en formato \texttt{.bin}. Este formato es mucho más rápido, ya que utiliza la misma representación que tiene el dato en la memoria y no requiere separaciones como espacios entre datos, por lo que para grandes conjuntos de datos suele reducir el tamaño \cite{Lawlor_BinaryIO_2010}.
+
+
+Para maximizar el rendimiento del bus SPI y eliminar la sobrecarga de CPU, el archivo \texttt{.bin} se estructura en tramas de longitud fija. Cada trama consta de exactamente 512 bytes, dimensión que se alinea de forma nativa con el tamaño de los sectores físicos de la tarjeta microSD. La estructura interna de cada página se compone de un byte de sincronización o cabecera, un \textit{timestamp} de 4 bytes, el \textit{payload} de datos de ECG y presión, y finaliza con un código de redundancia cíclica (CRC). Frente a un fallo, el \textit{script} de procesamiento \textit{offline}, al encontrar un error, descartará únicamente ese sector corrupto y saltará a la siguiente trama válida.
+
+Con 2 bytes por muestra analógica a una frecuencia de 250 Hz, el canal de ECG genera de forma continua 500 B/s. Simultáneamente, la IMU de 6 ejes genera 3000 B/s. Esto suma un flujo base ininterrumpido de 3500 B/s, equivalentes a aproximadamente 302.4 MB en 24 horas.
+Por su parte, la señal neumática de presión (50 Hz, 100 B/s) se captura de forma intermitente. Considerando un protocolo estándar de 40 mediciones diarias (cada 30 minutos en un bloque diurno de 16 horas, y cada 60 minutos en un bloque nocturno de 8 horas), y asumiendo un máximo conservador de 60 segundos por cada ciclo de inflado/desinflado, la presión aporta apenas 240 KB al día.
+Sumando los bytes de sincronización, timestamps, códigos CRC y alarmas, el tamaño total del archivo binario para una sesión completa de 24 horas ronda los 310 MB. Considerando ello, se decide utilizar una tarjeta micro SD de $1 GB$ para tener espacio de sobra.   
+
+\textbf{Procesamiento Online}
+
+Para garantizar el funcionamiento de las alarmas fisiológicas locales sin sobrecargar el microcontrolador, el MCU implementa un procesamiento algorítmico simplificado en tiempo real, independiente del procesamiento \textit{offline}. Tanto para el ECG como para la presión se compararán los gráficos de señal cruda con respecto a los procesados para observar su efectividad.
+
+
+El procesamiento se basa en el método propuesto por Amorós et al. \cite{amoros2021simple}, adaptado a una frecuencia de muestreo de $250\,\mathrm{Hz}$. Primero y antes del método propuesto, se filtra con un IIR de primer orden bajo $40$ Hz. Se escoge esta frecuencia de corte por las recomendaciones de la literatura explicadas luego en la sección de procesamiento offline. La razón por la que usar un IIR de primer orden es sencillo, liviano computacionalmente y evita distorsionar la señal o formar inestabilidad. Después, para cada muestra de ECG cada \SI{4}{\milli\second}, se calcula la variación de la señal mediante una diferencia entre muestras. Esta diferencia permite resaltar los cambios rápidos asociados al complejo QRS. La señal obtenida se compara con un umbral adaptativo $TH$. Cuando es mayor al umbral y han transcurrido al menos 5 muestras (20 ms) desde la última detección, se considera detectada una onda R. El umbral se actualiza con las detecciones y disminuye progresivamente cuando no se detecta un complejo, permitiendo adaptarse a variaciones de amplitud del ECG.
+
+A partir del número de muestras $N_R$ entre dos detecciones consecutivas de la onda R, se calcula la frecuencia cardíaca mediante
+
+\[
+HR=\frac{60f_s}{N_R}
+=\frac{15000}{N_R}\quad [bpm]
+\]
+
+El algoritmo utilizado para la presión es el propuesto por Angyal et al. Emplea el método oscilométrico para estimar la presión arterial a partir de las oscilaciones producidas por el pulso arterial durante el desinflado del manguito \cite{Angyal2018Oscillometric}. Luego de adquirir la señal, extrae la componente pulsátil con un filtro pasa-banda a las muestras adquiridas (entre $0.5$ y $5 Hz$ por correspondencia al filtro offline que se explica más adelante). Para gran eficiencia se usa un IIR de primer orden. Con la señal almacenada, el MCU identifica sucesivamente sus máximos y mínimos locales. A partir de cada par de extremos, determina la amplitud de la oscilación correspondiente a un latido y la relaciona con la presión del manguito existente en ese instante.
+
+Posteriormente, se extrae la amplitud máxima y se asigna como PAM la presión correspondiente a ese máximo. La PAS se obtiene con el 70\% de la rama izquierda y la PAD con el 65\% de la rama derecha, en función de la amplitud máxima \cite{Angyal2018Oscillometric}.
+
+
+\textbf{Filtrado Digital de Señales (Offline)}
+
+El artículo de Dobrev et al., publicado en \textit{Technologies} \cite{dobrev2025} analiza específicamente los requerimientos de filtrado del ECG en función de su aplicación, diferenciando entre adquisición diagnóstica y monitorización. Según su distinción para nuestro sistema de monitorización Holter de carácter no diagnóstico, se utiliza un pasabanda $0.5\,\mathrm{Hz} \leq f \leq 40\,\mathrm{Hz}$, implementado con las frecuencias de corte en los extremos mencionados. Debido a que para esta aplicación no se requiere analizar frecuencias especiales fuera de la banda. En particular, un Butterworth de quinto orden. Esta elección se basa en su utilización previa en el procesamiento de señales ECG reales por Holgado-Cuadrado et al.~\cite{holgado2023}, donde formó parte de un estudio que exitosamente logró distinguir señales ECG limpias y ruidosas.
+
+El límite inferior de $0.5\,\mathrm{Hz}$ resulta apropiado para monitorización, pues permite una mayor atenuación de la deriva de línea base y de los artefactos asociados al movimiento. Dobrev et al. señalan que, aunque el valor de corte para aplicaciones diagnósticas se encuentra en $0.05\,\mathrm{Hz}$, donde resulta fundamental preservar adecuadamente las componentes de baja frecuencia, con un corte mayor se obtiene mayor estabilidad, sacrificando el conocimiento de la morfología y el segmento ST \cite{dobrev2025}.
+
+Por otra parte, Dobrev et al. identifican aproximadamente $40\,\mathrm{Hz}$ como un límite superior apropiado para aplicaciones de monitorización, frente a los anchos de banda superiores empleados en ECG diagnóstico. La reducción del ancho de banda permite disminuir la contribución del ruido muscular y de otros componentes de alta frecuencia \cite{dobrev2025}.
+
+No se incorpora un filtro \textit{notch} adicional, a diferencia de lo propuesto por el consenso ISHNE-HRS, que indica emplear filtrado para reducir la deriva de línea base, el ruido muscular y la interferencia electromagnética en ECG ambulatorio \cite{steinberg2017}. Con el límite de $40\,\mathrm{Hz}$, las componentes de interferencia de red de $50$ Hz se encuentran fuera de la banda de paso.
+
+Según Beach et al. (2021), en su artículo ``Motion artefact removal in electroencephalography and electrocardiography by using multichannel inertial measurement units and adaptive filtering'', publicado en \textit{Healthcare Technology Letters}, la combinación de ECG con la medición de un IMU en cada electrodo y su filtrado digital con un filtro adaptativo de mínimos cuadrados medios (LMS) hace que la señal cardíaca sea más clara \cite{Beach2021MotionArtefact}.
+
+Durante la medición de las señales por el ECG, el movimiento del usuario puede generar interferencia por movimiento de cables, desplazamiento de electrodos o cambios de impedancia en la piel. El artículo anterior plantea combinar la medición de un IMU con el ECG, de forma de identificar el movimiento como una perturbación conocida, estimando componentes de la señal que luego serán sustraídos en la salida del filtro.
+
+Antes del filtro, integran la aceleración (debido a que se obtiene una mejor correlación con la velocidad), reducen el ruido de la velocidad del giroscopio con un filtro Savitzky-Golay de tercer orden con una ventana de 51 muestras, y posteriormente realizan una correlación cruzada entre las mediciones del ECG y la IMU para corregir desfases temporales. Finalmente, extraen de la IMU solo el eje que presente mayor correlación y lo utilizan como referencia para el LMS. Este filtro itera coeficientes asociados a una señal de ruido que se resta al ECG medido, minimizando el error cuadrático medio entre el ECG medido y el ruido estimado a partir del IMU.
+
+Aunque el artículo trabaja con un IMU sobre cada electrodo, para este proyecto se utilizará solamente uno, al centro de los 3 electrodos del ECG en el torso de la persona. Por simplicidad, se reduce hardware, conexiones y datos, bajo la hipótesis de que el movimiento relativo entre los electrodos no será significativo. Se almacenarán en la tarjeta  micro SD los datos crudos de los 6 canales totales y su procesamiento será \textit{offline}. El muestreo del IMU es simultáneo con el del ECG.
+
+La señal de presión medida en el manguito se procesa mediante un filtro Butterworth pasa-banda de primer orden, con frecuencias de corte de 0.5 y 5 Hz. El filtrado se realiza en dirección directa e inversa, con el objetivo de eliminar la componente de baja frecuencia asociada a la deflación del manguito y conservar la componente de oscilaciones. Al aplicarse en ambas direcciones, el desfase neto se cancela y así se evitan distorsiones de fase \cite{Lim2015}.
+
+El límite superior de 5 Hz fue seleccionado bajo la consideración de una frecuencia cardíaca máxima de aproximadamente 300 bpm (5 Hz), mientras que el filtrado bidireccional permite obtener una respuesta de fase cero \cite{Lim2015}.
+
+\textbf{Procesamiento de Señales (Offline)}
+
+Para procesar la medición del canal ECG se incluye una evaluación de calidad, detección de ondas R y estimación de la frecuencia cardíaca.
+
+Luego del filtro digital pasa-banda, según el artículo de Xie et al. (2021), es conveniente dividir la señal en ventanas de entre 4 y 10 segundos y evaluar la calidad para cada ventana. Se emplean índices de calidad basados en características estadísticas, energía y frecuencia cardíaca, clasificando los segmentos como bueno, aceptable o inaceptable, donde estos últimos serán marcados como segmentos de mala calidad y no serán utilizados para la estimación cardíaca \cite{Xie2021}.
+
+Complementariamente, Xu et al. proponen un modelo \textit{Isolation Forest} para detectar anomalías y clasificar segmentos de ECG en las mismas tres categorías \cite{Xu2021}. Este último permite identificar particularmente segmentos con pérdida de señal como una posible desconexión de los electrodos \cite{Xu2021}.
+
+Para los segmentos buenos y aceptables se realiza una detección de los complejos QRS mediante el método basado en una CNN unidimensional de Zahid et al. \cite{Zahid2022}. La CNN genera una segmentación muestra a muestra de las regiones correspondientes a las ondas R, seguida de un modelo de verificación para reducir falsos positivos \cite{Zahid2022}. Así, se obtiene la secuencia de posiciones de las ondas R,
+
+\[
+\mathcal{R}=\{n_1,n_2,\ldots,n_K\}.
+\]
+
+Los intervalos de tiempo entre dos picos RR se calculan como
+
+\[
+RR_i=\frac{n_{i+1}-n_i}{f_s},
+\]
+
+y la frecuencia cardíaca se estima mediante
+
+\[
+HR_i=\frac{60}{RR_i}
+=\frac{60f_s}{n_{i+1}-n_i}
+\quad [\mathrm{bpm}]
+\]
+
+De esta forma se obtiene la frecuencia cardíaca instantánea, entre latidos. Sin embargo, también es posible estimarla para una ventana usando promedios, medianas u otros estadísticos. Se realizará un resumen agregado de métricas de la frecuencia cardíaca máxima, media y mínima, junto también a la cantidad de tiempo de segmentos descartados y otras que resulten valiosas para el análisis.
+
+
+La estimación \textit{offline} de la presión arterial se realizará a partir de la señal de presión registrada en el manguito durante su desinflado, siguiendo el procedimiento descrito por Yang et al. \cite{Yang2017BloodPressureVariability}. Durante este proceso, la presión del manguito disminuye de manera progresiva, mientras que los latidos cardíacos producen pequeñas oscilaciones sobre dicha presión. Por lo tanto, la señal registrada contiene dos comportamientos simultáneos: una componente lenta asociada al desinflado del manguito y una componente pulsátil asociada a la actividad cardíaca. El procesamiento busca extraer estas oscilaciones y relacionar su amplitud con la presión instantánea del manguito.
+
+Para ello, la señal se divide en pulsos individuales correspondientes a los latidos cardíacos. En cada pulso $i$ se identifica un máximo y se determina su amplitud oscilométrica $A_i$, mientras que $P_i$ corresponde a la presión del manguito durante ese mismo pulso. El resultado es un conjunto de mediciones $(P_i,A_i)$ que permite observar cómo cambia la amplitud de las oscilaciones a medida que disminuye la presión del manguito. Inicialmente, las amplitudes son pequeñas cuando la presión del manguito es elevada; posteriormente aumentan hasta alcanzar un máximo y finalmente vuelven a disminuir. Este comportamiento define la denominada envolvente oscilométrica. Para facilitar la comparación entre mediciones, las amplitudes se normalizan respecto de la amplitud máxima obtenida, de modo que cada pulso queda representado mediante $R_i=A_i/A_{\max}$. Así, el pulso de mayor amplitud presenta $R_i=1$, mientras que los restantes presentan valores inferiores a uno.
+
+Debido a que los valores $R_i$ obtenidos para pulsos consecutivos presentan variaciones, la envolvente se aproxima mediante un polinomio de sexto orden. Para ello, se busca el conjunto de coeficientes $c_0,\ldots,c_6$ que minimiza el error cuadrático entre los valores medidos $R_i$ y los valores entregados por el polinomio para sus respectivas presiones $P_i$. El resultado es una curva continua que representa la evolución de la amplitud oscilométrica en función de la presión del manguito. El máximo de esta curva corresponde a una amplitud normalizada igual a uno y permite determinar la presión arterial media (MAP). A partir de este máximo se buscan posteriormente las presiones correspondientes a determinados niveles de amplitud de la envolvente. La presión sistólica (SBP) se obtiene en el lado de mayor presión (rama ascendente) del manguito cuando la envolvente alcanza el nivel normalizado de 0.5, mientras que la presión diastólica (DBP) se obtiene en el lado de menor presión (rama descendente) cuando alcanza el nivel 0.7. Nótese 
+
+\subsubsection{Bloque Microcontrolador}
+
+Para satisfacer los requerimientos de consumo de energía, capacidad de cómputo y conectividad BLE, se seleccionó la placa de desarrollo SuperMini NRF52840 (basada en el SoC Nordic nRF52840 con arquitectura ARM Cortex-M4F a 64 MHz). Se optó por esta placa por sobre otras como ESP32, debido a su deficiente exactitud en la medición de ADC, y de grado más industrial como STM32, por su mayor precio. Además, la placa tiene un SAADC efectivo de hasta 14 bits gracias a su sobremuestreo, y presenta una forma compacta apta para la aplicación \cite{costello2025supermini}.
+

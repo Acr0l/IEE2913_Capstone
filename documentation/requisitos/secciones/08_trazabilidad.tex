@@ -41,9 +41,9 @@ una fila sin ensayo asociado es un requisito que nadie está verificando.
 \multicolumn{5}{l}{\textit{Alimentación y seguridad}}\\
 \rid{PWR-1} & \rid{SYS-01}, \rid{SYS-04} & \rid{VT-08} & \todoo{} & \estPend \\
 \rid{PWR-2} & \todoo{} & \rid{VT-08} & \todoo{} & \estPend \\
-\rid{PWR-3} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
-\rid{PWR-4} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
-\rid{PWR-5} & \todoo{} & \todoo{} & \todoo{} & \estPend \\
+\rid{PWR-3} & --- & \rid{VT-18} & \todoo{} & \estPend \\
+\rid{PWR-4} & --- & \rid{VT-19} & \todoo{} & \estPend \\
+\rid{PWR-5} & --- & \mvI{} (inspección de procedimiento operativo) & \todoo{} & \estPend \\
 \rid{PWR-6} & \todoo{} & \rid{VT-09} & \todoo{} & \estPend \\
 \rid{PWR-7} & \rid{SYS-02}, \rid{SYS-03} & \rid{VT-08} & \todoo{} & \estPend \\
 \addlinespace
@@ -56,11 +56,11 @@ una fila sin ensayo asociado es un requisito que nadie está verificando.
 \rid{MON-6} & \rid{COMS-06} & \rid{VT-12} & \todoo{} & \estPend \\
 \addlinespace
 \multicolumn{5}{l}{\textit{Alarmas}}\\
-\rid{ALM-1} & \rid{COMS-07} & \rid{VT-13} & \todoo{} & \estPend \\
-\rid{ALM-2} & \rid{COMS-07} & \rid{VT-13} & \todoo{} & \estPend \\
-\rid{ALM-3} & \todoo{} & \rid{VT-13} & \todoo{} & \estPend \\
-\rid{ALM-4} & \rid{COMS-04} & \rid{VT-13} & \todoo{} & \estPend \\
-\rid{ALM-5} & \todoo{} & \rid{VT-13} & \todoo{} & \estPend \\
+\rid{ALM-1} & \rid{COMS-07} & \rid{VT-14} & \todoo{} & \estPend \\
+\rid{ALM-2} & \rid{COMS-07} & \rid{VT-04}, \rid{VT-14} & \todoo{} & \estPend \\
+\rid{ALM-3} & --- & \rid{VT-05}, \rid{VT-14} & \todoo{} & \estPend \\
+\rid{ALM-4} & \rid{COMS-04} & \rid{VT-14} & \todoo{} & \estPend \\
+\rid{ALM-5} & --- & \rid{VT-14} & \todoo{} & \estPend \\
 \addlinespace
 \multicolumn{5}{l}{\textit{Procesamiento offline}}\\
 \rid{OFF-1} & --- & \rid{VT-15} & \todoo{} & \estPend \\
@@ -75,10 +75,12 @@ una fila sin ensayo asociado es un requisito que nadie está verificando.
 \vspace{0.3cm}
 \nota{Las asociaciones ensayo--requisito de arriba son una propuesta inicial
 coherente con la matriz de la sección \ref{sec:validacion}; el grupo debe
-revisarlas, corregirlas y completar las celdas vacías. Al menos tres filas
-(\rid{PWR-3}, \rid{PWR-4}, \rid{PWR-5}) todavía no tienen ensayo asignado: son
-requisitos de seguridad eléctrica y decidir cómo se demuestran es parte del
-trabajo de diseño.}
+revisarlas y completar las celdas de evidencia a medida que se ejecuten los
+ensayos. \rid{PWR-3} y \rid{PWR-4} quedan cubiertos por los nuevos ensayos
+\rid{VT-18} y \rid{VT-19} (Sección~\ref{sec:validacion}); \rid{PWR-5} se
+verifica por inspección de un procedimiento operativo (no requiere un ensayo
+instrumentado), ya que la protección es organizacional (no cargar el equipo
+mientras está en uso sobre el paciente), no una medición.}
 
 \subsection{Resumen de cumplimiento}
 
@@ -86,15 +88,15 @@ trabajo de diseño.}
 \toprule
 \textbf{Grupo de requisitos} & \textbf{Total} & \textbf{Verificados} & \textbf{Comentario} \\
 \midrule
-ECG & 5 & \todoo{} & \\
-Presión (PRS) & 5 & \todoo{} & \\
-Embebido (EMB) & 5 & \todoo{} & \\
-Alimentación (PWR) & 7 & \todoo{} & \\
-Monitoreo (MON) & 6 & \todoo{} & \\
-Alarmas (ALM) & 5 & \todoo{} & \\
-Offline (OFF) & 6 & \todoo{} & \\
-Comunes (COM/PCB/VAL) & 19 & \todoo{} & \\
+ECG & 5 & 0 & Diseño y justificación cerrados (Informe~1); ensayos \rid{VT-01}--\rid{VT-05} aún no ejecutados. \\
+Presión (PRS) & 5 & 0 & Diseño y justificación cerrados; ensayos \rid{VT-06}--\rid{VT-08} aún no ejecutados. \\
+Embebido (EMB) & 5 & 0 & Formato de trama y máquina de estados definidos; falta implementación en firmware. \\
+Alimentación (PWR) & 7 & 0 & Topología y componentes seleccionados; falta caracterización experimental (\rid{VT-08}, \rid{VT-09}, \rid{VT-18}, \rid{VT-19}). \\
+Monitoreo (MON) & 6 & 0 & Perfil GATT diseñado; falta implementación y ensayo de enlace. \\
+Alarmas (ALM) & 5 & 0 & Códigos y flujo de ACK definidos (Cuadros~\ref{tab:alarmas-fisio-req}, \ref{tab:alarmas-tec-req}); falta implementación. \\
+Offline (OFF) & 6 & 0 & Métodos y referencias bibliográficas seleccionados; falta implementación del pipeline. \\
+Comunes (COM/PCB/VAL) & 19 & 0 & Sin PCB fabricada ni ensayos ejecutados a la fecha de este informe. \\
 \midrule
-\textbf{Total} & \textbf{58} & \todoo{} & \\
+\textbf{Total} & \textbf{58} & \textbf{0} & Estado al cierre de PRE-1 (Informe~1): arquitectura y justificación de diseño completas; ejecución de ensayos programada desde S3 en adelante (Sección~\ref{sec:riesgos}). \\
 \bottomrule
 \end{tabularx}
