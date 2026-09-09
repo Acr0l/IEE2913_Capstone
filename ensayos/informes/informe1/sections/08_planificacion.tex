@@ -88,6 +88,53 @@ Integración de sistema & Conectar la interfaz con el MCU & Incorporar la NIBP &
    H3: segundo prototipo (23-11) \quad
    H4: cierre del proyecto (30-11)}
 \end{table*}
+\subsection{Plazos clave y reparto del trabajo}
+
+Tres plazos condicionan al resto de la planificación y se destacan por
+separado en el Cuadro~\ref{tab:plazos_clave}: la compra de materiales, la
+integración de bloques y la construcción del prototipo final.
+
+La compra de materiales es el primero porque gobierna todo lo que viene
+después: buena parte de la lista de materiales se importa
+(Sección~\ref{sec:presupuesto}), de modo que la orden debe emitirse en S2 para
+que los componentes estén disponibles cuando S3 los necesite para cerrar el
+layout. Un atraso aquí se propaga a todos los hitos siguientes sin posibilidad
+de recuperarlo, y es la razón por la cual los dos componentes de mayor riesgo
+tienen una segunda fuente disponible en Chile.
+
+\begin{table}[h!]
+\centering
+\caption{Plazos clave del proyecto}
+\label{tab:plazos_clave}
+\begin{tabular}{@{}L{2.5cm}L{1.5cm}L{4.0cm}@{}}
+\toprule
+\textbf{Actividad} & \textbf{Plazo} & \textbf{Condición de cierre} \\
+\midrule
+Compra de materiales & S2, antes del 20-09 & Lista de materiales cerrada, stock verificado y orden emitida \\
+\addlinespace
+Envío de PCB 1 a fabricación & S4, antes del 16-10 & Gerbers revisados y aprobación docente obtenida \\
+\addlinespace
+Integración de bloques & S5, 25-10 a 27-10 & Los bloques operan simultáneamente sin acoplamiento ni caída de rieles \\
+\addlinespace
+Envío de PCB 2 & S6, antes del 16-11 & Camino crítico: se envía sin esperar al cierre del firmware \\
+\addlinespace
+Construcción del prototipo final & S7, 23-11 a 26-11 & Caja y PCB definitivas fabricadas y ensambladas \\
+\addlinespace
+Validación final integrada & S7, 28-11 a 30-11 & Ensayo continuo de 24\,h y evidencia capturada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El reparto del trabajo sigue la asignación por bloque del
+Cuadro~\ref{tab:responsables} durante las etapas de diseño, en las que cada
+integrante avanza de forma autónoma sobre su propio bloque. Las etapas de
+integración (S5), validación en entorno real y construcción del prototipo final
+(S7) no tienen un responsable único y se ejecutan en conjunto: los problemas
+que aparecen ahí son de acoplamiento entre bloques, y un solo integrante que
+conoce únicamente su bloque no puede diagnosticarlos. Los ensayos individuales
+mantienen, en cambio, al responsable del bloque correspondiente, según se
+indica en la última columna del Cuadro~\ref{tab:matriz_ensayos}.
+
 \subsection{Riesgos de planificación}
 Entre los riesgos que podrían atrasar la carta Gantt se encuentra la destrucción de un componente crítico, como el MCU, la bomba y el AD8232, requiriendo de tiempo para su nueva adquisición para luego poder probar el o los módulos particulares. Por ello, estos se tratarán con extremo cuidado. Otro riesgo es obtener malas mediciones tanto en tiempo real como offline, lo cual significaría investigar, modificar y/o complementar los filtros y cálculos actuales, enfrentando un escenario lento y de incertidumbre.
 

@@ -56,6 +56,14 @@
 
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% El informe tiene más floats de doble columna (esquemático y tablas anchas)
+% que texto capaz de absorberlos, por lo que se relajan los límites por página.
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
 \sisetup{detect-all,per-mode=symbol,output-decimal-marker={,}}
 \DeclareSIUnit{\mmHg}{mmHg}
 
@@ -109,17 +117,32 @@ Holter, ECG, NIBP, MCU, SD, Filter, BLE, IMU
 \input{sections/05_bloques}
 
 % =====================================================================
+\section{Elección de Componentes Críticos}
+\label{sec:componentes}
+% =====================================================================
+\input{sections/06_componentes}
+
+% =====================================================================
+\section{Primer Borrador del Diseño de Pruebas}
+\label{sec:pruebas}
+% =====================================================================
+\input{sections/07_pruebas}
+
+% =====================================================================
 \section{Planificación del Trabajo Semestral}
 \label{sec:planificacion}
 % =====================================================================
-\input{sections/06_planificacion}
+\input{sections/08_planificacion}
 
 % =====================================================================
 \section{Conclusiones}
 % =====================================================================
-\input{sections/07_conclusiones}
+\input{sections/09_conclusiones}
 
 % =====================================================================
+% Vacía la cola de floats de doble columna antes de las referencias.
+\clearpage
+
 \bibliographystyle{IEEEtran}
 \bibliography{bib/referencias}
 

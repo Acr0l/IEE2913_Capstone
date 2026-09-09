@@ -1,0 +1,156 @@
+
+Esta sección es un primer borrador del diseño de pruebas: define, para cada
+bloque, contra qué referencia se compara, con qué instrumento se mide y bajo
+qué criterio numérico se decide si el bloque aprueba, antes de haberlo
+construido. Se refina a medida que avanza el diseño de bajo nivel y se ejecutan
+los ensayos.
+
+\subsection{Estrategia por niveles}
+
+Ningún bloque avanza al nivel siguiente mientras tenga un ensayo pendiente o
+reprobado en su propio nivel. El objetivo es evitar depurar varios errores
+simultáneamente sobre la placa integrada, que es el escenario más costoso en
+tiempo de la carta Gantt.
+
+\begin{table}[h!]
+\centering
+\caption{Niveles de validación}
+\label{tab:niveles_prueba}
+\begin{tabular}{@{}L{0.7cm}L{3.1cm}L{4.1cm}@{}}
+\toprule
+\textbf{Niv.} & \textbf{Qué se valida} & \textbf{Referencia de comparación} \\
+\midrule
+N1 & Componente o etapa aislada (amplificador, filtro, regulador, \textit{driver}) & Generador de señales, fuente de laboratorio, carga electrónica, cálculo teórico \\
+\addlinespace
+N2 & Bloque funcional completo (canal de ECG, lazo de presión, enlace de radio) & Señal de prueba conocida, manómetro de referencia, contador de paquetes \\
+\addlinespace
+N3 & Integración de dos o más bloques & Escenario guionado con entradas conocidas \\
+\addlinespace
+N4 & Sistema completo & Perfil de 24\,h y escenarios de falla provocada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Banco de pruebas}
+
+Una restricción explícita del proyecto es que no se permite usar el ECG del
+Laboratorio de Mediciones Eléctricas. Por ello, la fuente de señal
+cardiovascular de referencia debe construirse: se emplea un divisor atenuador
+alimentado desde un generador de señales, que reduce una señal de amplitud
+conocida al orden de los milivolts propios de una señal de ECG real. Ese
+atenuador debe validarse a su vez antes de usarse como referencia, ya que de él
+depende el criterio de aceptación de toda la cadena analógica.
+
+\begin{table}[h!]
+\centering
+\caption{Instrumentos y su uso en el proyecto}
+\label{tab:instrumentos}
+\begin{tabular}{@{}L{2.2cm}L{3.1cm}L{2.4cm}@{}}
+\toprule
+\textbf{Instrumento} & \textbf{Uso} & \textbf{Disponibilidad} \\
+\midrule
+Osciloscopio & Respuesta en frecuencia y ganancia de la cadena de ECG; rizado de la portadora PWM & Laboratorio del curso \\
+\addlinespace
+Generador de señales + atenuador propio & Barrido de frecuencias e inyección de ruido en modo común & A construir \\
+\addlinespace
+Multímetro y fuente & Caracterización de los rieles en todo el rango del pack & Laboratorio del curso \\
+\addlinespace
+Manómetro de referencia & Calibración del sensor de presión por empalme en T & \placeholder{a definir} \\
+\addlinespace
+Carga electrónica & Regulación de línea y carga de los convertidores & Laboratorio del curso \\
+\addlinespace
+Analizador lógico & Protocolo SPI hacia la microSD y tiempos de PWM & \placeholder{a confirmar} \\
+\addlinespace
+INA219 & Perfil de consumo por estado, sincronizado con la máquina de estados & A adquirir \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Matriz de ensayos}
+
+El Cuadro~\ref{tab:matriz_ensayos} asocia cada ensayo a los requerimientos que
+demuestra. Una fila sin requerimiento asociado sería un ensayo que no aporta
+evidencia, y un requerimiento sin fila sería un requerimiento que nadie está
+verificando.
+
+\begin{table*}[t]
+\centering
+\caption{Matriz de ensayos planificados}
+\label{tab:matriz_ensayos}
+\begin{tabular}{@{}L{1.1cm}L{7.4cm}L{0.9cm}L{3.0cm}L{3.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Requerimientos} & \textbf{Responsable / sprint} \\
+\midrule
+VT-01 & Respuesta en frecuencia y ganancia de la cadena analógica de ECG, medida con osciloscopio sobre el \textit{front-end} & N2 & ECG-2, ECG-3 & Sebastián Lorca / S5 \\
+VT-02 & Inyección de ruido en modo común y medición de su atenuación; verificación del centrado de tensión con el circuito de pierna derecha activo & N2 & ECG-2 & Sebastián Lorca / S5 \\
+VT-03 & Barrido de frecuencias para validar los polos del filtro y análisis espectral (FFT) sobre la señal ya muestreada & N2 & ECG-3 & Sebastián Lorca / S5 \\
+VT-04 & Estimación de frecuencia cardíaca sobre una señal generada de FC conocida, comparada contra esa referencia & N2 & ECG-4 & Sebastián Lorca / S5 \\
+VT-05 & Desconexión física de electrodos y verificación de los pines \textit{lead-off}; saturación inducida por movimiento brusco & N2 & ECG-5, EMB-4 & Sebastián Lorca / S5 \\
+VT-06 & Calibración del sensor de presión contra manómetro de referencia mediante empalme en T & N2 & PRS-2, PRS-3 & Benjamín Landeta / S5 \\
+VT-07 & Secuencia completa de inflado y desinflado, tasa de desinflado y corte por sobrepresión & N2 & PRS-4, EMB-5 & Benjamín Landeta / S5 \\
+VT-08 & Estimación de PAM, PAS y PAD a partir de la envolvente oscilométrica & N3 & PRS-5 & Benjamín Landeta / S5 \\
+VT-09 & Perfil de consumo por estado con INA219 y estimación de autonomía & N3 & PWR-3, PWR-7 & Benjamín Landeta / S7 \\
+VT-10 & Apagado seguro ante batería baja y ante falla crítica & N3 & PWR-6, EMB-5 & Benjamín Landeta / S5 \\
+VT-11 & Integridad del registro y de la marca temporal en una sesión larga & N4 & EMB-1, EMB-2 & Germán Hoffman / S5 \\
+VT-12 & Enlace con el nodo cuidador: alcance, descubrimiento y reconexión & N3 & MON-3, MON-4 & Germán Hoffman / S5 \\
+VT-13 & Descarga automática de registros pendientes tras una pérdida de enlace & N3 & MON-5, MON-6 & Germán Hoffman / S5 \\
+VT-14 & Alarma fisiológica experimental y alarma técnica, ambas con confirmación (ACK) & N3 & ALM-1 a ALM-5 & Germán Hoffman / S5 \\
+VT-15 & Dashboard: variables desplegadas y tasa de refresco & N3 & MON-1, MON-2 & Germán Hoffman / S5 \\
+VT-16 & Procesamiento offline: filtrado, detección de latidos y métricas de calidad & N4 & OFF-1 a OFF-6 & Germán Hoffman / S7 \\
+VT-17 & Ensayo continuo de 24\,h sobre el prototipo integrado & N4 & Demostración final & Equipo / S7 \\
+VT-18 & Limitación de corriente en electrodos y protección ESD, con descarga controlada en el conector & N2 & PWR-3 & Sebastián Lorca / S5 \\
+VT-19 & Corte de alimentación del bloque de ECG al conectar el USB externo & N2 & PWR-4 & Benjamín Landeta / S5 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Estructura de una ficha de ensayo}
+
+Cada ensayo se documenta en una ficha que se escribe \textbf{antes} de
+ejecutarlo. Declarar el criterio de aceptación con anterioridad es lo que
+impide ajustar el criterio al resultado obtenido. La ficha contiene: objetivo,
+requerimientos cubiertos, montaje, procedimiento reproducible, variable medida,
+criterio de aceptación numérico, evidencia esperada, ejecutor y fecha,
+resultado y observaciones.
+
+A modo de ejemplo, el Cuadro~\ref{tab:ficha_vt06} presenta la ficha del ensayo
+VT-06, cuyo montaje y procedimiento ya quedaron definidos al justificar el
+subsistema de presión en la Sección~\ref{sec:soluciones}.
+
+\begin{table}[h!]
+\centering
+\caption{Ficha de ensayo VT-06 (ejemplo)}
+\label{tab:ficha_vt06}
+\begin{tabular}{@{}L{1.9cm}L{6.2cm}@{}}
+\toprule
+\multicolumn{2}{@{}l}{\textbf{VT-06 --- Calibración del sensor de presión}} \\
+\midrule
+Objetivo & Demostrar que la cadena sensor-acondicionamiento-ADC cumple el error objetivo frente a un manómetro de referencia. \\
+\addlinespace
+Requerimientos & PRS-2, PRS-3. \\
+\addlinespace
+Montaje & Manómetro de referencia conectado por empalme en T sobre el mismo circuito neumático que el sensor bajo prueba, de modo que ambos queden expuestos a la misma presión en el mismo instante. \\
+\addlinespace
+Procedimiento & Generar con la bomba una rampa ascendente hasta 300\,mmHg y su desinflado controlado, registrando de forma sincronizada la lectura del ADC y la del manómetro. Se adopta un barrido continuo en lugar de puntos fijos porque verifica la linealidad de todo el rango en una sola corrida y valida indirectamente la tasa de desinflado de PRS-4. \\
+\addlinespace
+Variable medida & Pares (lectura del ADC, lectura del manómetro) a lo largo de la rampa. \\
+\addlinespace
+Criterio de aceptación & Recta ajustada sobre el conjunto de pares con error medio $\leq$ 5\,mmHg y desviación estándar $\leq$ 8\,mmHg en todo el rango de 0 a 300\,mmHg. \\
+\addlinespace
+Evidencia & Datos crudos sincronizados y recta de ajuste, versionados en el repositorio. \\
+\addlinespace
+Resultado & Pendiente de ejecución. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Registro de evidencia y manejo de fallas}
+
+Los datos crudos se versionan sin edición manual, junto con el script que los
+procesa, de modo que toda figura de un informe de ensayo pueda regenerarse
+ejecutando ese script sobre el dato original. Cuando un ensayo no cumple su
+criterio, el resultado se registra tal cual, sin modificar la ficha original,
+se documenta la hipótesis de causa y la alternativa adoptada, y el ensayo se
+vuelve a ejecutar con un nuevo número de corrida conservando la evidencia
+anterior. Un ensayo fallido bien documentado es información de diseño; uno
+omitido invalida la trazabilidad del resto.

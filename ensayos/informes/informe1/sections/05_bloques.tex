@@ -42,3 +42,93 @@ local, almacenamiento y comunicación inalámbrica), el nodo cuidador
 \caption{Diagrama de bloques de medio nivel del Holter.}
 \label{fig:bloques_medio}
 \end{figure*}
+
+\subsection{Diagrama de bloques de bajo nivel}
+\label{sec:bajo_nivel}
+
+El nivel medio de la Figura~\ref{fig:bloques_medio} se subdivide, a su vez, en
+la hoja jerárquica del esquemático KiCad del nodo Holter, organizada en cinco
+zonas que llegan hasta el nivel de componente: Sensores, Interfaz, Actuadores,
+Procesamiento y Energía. La Figura~\ref{fig:bajo_nivel} corresponde a la
+versión v0.1 de esa hoja, que constituye un primer cierre del diseño de bajo
+nivel y no la versión congelada para fabricación: los valores exactos, las
+tolerancias y los \textit{footprints} se fijan definitivamente antes del envío
+a fabricación de la PCB~1 (hito H1, Sección~\ref{sec:planificacion}).
+
+\begin{figure*}[t]
+\centering
+\IfFileExists{fig/sch_holter_v0.1.pdf}{%
+  \includegraphics[width=0.98\textwidth]{fig/sch_holter_v0.1.pdf}%
+}{%
+  \figuraPendiente{0.9\textwidth}{6cm}{Diagrama de bloques de bajo nivel\\\placeholder{exportar hardware/kicad/holter/holter.kicad\_sch a PDF}}%
+}
+\caption{Diagrama de bloques de bajo nivel: esquemático jerárquico del nodo Holter (v0.1), organizado en las zonas Sensores, Interfaz, Actuadores, Procesamiento y Energía.}
+\label{fig:bajo_nivel}
+\end{figure*}
+
+\subsubsection{Descripción de los bloques de bajo nivel}
+
+Cada zona del esquemático es una subdivisión de un bloque de mayor jerarquía de
+la Figura~\ref{fig:bloques_medio} y conserva la funcionalidad asignada a ese
+bloque, como se resume en el Cuadro~\ref{tab:bajo_nivel}.
+
+\begin{table*}[t]
+\centering
+\caption{Descripción de las zonas del diagrama de bloques de bajo nivel}
+\label{tab:bajo_nivel}
+\begin{tabular}{@{}L{2.3cm}L{3.0cm}L{8.4cm}L{2.4cm}@{}}
+\toprule
+\textbf{Zona} & \textbf{Subdivide a} & \textbf{Contenido y función} & \textbf{Requerimientos} \\
+\midrule
+Sensores --- ECG & \textit{Frontend} ECG & AD8232 en configuración \textit{Lead II} (U3), red de electrodos RA/LA/RL con resistencias de limitación de corriente, jumper de referencia y punto de prueba de salida. Riel analógico propio \texttt{+3,3VA\_ECG}. & ECG-1 a ECG-5 \\
+\addlinespace
+Sensores --- Presión & Subsistema de presión (sensado) & Sensor de puente resistivo con acondicionamiento en amplificador operacional dual, rutas DC y AC separadas según la arquitectura de referencia de TI \cite{ti_tida010266}. Riel analógico propio \texttt{+3,3VA\_Prs}. & PRS-1 a PRS-3 \\
+\addlinespace
+Interfaz & Adquisición y control (HMI) & Buzzer (BZ1) con diodo \textit{flyback} y transistor de conmutación; dos pulsadores (SW1, SW2) con resistencias de \textit{pull}; dos LED indicadores (D8, D9) con resistencia limitadora. Todo gobernado por GPIO del MCU. & EMB-4 \\
+\addlinespace
+Actuadores & Subsistema de presión (accionamiento) & Dos ramas idénticas (bomba y solenoide): fusible reseteable (F1/F2) en serie con el riel \texttt{+6V}, Mosfet \textit{high-side} accionado por PWM del MCU, jumper de aislación para pruebas por bloque y punto de prueba. & PRS-4, PWR-3 \\
+\addlinespace
+Procesamiento & Adquisición y control (MCU) & Módulo SuperMini nRF52840, con \textit{headers} dedicados hacia la tarjeta microSD (SPI) y hacia el RTC DS3231. & EMB-1, EMB-2 \\
+\addlinespace
+Energía & Alimentación & Entrada de batería con divisor de tensión conmutado para sensado por ADC, buck-boost TPS63070 a \texttt{+6V}, buck a \texttt{+3,7V} y LDO MCP1700-330 a \texttt{+3,3VA}. & PWR-1, PWR-2 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+El esquemático deja explícitos los rieles compartidos por todas las zonas:
+\texttt{+BATT} (pack 2S, 4.8 a 8.7\,V), \texttt{+3,7V} (salida del buck),
+\texttt{+3,3V} (dominio digital, LDO de la placa SuperMini), \texttt{+3,3VA}
+(dominio analógico, MCP1700-330) con sus dos derivaciones locales
+\texttt{+3,3VA\_ECG} y \texttt{+3,3VA\_Prs}, y \texttt{+6V} (salida del
+buck-boost, exclusiva para bomba y válvula). Un bloque adicional del
+esquemático declara las banderas \texttt{PWR\_FLAG} de cada riel, requeridas
+por la verificación de reglas eléctricas (ERC) de KiCad.
+
+\subsubsection{Conexiones entre bloques de bajo nivel}
+
+A diferencia de las interfaces de nivel medio, que fijan protocolo y rango, el
+Cuadro~\ref{tab:conexiones_bajo} define la conexión a nivel de red y pin dentro
+del esquemático.
+
+\begin{table}[h!]
+\centering
+\caption{Conexiones entre las zonas del esquemático}
+\label{tab:conexiones_bajo}
+\begin{tabular}{@{}L{1.9cm}L{6.0cm}@{}}
+\toprule
+\textbf{Entre} & \textbf{Conexión} \\
+\midrule
+Sensores (ECG) $\rightarrow$ Procesamiento & Salida \texttt{OUT} del AD8232 hacia un canal del SAADC, referida a \texttt{+3,3VA\_ECG}/2. Pines \textit{lead-off} hacia GPIO. \\
+\addlinespace
+Sensores (Presión) $\rightarrow$ Procesamiento & Salidas de las rutas DC y AC hacia dos canales adicionales del SAADC, referidas a \texttt{+3,3VA\_Prs}/2. \\
+\addlinespace
+Procesamiento $\rightarrow$ Actuadores & PWM del MCU hacia el \textit{gate} del Mosfet de cada rama; cada rama protegida en serie por su fusible reseteable sobre \texttt{+6V}. \\
+\addlinespace
+Procesamiento $\leftrightarrow$ Interfaz & GPIO hacia el transistor del buzzer; dos entradas GPIO desde los pulsadores; dos salidas GPIO hacia los LED. \\
+\addlinespace
+Procesamiento $\leftrightarrow$ Memoria y tiempo & Bus SPI hacia la tarjeta microSD y bus I2C hacia el RTC DS3231. \\
+\addlinespace
+Energía $\rightarrow$ Todas & Rieles \texttt{+BATT}, \texttt{+3,7V}, \texttt{+3,3V}, \texttt{+3,3VA} (y derivaciones), \texttt{+6V}, referidos a \texttt{GND} común. \\
+\bottomrule
+\end{tabular}
+\end{table}

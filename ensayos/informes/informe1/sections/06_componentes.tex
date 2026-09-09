@@ -1,0 +1,121 @@
+
+La justificación técnica de cada elección se desarrolla en la
+Sección~\ref{sec:soluciones}; esta sección la consolida en una vista única y la
+complementa con las características eléctricas, el encapsulado y el presupuesto
+asociado a cada componente crítico.
+
+\subsection{Resumen de la elección y su justificación}
+
+El Cuadro~\ref{tab:componentes_criticos} resume, para cada función crítica, la
+parte elegida, las alternativas evaluadas y el criterio que decidió la
+selección.
+
+\begin{table*}[t]
+\centering
+\caption{Elección de componentes críticos y criterio de decisión}
+\label{tab:componentes_criticos}
+\begin{tabular}{@{}L{2.4cm}L{3.4cm}L{3.2cm}L{7.6cm}@{}}
+\toprule
+\textbf{Función} & \textbf{Parte elegida} & \textbf{Alternativas evaluadas} & \textbf{Criterio de decisión} \\
+\midrule
+\textit{Front-end} ECG & AD8232 \cite{AnalogDevices2022} & ADS1292 \cite{TexasInstruments2021}; AFE discreto \cite{Webster2009} & Su salida analógica de un canal alcanza el CMRR y el nivel de ruido exigidos sin bus SPI ni un ruteo de PCB de mayor área; disponibilidad inmediata en Santiago. \\
+\addlinespace
+Sensor de presión & XGZP6847A & MPS20N0040D & Ambos son puentes resistivos de 0 a 40\,kPa; el XGZP6847A trae acondicionamiento \textit{built-in} y mejor documentación. El MPS20N0040D queda como segunda fuente por su disponibilidad en Chile. \\
+\addlinespace
+Microcontrolador & SuperMini nRF52840 \cite{costello2025supermini} & ESP32; STM32 & SAADC efectivo de hasta 14 bits por sobremuestreo \cite{nordic_nrf52840_saadc}, BLE integrado y modos de suspensión. El ESP32 se descarta por la exactitud deficiente de su ADC y el STM32 por mayor precio y menor compacidad. \\
+\addlinespace
+Riel de actuadores & TPS63070 \cite{tps63070_datasheet} & LM2596 (buck puro) \cite{lm2596_datasheet} & El buck puro deja de regular bajo 7.2 a 7.5\,V, insuficiente frente al rango real del pack (4.8 a 8.7\,V). El buck-boost sigue regulando en todo el rango. \\
+\addlinespace
+Riel analógico & MCP1700-330 \cite{microchip_mcp1700} & Riel único de 3.3\,V compartido & Dos LDO en paralelo aíslan el ruido de conmutación digital del acondicionamiento analógico, crítico para la ruta AC de presión. \\
+\addlinespace
+Carga de batería & IP2326 \cite{ip2326_datasheet} + BMS HX-2S-JH20 \cite{hx2sjh20_manual} & \textit{Booster} genérico de voltaje fijo & El IP2326 aporta perfil CC/CV real y protecciones OVP/OCP/UVLO/térmica; el \textit{booster} genérico no regula la carga y expone el pack a sobrecorriente. \\
+\addlinespace
+Conmutación de actuadores & IRLML6344 + IRLML6401 \cite{infineon_irlml6344,infineon_irlml6401} & NMOS \textit{low-side}; PMOS \textit{high-side} & La topología \textit{high-side} mantiene el actuador siempre referenciado a tierra y, con resistencias de \textit{pull}, fija un estado \textit{fail-safe} apagado sin depender del firmware. \\
+\addlinespace
+Almacenamiento & microSD 1\,GB, FAT16 & --- & El presupuesto de $\sim$310\,MB por sesión de 24\,h deja margen amplio; FAT16 es el formato nativo bajo 2\,GB y permite extracción física sin driver adicional. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Características y especificaciones relevantes}
+
+El Cuadro~\ref{tab:specs_componentes} reúne el encapsulado, el rango de
+alimentación y el límite eléctrico que condiciona el diseño de cada
+componente, junto con el riesgo de ensamblaje asociado. Esta última columna
+determina qué etapas puede soldar el equipo a mano y cuáles exigen reflujo, y
+por lo tanto condiciona la planificación de la
+Sección~\ref{sec:planificacion}.
+
+\begin{table*}[t]
+\centering
+\caption{Especificaciones eléctricas y de encapsulado de los componentes críticos}
+\label{tab:specs_componentes}
+\begin{tabular}{@{}L{2.8cm}L{2.8cm}L{2.6cm}L{4.6cm}L{3.8cm}@{}}
+\toprule
+\textbf{Parte} & \textbf{Encapsulado} & \textbf{Alimentación} & \textbf{Límite eléctrico relevante} & \textbf{Riesgo de ensamblaje} \\
+\midrule
+AD8232 \cite{AnalogDevices2022} & LFCSP-20, 4$\times$4\,mm & 2 a 3.5\,V & Corriente de polarización de entrada de 20\,nA; \textit{fast restore} ante saturación por desconexión de electrodo & Paso fino de 0.5\,mm: requiere reflujo o punta fina con lupa \\
+\addlinespace
+XGZP6847A / MPS20N0040D & SMD propio del fabricante (puente resistivo) & 3.3 a 5\,V & Rango de 0 a 40\,kPa (300\,mmHg); sobrepresión admisible \placeholder{completar con la hoja de datos} & Terminales SMD sobre el cuerpo; manipular sin forzar el puerto neumático \\
+\addlinespace
+SuperMini nRF52840 \cite{costello2025supermini} & Módulo SMD precastellado & 1.7 a 3.6\,V & SAADC de 12 bits nativo, hasta 14 bits efectivos por sobremuestreo \cite{nordic_nrf52840_saadc} & Bajo: se suelda como SMD estándar, sin QFN ni BGA expuestos al equipo \\
+\addlinespace
+TPS63070 \cite{tps63070_datasheet} & VQFN-16, 3$\times$3\,mm, \textit{pad} térmico expuesto & 1.8 a 16\,V de entrada; 6\,V de salida & Corriente de salida hasta 2\,A en modo buck-boost & Alto: el \textit{pad} térmico bajo el cuerpo exige reflujo o precalentador \\
+\addlinespace
+MCP1700-330 \cite{microchip_mcp1700} & SOT-23-3 & 2.3 a 6\,V de entrada; 3.3\,V fijos de salida & Corriente de salida hasta 250\,mA; \textit{dropout} de 178\,mV a 250\,mA & Bajo: soldable a mano por el equipo \\
+\addlinespace
+IRLML6344 / IRLML6401 \cite{infineon_irlml6344,infineon_irlml6401} & SOT-23 & $V_{DS}$ hasta 20\,V; $V_{GS}$ hasta $\pm$8\,V & Corriente continua de drenador del orden de 5\,A a 25\,\textdegree C, acotada por el fusible reseteable en serie & Bajo: soldable a mano por el equipo \\
+\addlinespace
+IP2326 \cite{ip2326_datasheet} & \placeholder{confirmar encapsulado} & 4.5 a 9.5\,V de entrada; 8.4\,V de salida (2S) & Corriente de carga ajustable hasta 1.5\,A; requiere termistor NTC en el pack & \placeholder{a confirmar según encapsulado} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Presupuesto y origen de los materiales}
+\label{sec:presupuesto}
+
+El Cuadro~\ref{tab:presupuesto} detalla el origen de cada material según tres
+categorías: compra en el extranjero (EXT, principalmente Aliexpress), compra en
+Chile (CL, distribuidoras de Santiago) y disponible en el Fab-Lab del curso
+(FL, sin costo para el grupo). Los precios pendientes se cierran con la
+cotización real durante el sprint S2, antes de emitir la orden de compra.
+
+El origen es un dato de planificación y no solo de costo: las compras EXT
+concentran el riesgo de plazo de la carta Gantt, y son la razón por la cual la
+orden se emite en S2 y no más adelante. Por ese motivo, los dos componentes de
+mayor riesgo cuentan con una segunda fuente ya evaluada y disponible en Chile.
+
+\begin{table}[h!]
+\centering
+\caption{Presupuesto estimado y origen de los materiales}
+\label{tab:presupuesto}
+\begin{tabular}{@{}L{2.9cm}L{0.7cm}L{1.5cm}L{0.8cm}L{1.6cm}@{}}
+\toprule
+\textbf{Componente} & \textbf{Cant.} & \textbf{Precio unit.} & \textbf{Origen} & \textbf{Proveedor} \\
+\midrule
+AD8232 & 2 & \placeholder{} & EXT & Aliexpress \\
+XGZP6847A & 1 & \$2.491 & EXT & Aliexpress \\
+MPS20N0040D (2.\textsuperscript{a} fuente) & 1 & \$6.890 & CL & Mechatronics \\
+SuperMini nRF52840 & 2 & \placeholder{} & EXT & Aliexpress \\
+ESP32-WROOM-32 & 1 & \placeholder{} & \placeholder{} & \placeholder{} \\
+TPS63070 & 1 & \placeholder{} & EXT & Aliexpress \\
+MCP1700-330 & 2 & \placeholder{} & CL & \placeholder{} \\
+IP2326 & 1 & \placeholder{} & EXT & Aliexpress \\
+BMS HX-2S-JH20 & 2 & \placeholder{} & EXT & Aliexpress \\
+IRLML6344 / 6401 & 4 & \placeholder{} & \placeholder{} & \placeholder{} \\
+Bomba + válvula NC & 1+1 & \placeholder{} & EXT & Aliexpress \\
+Celdas 18650 & 4 & \placeholder{} & CL & \placeholder{} \\
+microSD 1\,GB & 1 & \placeholder{} & CL & \placeholder{} \\
+RTC DS3231 & 1 & \placeholder{} & EXT & Aliexpress \\
+OLED SSD1306 & 1 & \placeholder{} & \placeholder{} & \placeholder{} \\
+IMU de 6 ejes & 1 & \placeholder{} & \placeholder{} & \placeholder{} \\
+Electrodos \textit{snap} & \placeholder{} & \placeholder{} & CL & \placeholder{} \\
+INA219 (instrumento) & 1 & \placeholder{} & \placeholder{} & \placeholder{} \\
+Pasivos y conectores & --- & --- & FL & Fab-Lab \\
+PCB (por revisión) & \placeholder{} & \placeholder{} & EXT & \placeholder{} \\
+Caja impresa en 3D & \placeholder{} & --- & FL & Fab-Lab \\
+\midrule
+\textbf{Total estimado} & \multicolumn{4}{l}{\placeholder{pendiente de cotización, S2}} \\
+\bottomrule
+\end{tabular}
+\end{table}

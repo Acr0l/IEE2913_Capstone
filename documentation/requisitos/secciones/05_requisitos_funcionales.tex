@@ -278,3 +278,89 @@ Requisito \rid{COM-5}.
   Bomba y válvula   & Bomba + válvula solenoide NC, accionadas por Mosfet high-side (NMOS+PMOS, IRLML6344/6401 \cite{irlml6344_ds,irlml6401_ds})               & Válvula normalmente abierta (NA)                        & La válvula NC hacia la atmósfera resuelve la descarga de emergencia de forma intrínseca (mecánica) ante cualquier corte de energía o falla de firmware; topología high-side mantiene el actuador siempre referenciado a tierra                  \\
   \bottomrule
 \end{longtable}
+
+\subsubsection{Características y especificaciones relevantes}
+
+Complemento exigido por \rid{COM-5} (encapsulado, límites eléctricos y
+documentación) para los mismos componentes del Cuadro~\ref{tab:componentes}.
+Hoja de datos completa de cada uno en \ruta{documentation/datasheets/}.
+
+\begin{longtable}{L{2.6cm} L{2.1cm} L{2.4cm} L{4.3cm} L{2.9cm}}
+  \caption{Especificaciones eléctricas y de encapsulado de los componentes críticos.}\label{tab:componentes-specs}                                                                    \\
+  \toprule
+  \textbf{Parte} & \textbf{Encapsulado} & \textbf{Alimentación} & \textbf{Límite eléctrico relevante} & \textbf{Riesgo de ensamblaje} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Parte} & \textbf{Encapsulado} & \textbf{Alimentación} & \textbf{Límite eléctrico relevante} & \textbf{Riesgo de ensamblaje} \\
+  \midrule
+  \endhead
+  AD8232 \cite{datasheetFrontend} & LFCSP-20, \SI{4}{\milli\meter}$\times$\SI{4}{\milli\meter} & \SI{2}{\volt}--\SI{3.5}{\volt} (\texttt{+3,3VA\_ECG}) & Corriente de polarización de entrada \SI{20}{\nano\ampere}; \textit{fast restore} ante saturación por desconexión de electrodo & Paso fino (\SI{0.5}{\milli\meter}), requiere soldadura por reflujo o punta fina con lupa \\
+  \addlinespace
+  XGZP6847A / MPS20N0040D & SMD encapsulado propio del fabricante (puente resistivo) & \SI{3.3}{\volt}--\SI{5}{\volt} & Rango de presión 0--\SI{40}{\kilo\pascal}; sobrepresión admisible \todoo{ver hoja de datos} & Terminales SMD sobre el cuerpo del sensor; manipular sin forzar el puerto neumático \\
+  \addlinespace
+  SuperMini nRF52840 \cite{costello2025} & Módulo SMD precastellado (\textit{castellated}), sin QFN expuesto al equipo & \SI{1.7}{\volt}--\SI{3.6}{\volt} (regulado a bordo desde \texttt{+3,7V}) & SAADC 12~bits nativo / hasta 14~bits efectivos por sobremuestreo \cite{nordic_saadc}; hasta 4 canales analógicos simultáneos & Módulo precastellado: se suelda como componente SMD estándar, sin BGA/QFN a mano \\
+  \addlinespace
+  TPS63070 \cite{tps63070_ds} & VQFN-16, \SI{3}{\milli\meter}$\times$\SI{3}{\milli\meter}, \textit{pad} térmico expuesto & \SI{1.8}{\volt}--\SI{16}{\volt} de entrada; salida \SI{6}{\volt} & Corriente de salida hasta \SI{2}{\ampere} en modo buck-boost & Pad térmico bajo el cuerpo: exige estación de reflujo o precalentador, no soldadura manual con cautín \\
+  \addlinespace
+  MCP1700-330 \cite{mcp1700_ds} & SOT-23-3 & \SI{2.3}{\volt}--\SI{6}{\volt} de entrada; salida fija \SI{3.3}{\volt} & Corriente de salida hasta \SI{250}{\milli\ampere}; \textit{dropout} \SI{178}{\milli\volt}~@~\SI{250}{\milli\ampere} & Bajo, SOT-23 soldable a mano por el equipo \\
+  \addlinespace
+  IRLML6344 / IRLML6401 \cite{irlml6344_ds,irlml6401_ds} & SOT-23 & $V_{DS}$ hasta \SI{20}{\volt}; $V_{GS}$ hasta $\pm$\SI{8}{\volt} & Corriente continua de drenador $\sim$\SI{5}{\ampere} a \SI{25}{\celsius}, derateada por la portadora PWM y el polyfuse en serie & Bajo, SOT-23 soldable a mano por el equipo \\
+  \bottomrule
+\end{longtable}
+
+\subsubsection{Presupuesto y origen de los materiales}
+\label{sec:presupuesto-materiales}
+
+Requisito \rid{COM-5} (disponibilidad y costo). Origen: \textbf{EXT} = compra en
+el extranjero (Aliexpress u otro importador), \textbf{CL} = compra en tiendas de
+Santiago/Chile, \textbf{FL} = disponible en el Fab-Lab del curso (no se compra).
+
+\nota{Precios y plazos en blanco a propósito: se completan con la cotización
+real antes del cierre de BOM de S2 (\rid{R-01}, \rid{R-02}), no con una
+estimación de memoria. La fila de total se recalcula recién cuando todas las
+filas tengan precio.}
+
+\begin{longtable}{L{3.3cm} L{1.1cm} L{1.7cm} L{1.7cm} L{1.1cm} L{4.5cm}}
+  \caption{Presupuesto estimado y origen de los materiales críticos.}\label{tab:presupuesto}                                                                    \\
+  \toprule
+  \textbf{Componente} & \textbf{Cant.} & \textbf{Precio unit.} & \textbf{Precio total} & \textbf{Origen} & \textbf{Proveedor / notas} \\
+  \midrule
+  \endfirsthead
+  \toprule
+  \textbf{Componente} & \textbf{Cant.} & \textbf{Precio unit.} & \textbf{Precio total} & \textbf{Origen} & \textbf{Proveedor / notas} \\
+  \midrule
+  \endhead
+  AD8232 (módulo o CI + red externa) & 2 & \todoo{} & \todoo{} & EXT & Aliexpress; segunda unidad como respaldo ante falla de ensamblaje \\
+  \addlinespace
+  XGZP6847A & 1 & \todoo{} & \todoo{} & EXT & Aliexpress \\
+  \addlinespace
+  MPS20N0040D (segunda fuente) & 1 & \todoo{} & \todoo{} & CL & Mechatronics, Santiago (respaldo de \rid{R-02}) \\
+  \addlinespace
+  SuperMini nRF52840 & 2 & \todoo{} & \todoo{} & EXT & Aliexpress; segunda unidad como respaldo \\
+  \addlinespace
+  TPS63070 (módulo o CI) & 1 & \todoo{} & \todoo{} & EXT & Aliexpress / distribuidor electrónico \\
+  \addlinespace
+  MCP1700-330 & 2 & \todoo{} & \todoo{} & \todoo{} & \todoo{tienda de electrónica en Santiago o Aliexpress} \\
+  \addlinespace
+  IRLML6344 / IRLML6401 & 4 & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+  \addlinespace
+  Bomba de aire + válvula solenoide NC & 1 + 1 & \todoo{} & \todoo{} & EXT & Aliexpress (mismos componentes evaluados en el enunciado del proyecto) \\
+  \addlinespace
+  Tarjeta microSD 1~GB & 1 & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+  \addlinespace
+  RTC DS3231 (módulo) & 1 & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+  \addlinespace
+  Pack de baterías 2S 18650 + BMS & 1 & \todoo{} & \todoo{} & \todoo{} & \todoo{} \\
+  \addlinespace
+  Sensor de corriente INA219 & 1 & \todoo{} & \todoo{} & \todoo{} & Instrumento de banco para \rid{VT-09}, no forma parte del prototipo \\
+  \addlinespace
+  Resistencias, capacitores, polyfuses, conectores, jumpers pasivos & --- & --- & \todoo{} & FL & Stock del Fab-Lab del curso, salvo rotura de stock \\
+  \addlinespace
+  PCB (fabricación externa, por revisión) & \todoo{} & \todoo{} & \todoo{} & EXT & Ver Sección~\ref{sec:plan-placas} (plan de iteraciones de PCB) \\
+  \addlinespace
+  Caja / brazalete (impresión 3D y textil) & \todoo{} & \todoo{} & \todoo{} & FL/CL & Impresión en el Fab-Lab; textil del brazalete a definir \\
+  \midrule
+  \textbf{Total estimado} & & & \todoo{pendiente de cotización} & & \\
+  \bottomrule
+\end{longtable}

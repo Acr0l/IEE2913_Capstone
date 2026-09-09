@@ -1,0 +1,79 @@
+\section{Planificación}
+\label{sec:planificacion}
+
+Requisitos \rid{PRE-1}--\rid{PRE-6}. Esta sección reúne la carta Gantt del
+semestre y el reparto de trabajo entre los tres integrantes; complementa los
+hitos ya fijados en la Sección~\ref{sec:riesgos} (Hitos y entregas,
+Plan de iteraciones de PCB) con el detalle de actividades por \textit{sprint}.
+Fuente editable: \ruta{planificacion/} (carta Gantt en \path{.xlsx} y tabla en
+\path{.csv}/\path{.md}).
+
+\subsection{Carta Gantt y sprints}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{figuras/gantt_capstone.pdf}
+\caption{Carta Gantt del proyecto (24/08/2026--30/11/2026). Las barras agrupan
+las tareas por etapa; las líneas segmentadas marcan los hitos H1--H4 y las
+bandas alternadas, los \textit{sprints} de dos semanas.}
+\label{fig:gantt}
+\end{figure}
+
+\begin{longtable}{L{1.0cm} L{1.8cm} L{2.9cm} L{6.4cm} L{2.1cm}}
+\caption{Planificación resumida por sprint, con foco en compra de materiales, integración de bloques y construcción del prototipo.}\label{tab:planificacion-sprints}\\
+\toprule
+\textbf{Sprint} & \textbf{Fechas} & \textbf{Objetivo} & \textbf{Actividades principales} & \textbf{Hito / entregable} \\
+\midrule
+\endfirsthead
+\toprule
+\textbf{Sprint} & \textbf{Fechas} & \textbf{Objetivo} & \textbf{Actividades principales} & \textbf{Hito / entregable} \\
+\midrule
+\endhead
+S1 & 24/08--06/09 & Diseño de alto y medio nivel & Requisitos, diagrama de bloques, interfaces entre bloques y selección de topologías por bloque (Secciones~\ref{sec:arquitectura}--\ref{sec:req-func}). & Arquitectura y BOM preliminar aprobados \\
+\addlinespace
+S2 & 07/09--20/09 & \textbf{Diseño de bajo nivel y compras} & Esquemáticos definitivos (Sección~\ref{sec:bloques-bajo-nivel}), BOM final y \textbf{compra de componentes} críticos (Sección~\ref{sec:presupuesto-materiales}) y de electrodos; inicio de caja~1 y layout de PCB~1. & \rid{H1} --- fin de la etapa de diseño (12/09) \\
+\addlinespace
+S3 & 21/09--04/10 & Layout de PCB~1 y caja~1 & Layout con bloques separados y puntos de test; modelo 3D de la caja; inicio del firmware. & Gerbers listos para fabricación; congelamiento de PCB~1 (Anexo~\ref{sec:checklist-pcb}) \\
+\addlinespace
+S4 & 05/10--18/10 & Fabricación & Envío y recepción de PCB~1, impresión y verificación de la caja~1, drivers de periféricos. & PCB y caja físicas disponibles \\
+\addlinespace
+S5 & 19/10--01/11 & \textbf{Integración y primer prototipo} & Soldadura, test por bloque, \textbf{integración de bloques} y campaña de ensayos de laboratorio (\rid{VT-01}--\rid{VT-09}: inflado, presión DC/AC, pulso, BLE, microSD, interfaces, RTC, convertidores). & \rid{H2} --- primer prototipo (01/11) \\
+\addlinespace
+S6 & 02/11--15/11 & Rediseño y segundo prototipo & Reducción de tamaño de la PCB, caja revisada, correcciones de firmware, envío de PCB~2. & PCB~2 en fabricación, caja~2 verificada \\
+\addlinespace
+S7 & 16/11--30/11 & \textbf{Validación en entorno real y construcción del prototipo final} & Soldadura y validación de PCB~2 (\rid{VT-10}--\rid{VT-17}), medición de consumo de 24~h, diseño y \textbf{construcción del prototipo final} (caja + PCB definitivas), integración completa y demostración mínima. & \rid{H3} --- segundo prototipo (23/11); \rid{H4} --- cierre (30/11) \\
+\bottomrule
+\end{longtable}
+
+\nota{S2 es el sprint crítico para esta entrega: cierra el diseño de bajo nivel
+(Sección~\ref{sec:bloques-bajo-nivel}) y dispara la orden de compra (Sección~\ref{sec:presupuesto-materiales})
+con margen antes de \rid{H1}, dejando tiempo de envío/aduana antes de que S3
+necesite los componentes para el layout (\rid{R-01}, \rid{R-02}).}
+
+\subsection{Reparto de trabajo entre integrantes}
+
+El trabajo se organiza por bloque, con un responsable único por bloque durante
+el diseño (Sección~\ref{sec:arquitectura}) y trabajo conjunto de los tres
+integrantes en las etapas de integración, soldadura y ensayo (S1, S5 y S7 en el
+Cuadro~\ref{tab:planificacion-sprints}). El detalle de responsable y respaldo
+por bloque está en el Anexo~\ref{sec:anexo-responsables}; el resumen por
+integrante es:
+
+\begin{tabularx}{\textwidth}{L{3.4cm} X}
+\toprule
+\textbf{Integrante} & \textbf{Bloques a cargo durante el diseño} \\
+\midrule
+Sebastián Lorca (SL) & ECG y sus protecciones; Interfaz (HMI: botones, LED, buzzer); diseño mecánico de la caja/brazalete. \\
+\addlinespace
+Benjamín Landeta (BL) & Presión y sus protecciones; Alimentación y sus protecciones; compra de componentes (BOM). \\
+\addlinespace
+Germán Hoffman (GH) & MCU y control (firmware); Nodo cuidador; fabricación y envío de las revisiones de PCB. \\
+\bottomrule
+\end{tabularx}
+
+\vspace{0.3cm}
+\nota{Esta asignación es la vigente al cierre de esta entrega (acta de reunión
+\ruta{gestion/actas/20260823_A2.md}). Las etapas de integración (S5, S7) y de
+construcción del prototipo final no tienen un responsable único: se ejecutan en
+conjunto porque ahí es donde aparecen los problemas de acoplamiento entre
+bloques que un solo integrante no puede diagnosticar (\rid{R-09}).}
