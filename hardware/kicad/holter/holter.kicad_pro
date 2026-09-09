@@ -519,11 +519,7 @@
       "version": 5
     },
     "net_colors": null,
-    "netclass_assignments": {
-      "Net-(U3-REFOUT)": [
-        "ECG_OUT"
-      ]
-    },
+    "netclass_assignments": null,
     "netclass_patterns": []
   },
   "pcbnew": {
@@ -653,7 +649,7 @@
         "uuid": "a46257cd-c753-48c7-8086-975dad72cc94"
       }
     ],
-    "used_designators": "U3,J17,R24-39,C10-17,D5,Brd1,#PWR79-93,Q11",
+    "used_designators": "U3,J17,R24-42,C10-17,D5,Brd1,#PWR79-98,Q11,Q13-15,TP8",
     "variants": []
   },
   "sheets": [
