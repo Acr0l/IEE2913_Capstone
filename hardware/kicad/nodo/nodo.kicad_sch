@@ -4,6 +4,10 @@
 	(generator_version "10.0")
 	(uuid "cf0aa629-d946-4538-9a3d-8b0b72650d82")
 	(paper "A4")
+	(title_block
+		(title "IEE2913 G2 - Nodo Cuidador")
+		(date "2026-09-09")
+	)
 	(lib_symbols
 		(symbol "Connector:Screw_Terminal_01x02"
 			(pin_names
