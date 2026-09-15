@@ -649,7 +649,7 @@
         "uuid": "a46257cd-c753-48c7-8086-975dad72cc94"
       }
     ],
-    "used_designators": "U3,J17,R24-42,C10-17,D5,Brd1,#PWR79-98,Q11,Q13-15,TP8",
+    "used_designators": "U3-6,R21,R24-46,J17,C10-24,#PWR29-30,#PWR35-36,#PWR79-105,Brd1,D4-5,Q11,Q13-15,TP8,JP11-13,L1-2",
     "variants": []
   },
   "sheets": [
