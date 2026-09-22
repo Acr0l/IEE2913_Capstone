@@ -8131,6 +8131,10 @@
 		(uuid "ff2f6c6f-53d1-48e9-8d8b-71d2af0de7ca")
 	)
 	(no_connect
+		(at 229.87 248.92)
+		(uuid "46ce6407-2baa-4964-9291-1713ff6d2184")
+	)
+	(no_connect
 		(at 292.1 76.2)
 		(uuid "4b6832e7-0439-496f-81f7-856de6f15150")
 	)
@@ -35853,85 +35857,6 @@
 			(project "holter"
 				(path "/a46257cd-c753-48c7-8086-975dad72cc94"
 					(reference "D4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+6V")
-		(at 229.87 248.92 270)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "deac58f4-e645-4e9c-8330-5463f56b8353")
-		(property "Reference" "#PWR052"
-			(at 226.06 248.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+3.7V"
-			(at 233.68 248.9199 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 229.87 248.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 229.87 248.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"+6V\""
-			(at 229.87 248.92 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e2365ef0-c701-4590-9220-13e18da8d73d")
-		)
-		(instances
-			(project "holter"
-				(path "/a46257cd-c753-48c7-8086-975dad72cc94"
-					(reference "#PWR052")
 					(unit 1)
 				)
 			)
