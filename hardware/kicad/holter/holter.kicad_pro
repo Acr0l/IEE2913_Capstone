@@ -40,8 +40,8 @@
         "other_text_upright": false,
         "pads": {
           "drill": 0.8,
-          "height": 1.27,
-          "width": 1.27
+          "height": 1.6,
+          "width": 1.6
         },
         "silk_line_width": 0.1,
         "silk_text_italic": false,
@@ -527,7 +527,7 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "",
+      "plot": "gerber/",
       "pos_files": "",
       "specctra_dsn": "",
       "step": "",
@@ -649,7 +649,7 @@
         "uuid": "a46257cd-c753-48c7-8086-975dad72cc94"
       }
     ],
-    "used_designators": "U3-6,J2-5,J11,J17-21,R21,R24-47,C4,C6,C10-29,D4-5,Brd1,#PWR29-30,#PWR35-36,#PWR66-67,#PWR79-119,Q1-15,TP8,JP11-14,L1-2,SW3",
+    "used_designators": "U3-6,J2-5,J11,J17-23,R21,R24-47,C4,C6,C10-29,D4-5,Brd1,#PWR29-30,#PWR35-36,#PWR66-67,#PWR79-120,Q1-15,TP8,JP11-14,L1-2,SW3",
     "variants": []
   },
   "sheets": [
