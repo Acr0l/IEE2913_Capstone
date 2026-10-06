@@ -1,0 +1,180 @@
+% =====================================================================
+%  IEE2913 Diseño Eléctrico — Capstone
+%  Informe 3 — Avance 25 %: análisis del problema, soluciones actuales,
+%  requerimientos, justificación de componentes, diseño de pruebas,
+%  avance de implementación y planificación del trabajo semestral
+%  Proyecto: Holter cardiovascular y de presión arterial (no diagnóstico)
+%
+%  Compilar:  latexmk -pdf -interaction=nonstopmode main.tex
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+% ---------------------------------------------------------------------
+% Paquetes
+% ---------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting,es-tabla]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{cite}
+% Permite ubicar floats de doble columna al pie de la página actual ([b]),
+% de modo que las tablas anchas queden junto al texto que las cita.
+\usepackage{stfloats}
+% Permite cortar URLs largas de la bibliografía en cualquier carácter.
+\usepackage{xurl}
+\usepackage[hidelinks,colorlinks=true,linkcolor=azulPUC,citecolor=azulPUC,urlcolor=azulPUC]{hyperref}
+
+% Encabezados de Abstract / Index Terms en español
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+% ---------------------------------------------------------------------
+% Colores y marcas de contenido pendiente
+% (mismo criterio que documentation/requisitos/preambulo.tex)
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{rojoTodo}{RGB}{190,30,45}
+
+% \placeholder{texto guía} imprime una instrucción en rojo itálica:
+% marca lo que falta por completar. Buscar "placeholder{" para
+% ver todo lo pendiente antes de una entrega (ver compilar.ps1 -Check).
+\newcommand{\placeholder}[1]{\textcolor{rojoTodo}{\textit{[#1]}}}
+
+% Caja punteada para figuras que aún no existen como archivo.
+% Uso: \figuraPendiente{ancho}{alto}{texto}
+\newcommand{\figuraPendiente}[3]{%
+  \begin{tikzpicture}
+    \node[draw=rojoTodo, dashed, thick, minimum width=#1, minimum height=#2,
+          align=center, font=\small\itshape, text=rojoTodo] {#3};
+  \end{tikzpicture}%
+}
+
+% Los índices de figuras y tablas numeran en romanos (hasta XXXIX): se
+% ensancha la caja del número para que no invada el título.
+\makeatletter
+\renewcommand*{\l@figure}{\@dottedtocline{1}{0em}{4.8em}}
+\let\l@table\l@figure
+\makeatother
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% Límites de floats por página relajados para que cada tabla o figura quede
+% en la misma página que su primera mención o en la siguiente. Ningún float
+% debe superar la altura de página: uno que no cabe bloquea a todos los
+% posteriores hasta el final del documento.
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{5}
+\setcounter{dbltopnumber}{3}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.6}
+\renewcommand{\dblfloatpagefraction}{0.6}
+\sisetup{detect-all,per-mode=symbol,output-decimal-marker={,}}
+\DeclareSIUnit{\mmHg}{mmHg}
+
+\begin{document}
+
+\title{Informe Avance 25\%\\ Prototipo Modularizado para un Holter cardiovascular y MAPA}
+
+\author{
+  \IEEEauthorblockN{Germán Hoffman, Benjamín Landeta y Sebastián Lorca}
+  \IEEEauthorblockA{Escuela de Ingeniería, Pontificia Universidad Católica de Chile\\
+  IEE2913 --- Diseño Eléctrico, Grupo 2, Semestre 2026-2\\
+  Email: ghoffmann@uc.cl, bilandeta@uc.cl, sdlorca@uc.cl}
+}
+
+\maketitle
+
+\begin{abstract}
+Se diseña un Holter cardiovascular y de presión arterial (MAPA) portátil, de bajo costo y no diagnóstico, que registra ECG y presión durante 24\,h continuas y alerta a un cuidador. La revisión de soluciones actuales (MUSE\texttrademark{} NX, KardiaMobile\textregistered{} 6L, Contec ABPM50 y Wellue ER1) muestra que ningún equipo de bajo costo combina ECG continuo, MAPA y alertas remotas. Los requerimientos se derivan del uso real del paciente y de normas: banda de ECG de 0,5 a 40\,Hz, frecuencia cardíaca de 30 a 200\,LPM, exactitud de presión según ISO~81060-2, mediciones cada 30/60\,min, autonomía de 24\,h y masa total bajo 300\,g. La arquitectura usa AD8232, sensor XGZP6847A con rutas DC/AC, nRF52840 con Zephyr, pack 2S protegido por HX-2S-JH20 y cargado por IP2326, TPS63070 a 6\,V para los actuadores, LM2596 y MCP1700 para los rieles de 3,3\,V, y un divisor conmutado leído por un ADS1015; para cada bloque se justifican las alternativas descartadas. Como avance, el nodo cuidador ESP32 cuenta con alimentación HLK-PM01 protegida y firmware validado: latencia media de 102\,ms (P95 de 189\,ms) y 3,83\,\% de pérdida de paquetes. El presupuesto energético pesimista (8,89\,Wh/día) proyecta una autonomía de aproximadamente 1,5 días.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Holter, MAPA, ECG, presión arterial oscilométrica, nRF52840, BLE, ESP32, bajo costo
+\end{IEEEkeywords}
+
+% ---------------------------------------------------------------------
+% Índices: general, de figuras y de tablas, por separado.
+% ---------------------------------------------------------------------
+\setcounter{tocdepth}{3}
+\tableofcontents
+\listoffigures
+\listoftables
+\clearpage
+
+% =====================================================================
+\section{Introducción}
+% =====================================================================
+\input{sections/01_introduccion}
+
+% =====================================================================
+\section{Análisis del Problema y sus Requerimientos}
+\label{sec:problema}
+% =====================================================================
+\input{sections/02_problema}
+
+% =====================================================================
+\section{Análisis de Soluciones}
+\label{sec:soluciones}
+% =====================================================================
+\input{sections/03_soluciones}
+% =====================================================================
+\section{Bosquejo del Prototipo}
+\label{sec:bosquejo}
+% =====================================================================
+\input{sections/04_bosquejo}
+
+% =====================================================================
+\section{Diagrama de Bloques a Nivel de Sistema}
+\label{sec:diagrama}
+% =====================================================================
+\input{sections/05_bloques}
+
+% =====================================================================
+\section{Elección de Componentes Críticos}
+\label{sec:componentes}
+% =====================================================================
+\input{sections/06_componentes}
+
+% =====================================================================
+\section{Primer Borrador del Diseño de Pruebas}
+\label{sec:pruebas}
+% =====================================================================
+\input{sections/07_pruebas}
+
+% =====================================================================
+\section{Avance de Implementación y Resultados}
+\label{sec:implementacion}
+% =====================================================================
+\input{sections/08_implementacion}
+
+% =====================================================================
+\section{Planificación del Trabajo Semestral}
+\label{sec:planificacion}
+% =====================================================================
+\input{sections/09_planificacion}
+
+% =====================================================================
+\section{Conclusiones}
+% =====================================================================
+\input{sections/10_conclusiones}
+
+% =====================================================================
+\bibliographystyle{IEEEtran}
+\bibliography{bib/referencias}
+
+\end{document}
