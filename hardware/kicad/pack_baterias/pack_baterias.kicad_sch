@@ -1012,7 +1012,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
 			(at 118.11 87.63 0)
 			(hide yes)
 			(show_name no)
@@ -1090,7 +1090,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_4.0x4.0mm"
 			(at 184.15 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -1169,7 +1169,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
 			(at 151.13 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -1247,7 +1247,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_4.0x4.0mm"
 			(at 184.15 62.23 0)
 			(hide yes)
 			(show_name no)
@@ -1326,7 +1326,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
 			(at 118.11 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -1405,7 +1405,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_4.0x4.0mm"
 			(at 153.67 67.31 0)
 			(hide yes)
 			(show_name no)
@@ -1483,7 +1483,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_4.0x4.0mm"
 			(at 184.15 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -1562,7 +1562,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
 			(at 151.13 82.55 0)
 			(hide yes)
 			(show_name no)
@@ -1641,7 +1641,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_4.0x4.0mm"
 			(at 153.67 57.15 0)
 			(hide yes)
 			(show_name no)
@@ -1963,7 +1963,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_3.0x3.0mm"
 			(at 118.11 82.55 0)
 			(hide yes)
 			(show_name no)
