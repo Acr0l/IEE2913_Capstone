@@ -93,18 +93,18 @@
 \author{
   \IEEEauthorblockN{Germán Hoffman, Benjamín Landeta y Sebastián Lorca}
   \IEEEauthorblockA{Escuela de Ingeniería, Pontificia Universidad Católica de Chile\\
-  IEE2913 --- Diseño Eléctrico, Grupo 2, Semestre 2026-2\\
-  Email: ghoffmann@uc.cl, bilandeta@uc.cl, sdlorca@uc.cl}
+    IEE2913 --- Diseño Eléctrico, Grupo 2, Semestre 2026-2\\
+    Email: ghoffmann@uc.cl, bilandeta@uc.cl, sdlorca@uc.cl}
 }
 
 \maketitle
 
 \begin{abstract}
-Se diseña un Holter cardiovascular y de presión arterial (MAPA) portátil, de bajo costo y no diagnóstico, que registra ECG y presión durante 24\,h continuas y alerta a un cuidador. La revisión de soluciones actuales (MUSE\texttrademark{} NX, KardiaMobile\textregistered{} 6L, Contec ABPM50 y Wellue ER1) muestra que ningún equipo de bajo costo combina ECG continuo, MAPA y alertas remotas. Los requerimientos se derivan del uso real del paciente y de normas: banda de ECG de 0,5 a 40\,Hz, frecuencia cardíaca de 30 a 200\,LPM, exactitud de presión según ISO~81060-2, mediciones cada 30/60\,min, autonomía de 24\,h y masa total bajo 300\,g. La arquitectura usa AD8232, sensor XGZP6847A con rutas DC/AC, nRF52840 con Zephyr, pack 2S protegido por HX-2S-JH20 y cargado por IP2326, TPS63070 a 6\,V para los actuadores, LM2596 y MCP1700 para los rieles de 3,3\,V, y un divisor conmutado leído por un ADS1015; para cada bloque se justifican las alternativas descartadas. Como avance, el nodo cuidador ESP32 cuenta con alimentación HLK-PM01 protegida y firmware validado: latencia media de 102\,ms (P95 de 189\,ms) y 3,83\,\% de pérdida de paquetes. El presupuesto energético pesimista (8,89\,Wh/día) proyecta una autonomía de aproximadamente 1,5 días.
+  Se diseña un Holter cardiovascular y de presión arterial (MAPA) portátil, de bajo costo y no diagnóstico, que registra ECG y presión durante 24\,h continuas y alerta a un cuidador. La revisión de soluciones actuales (MUSE\texttrademark{} NX, KardiaMobile\textregistered{} 6L, Contec ABPM50 y Wellue ER1) muestra que ningún equipo de bajo costo combina ECG continuo, MAPA y alertas remotas. Los requerimientos se derivan del uso real del paciente y de normas: banda de ECG de 0,5 a 40\,Hz, frecuencia cardíaca de 30 a 200\,LPM, exactitud de presión según ISO~81060-2, mediciones cada 30/60\,min, autonomía de 24\,h y masa total bajo 300\,g. La arquitectura usa AD8232, sensor XGZP6847A con rutas DC/AC, nRF52840 con Zephyr, pack 2S protegido por HX-2S-JH20 y cargado por IP2326, TPS63070 a 6\,V para los actuadores, LM2596 y MCP1700 para los rieles de 3,3\,V, y un divisor conmutado leído por un ADS1015; para cada bloque se justifican las alternativas descartadas. Como avance, el nodo cuidador ESP32 cuenta con alimentación HLK-PM01 protegida y firmware validado: latencia media de 102\,ms (P95 de 189\,ms) y 3,83\,\% de pérdida de paquetes. El presupuesto energético pesimista (8,89\,Wh/día) proyecta una autonomía de aproximadamente 1,5 días.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Holter, MAPA, ECG, presión arterial oscilométrica, nRF52840, BLE, ESP32, bajo costo
+  Holter, MAPA, ECG, presión arterial oscilométrica, nRF52840, BLE, ESP32, bajo costo
 \end{IEEEkeywords}
 
 % ---------------------------------------------------------------------

@@ -5,7 +5,8 @@ Requisitos:  pip install -r requirements.txt     (pyserial, matplotlib, numpy, s
 Uso:         python panel_presion.py [--port COM5] [--baud 460800]
 
 Pestañas:  Manual (bomba y válvula por separado) y Examen (inflar -> esperar -> desinflar,
-           con PID de pendiente en el ESP32).
+           con PID de pendiente en el ESP32). Al terminar un examen calcula PAS / PAD / PAM por
+           oscilometría sobre el desinflado (ver oscilometria.py).
 """
 import argparse
 import collections
@@ -26,6 +27,8 @@ import serial.tools.list_ports
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 from scipy import signal
+
+import oscilometria
 
 SAMPLE_HZ = 200
 MAX_WINDOW_S = 180
@@ -263,6 +266,7 @@ class ExamTab(ttk.Frame):
         self.info = tk.StringVar(value="")
         self.sign = tk.StringVar(value="")
         self.summary = tk.StringVar(value="")
+        self.bp = tk.StringVar(value="PAS/PAD  --- / ---")
 
         def entry(parent, label, var, r, c=0, w=7, unit=""):
             ttk.Label(parent, text=label).grid(row=r, column=c, sticky="e", padx=(0, 3), pady=1)
@@ -321,6 +325,12 @@ class ExamTab(ttk.Frame):
         self.big_lbl = tk.Label(st, textvariable=self.big, font=("Helvetica", 22, "bold"), fg="#37474f")
         self.big_lbl.pack(anchor="w")
         ttk.Label(st, textvariable=self.info, font=("Courier", 9)).pack(anchor="w")
+        pa = ttk.Frame(st)
+        pa.pack(fill="x", pady=(4, 0))
+        self.bp_lbl = tk.Label(pa, textvariable=self.bp, font=("Helvetica", 18, "bold"), fg="#37474f")
+        self.bp_lbl.pack(side="left")
+        self.env_btn = ttk.Button(pa, text="Ver envolvente", state="disabled", command=app.show_osc)
+        self.env_btn.pack(side="right")
         ttk.Label(st, textvariable=self.summary, font=("Courier", 9), justify="left").pack(anchor="w", pady=(4, 0))
 
     def start(self):
@@ -388,6 +398,7 @@ class App:
         self.status = {}
         self.ex_state = None
         self.exam_target_slope = None
+        self.osc = None                 # último resultado de oscilometria.estimar
         self.events = []
         self.ev_artists = []
         self.csv_f = self.csv_w = None
@@ -721,11 +732,16 @@ class App:
                 self.events.append((self.t[-1] if self.t else 0.0, lab))
             if state == "INFLATE":
                 self.exam.summary.set("")
+                self.exam.bp.set("PAS/PAD  --- / ---")
+                self.exam.bp_lbl.config(fg="#37474f")
+                self.exam.env_btn.config(state="disabled")
             if prev in ACTIVE and state in ("DONE", "ABORT"):
                 self.root.after(400, lambda: self.finish_exam(state, reason))
 
     def finish_exam(self, state, reason):
         txt = self.exam_summary()
+        if state == "DONE":
+            txt = self.osc_summary() + "\n" + txt
         if self.auto_rec:
             self.stop_rec()
             self.auto_rec = False
@@ -733,6 +749,25 @@ class App:
         if state == "ABORT":
             txt = "Abortado (%s)\n" % reason + txt
         self.exam.summary.set(txt)
+
+    def osc_summary(self):
+        """PAS / PAD / PAM por oscilometría sobre el último desinflado (ver oscilometria.py)."""
+        r = self.osc = oscilometria.estimar(np.array(self.t), np.array(self.mm), np.array(self.ph), fs=self.fs)
+        f = lambda v: "---" if np.isnan(v) else "%.0f" % v
+        self.exam.bp.set("PAS/PAD  %s / %s mmHg   (PAM %s · FC %s)" % (f(r.pas), f(r.pad), f(r.pam), f(r.fc)))
+        self.exam.bp_lbl.config(fg="#2e7d32" if r.ok else "#ef6c00")
+        self.exam.env_btn.config(state="normal" if len(r.t_seg) else "disabled")
+        self.logmsg("I,oscilometría: " + oscilometria.resumen(r).replace("\n", " | "))
+        return oscilometria.resumen(r)
+
+    def show_osc(self):
+        if self.osc is None:
+            return
+        win = tk.Toplevel(self.root)
+        win.title("Oscilometría — envolvente")
+        fig = Figure(figsize=(8.5, 6.5), dpi=90)
+        oscilometria.graficar(self.osc, fig, self.rec_name)
+        FigureCanvasTkAgg(fig, master=win).get_tk_widget().pack(fill="both", expand=True)
 
     def exam_summary(self):
         ph = np.array(self.ph)

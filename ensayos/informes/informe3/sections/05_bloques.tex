@@ -64,12 +64,12 @@ La Fig.~\ref{fig:bloques_mcu} desglosa el bloque de procesamiento dentro de la p
 
 \begin{figure*}[!tbp]
 \centering
-\IfFileExists{fig/sch_holter_v0.1.pdf}{%
-  \includegraphics[trim={1cm 11.2cm 6cm 9.2cm}, clip, width=0.8\textwidth]{fig/sch_holter_v0.1.pdf}%
+\IfFileExists{fig/diagrama_bajo_nivel.pdf}{%
+  \includegraphics[width=\textwidth]{fig/diagrama_bajo_nivel.pdf}%
 }{%
-  \figuraPendiente{0.9\textwidth}{6cm}{Diagrama de bloques de bajo nivel\\\placeholder{exportar hardware/kicad/holter/holter.kicad\_sch a PDF}}%
+  \figuraPendiente{0.9\textwidth}{6cm}{Diagrama de bloques de bajo nivel\\\placeholder{exportar fig/drawio/diagrama\_bajo\_nivel.drawio a PDF}}%
 }
-\caption[Diagrama de bloques de bajo nivel del Holter]{Diagrama de bloques de bajo nivel: esquemático jerárquico del nodo Holter (v0.1), organizado en las zonas Sensores, Interfaz, Actuadores, Procesamiento y Energía.}
+\caption[Diagrama de bloques de bajo nivel del Holter]{Diagrama de bloques de bajo nivel del nodo Holter, derivado del esquemático KiCad. Cada bloque indica su función (filtros, amplificación, conmutación y regulación) y cada señal hacia el MCU, el pin del nRF52840 que la recibe o la genera. Las zonas Sensores (ECG y presión), Actuadores, Interfaz, Procesamiento y Energía subdividen los bloques de la Fig.~\ref{fig:bloques_medio}; los colores de las líneas siguen la leyenda de rieles y señales.}
 \label{fig:bajo_nivel}
 \end{figure*}
 
@@ -97,13 +97,13 @@ Energía & Alimentación & Entrada de batería con divisor de tensión de 200\,k
 \end{tabular}
 \end{table*}
 
-El nivel medio de la Fig.~\ref{fig:bloques_medio} se subdivide, a su vez, en la hoja jerárquica del esquemático KiCad del nodo Holter, organizada en cinco zonas que llegan hasta el nivel de componente: Sensores, Interfaz, Actuadores, Procesamiento y Energía. La Fig.~\ref{fig:bajo_nivel} corresponde a la versión v0.1 de esa hoja, que constituye un primer cierre del diseño de bajo nivel y no la versión congelada para fabricación: los valores exactos, las tolerancias y los \textit{footprints} se fijan definitivamente antes del envío a fabricación de la PCB~1 (hito H1, Sección~\ref{sec:planificacion}).
+El nivel medio de la Fig.~\ref{fig:bloques_medio} se subdivide, a su vez, en la hoja jerárquica del esquemático KiCad del nodo Holter, organizada en cinco zonas que llegan hasta el nivel de componente: Sensores, Interfaz, Actuadores, Procesamiento y Energía. La Fig.~\ref{fig:bajo_nivel} resume esa hoja como diagrama de bloques: conserva las zonas del nivel medio, pero descompone cada bloque en sus etapas funcionales (por ejemplo, el ECG en protección, HPF de 0,5\,Hz, amplificador AD8232 y LPF de 40\,Hz, y la ruta AC de presión en dos etapas HPF + LPF), e indica en cada señal el pin del nRF52840 que la recibe o la genera, de modo que la figura sirve también como mapa de pines para el firmware. Los valores de cada componente se detallan en la Sección~\ref{sec:implementacion}. El esquemático actual constituye un primer cierre del diseño de bajo nivel y no la versión congelada para fabricación: los valores exactos, las tolerancias y los \textit{footprints} se fijan definitivamente antes del envío a fabricación de la PCB~1 (hito H1, Sección~\ref{sec:planificacion}).
 
 \subsubsection{Descripción de los bloques de bajo nivel}
 
 Cada zona del esquemático es una subdivisión de un bloque de mayor jerarquía de la Fig.~\ref{fig:bloques_medio} y conserva la funcionalidad asignada a ese bloque, como se resume en la Tabla~\ref{tab:bajo_nivel}.
 
-El esquemático deja explícitos los rieles compartidos por todas las zonas: \texttt{+BATT} (pack 2S, 4,8 a 8,7\,V), \texttt{+3,7V} (salida del buck), \texttt{+3,3V} (dominio digital, LDO de la placa SuperMini), \texttt{+3,3VA} (dominio analógico, MCP1700-330) con sus dos derivaciones locales \texttt{+3,3VA\_ECG} y \texttt{+3,3VA\_Prs}, y \texttt{+6V} (salida del buck-boost, exclusiva para bomba y válvula). Un bloque adicional del esquemático declara las banderas \texttt{PWR\_FLAG} de cada riel, requeridas por la verificación de reglas eléctricas (ERC) de KiCad. La figura v0.1 es previa a la incorporación del ADS1015, que se agregó al esquemático junto con los circuitos del buck de 3,7\,V y del buck-boost de 6\,V.
+El esquemático deja explícitos los rieles compartidos por todas las zonas: \texttt{+BATT} (pack 2S, 4,8 a 8,7\,V), \texttt{+3,7V} (salida del buck), \texttt{+3,3V} (dominio digital, LDO de la placa SuperMini), \texttt{+3,3VA} (dominio analógico, MCP1700-330) con sus dos derivaciones locales \texttt{+3,3VA\_ECG} y \texttt{+3,3VA\_Prs}, y \texttt{+6V} (salida del buck-boost, exclusiva para bomba y válvula). Un bloque adicional del esquemático declara las banderas \texttt{PWR\_FLAG} de cada riel, requeridas por la verificación de reglas eléctricas (ERC) de KiCad. A diferencia de las Figs.~\ref{fig:bloques_medio} y~\ref{fig:bloques_mcu}, la Fig.~\ref{fig:bajo_nivel} ya incluye el ADS1015, que lee el divisor conmutado por I2C, junto con los circuitos del buck de 3,7\,V y del buck-boost de 6\,V.
 
 \subsubsection{Conexiones entre bloques de bajo nivel}
 
