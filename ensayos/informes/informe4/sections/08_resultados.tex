@@ -1,0 +1,372 @@
+
+% Rúbrica (Implementación y resultados): cada ensayo debe describir los
+% aspectos pedidos en el documento "GXX_avanceX" y mostrar sus resultados con
+% herramientas cuantitativas (tablas, figuras, mediciones). Revisar ese
+% documento antes de completar los placeholders.
+
+Esta sección reporta los ensayos ejecutados en este avance, ordenados por
+bloque. Cada ensayo sigue la ficha de la Sección~\ref{sec:pruebas}: objetivo y
+requerimientos cubiertos, montaje e instrumentos, procedimiento, resultados
+cuantitativos y análisis de cumplimiento frente al criterio de aceptación,
+que se fijó antes de ejecutar el ensayo. Los datos crudos y los
+\textit{scripts} que generan cada figura se versionan en el repositorio del
+proyecto.
+
+\subsection{Resumen de la campaña de ensayos}
+\label{sec:res_resumen}
+
+La Tabla~\ref{tab:resumen_ensayos} resume el estado de cada ensayo a la fecha
+de entrega y la sección donde se detalla.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Resumen de los ensayos ejecutados en este avance}
+\label{tab:resumen_ensayos}
+\begin{tabular}{@{}L{1.0cm}L{4.0cm}L{1.6cm}L{0.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Resultado principal} & \textbf{Estado} & \textbf{Sec.} \\
+\midrule
+VT-01 & \placeholder{cortes medidos y ganancia} & \placeholder{estado} & \ref{sec:res_ecg} \\
+\addlinespace
+VT-04 & \placeholder{error de FC frente a la referencia} & \placeholder{estado} & \ref{sec:res_ecg} \\
+\addlinespace
+VT-05 & \textit{Lead-off} y movimiento detectados en una sesión de 62,6\,s & Parcial & \ref{sec:res_ecg} \\
+\addlinespace
+VT-06 & \placeholder{error máximo tras el ajuste y resolución} & \placeholder{estado} & \ref{sec:res_presion} \\
+\addlinespace
+VT-07 & \placeholder{tiempo de inflado, tasa de desinflado y cortes} & \placeholder{estado} & \ref{sec:res_presion} \\
+\addlinespace
+VT-08 & \placeholder{error medio y DE de PAS/PAD} & \placeholder{estado} & \ref{sec:res_presion} \\
+\addlinespace
+VT-20 & Pico de arranque de 1,93\,A; 161\,mA en régimen & Cumple sin margen & \ref{sec:carac_actuadores} \\
+\addlinespace
+VT-21 & \placeholder{caída de presión en 60\,s} & \placeholder{estado} & \ref{sec:res_presion} \\
+\addlinespace
+VT-09 & Capacidad de las celdas: 2,5\,Ah; perfil con INA219 \placeholder{resultado} & Parcial & \ref{sec:res_energia} \\
+\addlinespace
+VT-22 & \placeholder{tensión de los rieles en todo el rango del pack} & \placeholder{estado} & \ref{sec:res_energia} \\
+\addlinespace
+VT-11 & \placeholder{tramas perdidas o con CRC inválido} & \placeholder{estado} & \ref{sec:res_mcu} \\
+\addlinespace
+VT-24 & Eventos registrados a $\pm$2\,s del cronometraje manual & No concluyente & \ref{sec:res_mcu} \\
+\addlinespace
+VT-LAT & Latencia media de 102,2\,ms; pérdida de 3,83\,\% & Cumple & \ref{sec:impl_nodo_firmware} \\
+\addlinespace
+Nodo & \placeholder{rizado y consumo pico del riel de 5\,V} & \placeholder{estado} & \ref{sec:res_nodo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Agregar o quitar filas según los ensayos realmente ejecutados. Estados posibles: Cumple, No cumple, Parcial, Pendiente.}
+
+% ---------------------------------------------------------------------
+\subsection{Bloque de ECG}
+\label{sec:res_ecg}
+
+\subsubsection{VT-01: respuesta en frecuencia y ganancia}
+
+\placeholder{Montaje: generador de señales con el atenuador validado como fuente de referencia, salida OUT del AD8232 medida con osciloscopio, bloque aislado con su jumper. Indicar la razón de atenuación medida del atenuador y la ganancia final elegida (se planeó bajar de 1100 a $\approx$500 para no saturar con ondas R de 2,5\,mV, ECG-1).}
+
+\placeholder{Procedimiento: barrido sinusoidal de 0,1 a 100\,Hz con amplitud de entrada fija; registrar $V_{in}$ y $V_{out}$ en cada punto.}
+
+\begin{table}[!htbp]
+\centering
+\caption{Respuesta en frecuencia medida de la cadena de ECG (VT-01)}
+\label{tab:res_vt01}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+$f$ [Hz] & $V_{in}$ [mV$_{pp}$] & $V_{out}$ [V$_{pp}$] & Ganancia [dB] \\
+\midrule
+0,1 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+0,5 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+1 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+10 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+40 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+100 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt01_bode.png}{%
+  \includegraphics[width=\linewidth]{fig/vt01_bode.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Diagrama de Bode medido vs. teórico\\\placeholder{fig/vt01\_bode.png}}%
+}
+\caption{Respuesta en frecuencia medida de la cadena analógica de ECG, con los cortes de 0,5 y 40\,Hz de ECG-3 marcados.}
+\label{fig:res_vt01}
+\end{figure}
+
+\placeholder{Análisis: frecuencias de corte a $-3$\,dB medidas frente a 0,5 y 40\,Hz (ECG-3), ganancia en banda y margen de saturación con una onda R de 2,5\,mV. Concluir si cumple ECG-1 y ECG-3.}
+
+\subsubsection{VT-04 y VT-05: frecuencia cardíaca, \textit{lead-off} y movimiento}
+
+Como ensayo preliminar se registró una sesión de 62,6\,s sobre un integrante
+en derivación II (Sección~\ref{sec:impl_firmware},
+Fig.~\ref{fig:pruebas_ecg}), con eventos de \textit{lead-off}, pulsación de
+botón y movimiento intenso provocados intencionalmente. Se obtuvo una SNR
+mediana de 18,7\,dB sobre 39 latidos válidos, 77,4\,\% de segundos limpios y
+un error de FC de 13,2\,LPM, concentrado en el tramo con movimiento. La SNR en
+reposo ($\approx$20\,dB) queda en el límite de ECG-1, y el error en actividad
+supera el $\pm$5\,LPM de ECG-4, aunque la referencia usada no fue una FC
+conocida sino la ausencia de ruido excesivo.
+
+\placeholder{VT-04: inyectar con el generador (o un simulador de ECG) señales de FC conocida entre 30 y 200\,LPM y completar la Tabla~\ref{tab:res_vt04}. Criterio ECG-4: error $\leq$ 5\,\% o $\pm$3\,LPM (el mayor) en reposo.}
+
+\begin{table}[!htbp]
+\centering
+\caption{Estimación de FC frente a la referencia (VT-04)}
+\label{tab:res_vt04}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+FC ref. [LPM] & FC medida [LPM] & Error [LPM] & Cumple \\
+\midrule
+30 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+60 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+120 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+200 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{VT-05: tiempo entre la desconexión física de cada electrodo y la bandera de \textit{lead-off} (criterio ECG-5: menos de 2\,s), y detección de saturación sostenida por más de 500\,ms. Reportar el número de repeticiones y el peor caso.}
+
+% ---------------------------------------------------------------------
+\subsection{Subsistema de presión}
+\label{sec:res_presion}
+
+\subsubsection{VT-06: calibración del sensor de presión}
+
+\placeholder{Montaje según la ficha de la Tabla~\ref{tab:ficha_vt06}: manómetro de referencia en T sobre el circuito neumático del banco de presión (ESP32 con el firmware de prueba), captura con \texttt{vt06\_calibracion.py}. Identificar el manómetro usado y su exactitud, el modo de captura (rampa continua o escalones) y el número de corridas.}
+
+\begin{table}[!htbp]
+\centering
+\caption{Resultados de la calibración del sensor de presión (VT-06)}
+\label{tab:res_vt06}
+\begin{tabular}{@{}L{3.6cm}L{1.8cm}L{2.0cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Medido} & \textbf{Criterio} \\
+\midrule
+Pendiente de la ruta DC [mV/mmHg] & \placeholder{--} & --- \\
+\textit{Offset} a 0\,mmHg [mV] & \placeholder{--} & --- \\
+Coeficiente $R^2$ del ajuste & \placeholder{--} & --- \\
+Error máximo tras el ajuste [mmHg] & \placeholder{--} & $\leq \pm$3 (PRS-3) \\
+Resolución de la ruta DC [mmHg] & \placeholder{--} & $\leq$ 0,5 (PRS-2) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt06.png}{%
+  \includegraphics[width=\linewidth]{fig/vt06.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Recta de calibración y error residual\\\placeholder{copiar vt06.png generado por el script}}%
+}
+\caption{Calibración del sensor de presión contra el manómetro de referencia: pares medidos con su recta de ajuste y error residual en el rango de 0 a 300\,mmHg.}
+\label{fig:res_vt06}
+\end{figure}
+
+\placeholder{Análisis: comparar el error residual con $\pm$3\,mmHg en todo el rango e indicar si se concentra en algún tramo (no linealidad, histéresis entre subida y bajada). Como antecedente, una corrida preliminar sin manómetro de 9 escalones entre 0 y 250\,mmHg dio un ruido típico de $\sigma \approx$ 1,4\,mV en la ruta DC.}
+
+\subsubsection{VT-07, VT-20 y VT-21: inflado, desinflado y fugas}
+
+La Tabla~\ref{tab:resultados_presion} reúne la caracterización eléctrica de
+los actuadores (Sección~\ref{sec:carac_actuadores}) y las magnitudes de la
+secuencia neumática.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones: bomba, válvula y manga]{Verificación de bomba, válvula y manga}
+\label{tab:resultados_presion}
+\begin{tabular}{@{}L{2.4cm}L{1.9cm}L{1.7cm}L{1.5cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Estado} \\
+\midrule
+Corriente nominal de la bomba & Por determinar & \SI{161}{\milli\ampere} a \SI{5.91}{\volt} & Medido \\
+Corriente de arranque de la bomba & $<$ \SI{2}{\ampere} (TPS63070) & \SI{1.93}{\ampere} (pico) & Cumple sin margen \\
+Corriente de la válvula energizada & Por determinar & \SI{126}{\milli\ampere} a \SI{3.09}{\volt} & Repetir a \SI{6}{\volt} \\
+Tiempo de inflado hasta 180\,mmHg & $\leq$ 15\,s & \placeholder{--} & \placeholder{--} \\
+Duración del ciclo completo & $\leq$ 60\,s típico (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Tasa de desinflado (PWM) & 2--3\,mmHg/s (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Corte por sobrepresión & Apertura a 300\,mmHg (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Corte por tiempo & Apertura a 180\,s (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Fugas: presión sostenida 60\,s & Caída $<$ 12\,mmHg & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt07_ciclo.png}{%
+  \includegraphics[width=\linewidth]{fig/vt07_ciclo.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Presión de manga durante un ciclo completo\\\placeholder{fig/vt07\_ciclo.png}}%
+}
+\caption{Presión de manga medida durante un ciclo de inflado adaptativo y desinflado controlado.}
+\label{fig:res_vt07}
+\end{figure}
+
+\placeholder{Análisis: tasa de desinflado lograda por el control PWM de la válvula y su estabilidad, margen de cada corte de seguridad y efecto de las fugas sobre la medición. Aclarar si la repetición a 6\,V de la válvula sigue vigente ahora que se alimenta desde un riel dedicado de 3\,V.}
+
+\subsubsection{VT-08: estimación oscilométrica de PAS, PAD y PAM}
+
+\placeholder{Montaje y procedimiento: mediciones sobre integrantes del equipo, alternadas con un tensiómetro validado en el brazo opuesto (o secuenciales en el mismo brazo). Indicar el número de mediciones, la estimación con \texttt{oscilometria.py} y las razones usadas: el \textit{script} emplea 0,55 (sistólica) y 0,85 (diastólica), distintas de las de PRS-5, por lo que se debe justificar el cambio o actualizar el requerimiento.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{PAS y PAD estimadas frente al tensiómetro de referencia (VT-08)}
+\label{tab:res_vt08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+N.º & PAS ref. & PAS est. & PAD ref. & PAD est. & PAM est. \\
+\midrule
+1 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+2 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+3 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\midrule
+\multicolumn{6}{@{}l}{Error PAS: \placeholder{media $\pm$ DE}\quad Error PAD: \placeholder{media $\pm$ DE}} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\begin{minipage}{\columnwidth}
+\footnotesize Valores en mmHg. Criterio PRS-3: error medio $\leq \pm$5\,mmHg y DE $\leq$ 8\,mmHg.
+\end{minipage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt08_envolvente.png}{%
+  \includegraphics[width=\linewidth]{fig/vt08_envolvente.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Envolvente oscilométrica con PAM, PAS y PAD\\\placeholder{oscilometria.py --plot}}%
+}
+\caption{Envolvente oscilométrica de un examen, con la PAM en el máximo y la PAS y la PAD en los umbrales de razón fija.}
+\label{fig:res_vt08}
+\end{figure}
+
+\placeholder{Análisis: sesgo y dispersión frente a PRS-3; advertir que pocas mediciones no constituyen una validación según ISO~81060-2 y que el resultado es indicativo.}
+
+% ---------------------------------------------------------------------
+\subsection{Bloque de energía}
+\label{sec:res_energia}
+
+La capacidad de las celdas ya fue medida (2,5\,Ah por celda,
+Sección~\ref{sec:carac_bateria}). La Tabla~\ref{tab:resultados_energia} reúne
+las mediciones de los rieles, de la lectura de batería y del apagado seguro
+(VT-10 y VT-22).
+
+\placeholder{Montaje: fuente de banco en lugar del pack, barrida de 4,8 a 8,7\,V, con carga electrónica en cada riel y osciloscopio para el rizado. Indicar la corriente de carga usada en cada riel.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones de verificación: bloque de energía]{Mediciones de verificación del bloque de energía}
+\label{tab:resultados_energia}
+\begin{tabular}{@{}L{2.5cm}L{2.25cm}L{1.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel +6\,V en todo el rango del pack & \SI{6}{\volt} $\pm$5\,\% (4,8-8,7\,V de entrada) & \placeholder{--} & Multímetro + osciloscopio \\
+Tensión del riel +3,7\,V en todo el rango del pack & \SI{3.7}{\volt} $\pm$5\,\% & \placeholder{--} & Multímetro + osciloscopio \\
+Tensión de los rieles +3,3\,V / +3,3VA & \SI{3.3}{\volt} $\pm$3\,\% & \placeholder{--} & Multímetro + osciloscopio \\
+Lectura de tensión del pack (ADS1015) & Error $\leq$ 50\,mV frente al multímetro & \placeholder{--} & Fuente de banco + multímetro \\
+Actuación del apagado seguro ante batería simulada baja & Corte a 6,0\,V de pack $\pm$50\,mV & \placeholder{--} & Fuente de banco + osciloscopio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Análisis: la medición crítica es el riel de 6\,V en el extremo inferior del pack, donde el TPS63070 opera como elevador y debe sostener el arranque de la bomba. Reportar la caída del riel durante el arranque.}
+
+\placeholder{VT-09: perfil de consumo por estado medido con el INA219 (reposo, ECG, presión, transmisión BLE) y comparación con el presupuesto de la Tabla~\ref{tab:presupuesto_energia}. Agregar la tabla de corriente media por estado y la autonomía recalculada frente a las 28,8\,h de PWR-7.}
+
+% ---------------------------------------------------------------------
+\subsection{MCU, firmware y almacenamiento}
+\label{sec:res_mcu}
+
+La sesión de prueba del ECG (Sección~\ref{sec:impl_firmware}) entregó 313 de
+313 paquetes BLE sin errores ni desconexiones, pero con un uso de RAM del
+98\,\% (257\,040\,B) con la SD y la presión desactivadas. La
+Tabla~\ref{tab:res_memoria} deja registro de ese punto de partida y del
+resultado tras la optimización.
+
+\begin{table}[!htbp]
+\centering
+\caption{Uso de memoria del nRF52840}
+\label{tab:res_memoria}
+\begin{tabular}{@{}L{3.0cm}L{2.2cm}L{2.2cm}@{}}
+\toprule
+\textbf{Recurso} & \textbf{Build de diagnóstico} & \textbf{Tras optimizar} \\
+\midrule
+RAM (256\,KB) & 257\,040\,B (98\,\%) & \placeholder{--} \\
+Flash (1\,MB) & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{VT-11: integridad del registro en la microSD en una sesión larga (tramas esperadas vs. escritas, CRC inválidos, deriva del RTC frente a EMB-1).}
+
+\placeholder{VT-24: tiempo entre la pulsación y la marca en la SD y en la telemetría (EMB-6: menos de 1\,s). El cronometraje manual de la sesión preliminar ($\pm$2\,s) no tiene la resolución necesaria; medir con osciloscopio sobre el pin del pulsador y un GPIO de depuración.}
+
+% ---------------------------------------------------------------------
+\subsection{Nodo cuidador}
+\label{sec:res_nodo}
+
+El enlace BLE a WebSocket ya fue validado con el ensayo VT-LAT
+(Sección~\ref{sec:impl_nodo_firmware}). La
+Tabla~\ref{tab:resultados_alimentacion} reúne las mediciones del bloque de
+alimentación, montado en su caja final.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones de verificación: alimentación del nodo cuidador]{Mediciones de verificación del bloque de alimentación del nodo cuidador}
+\label{tab:resultados_alimentacion}
+\begin{tabular}{@{}L{2.3cm}L{2.1cm}L{1.4cm}L{1.7cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel en vacío & \SI{5}{\volt} $\pm$5\,\% & \placeholder{--} & Multímetro \\
+\addlinespace
+Tensión del riel a plena carga & \SI{5}{\volt} $\pm$5\,\% & \placeholder{--} & Multímetro \\
+\addlinespace
+Rizado pico a pico en \SI{5}{\volt} & $\leq 100$\,mV$_{pp}$ & \placeholder{--} & Osciloscopio \\
+\addlinespace
+Caída del riel ante pico de transmisión Wi-Fi & Sin reinicio del ESP32 & \placeholder{--} & Osciloscopio \\
+\addlinespace
+Corriente de entrada en régimen permanente & Muy inferior a \SI{125}{\milli\ampere} (valor de F1) & \placeholder{--} & Multímetro \\
+\addlinespace
+Consumo pico del nodo & Inferior a \SI{600}{\milli\ampere} & \placeholder{--} & INA219 \\
+\addlinespace
+Actuación de F2 ante cortocircuito & Interrumpe y se recupera al retirar la falla & \placeholder{--} & Fuente y carga \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La medición del consumo pico frente a la capacidad del conversor es la más
+relevante de la lista, porque es la única que puede obligar a un cambio de
+componente: si los picos de transmisión del ESP32 se acercan a los
+\SI{600}{\milli\ampere} que entrega el HLK-PM01, la solución no es aumentar C1
+de forma indefinida sino migrar a un conversor de mayor potencia de la misma
+familia, que mantiene el encapsulado y el patrón de pines.
+\placeholder{Comentar el resultado obtenido.}
+
+\placeholder{VT-12 y VT-14: alcance en interiores ($\geq$ 10\,m, MON-3), tiempo de reconexión ($\leq$ 30\,s, MON-4) y latencia de alarma con ACK ($\leq$ 10\,s, ALM-4), idealmente con el Holter real en lugar del emulador. Repetir VT-LAT con una duración mayor.}
+
+% ---------------------------------------------------------------------
+\subsection{Pruebas de integración}
+\label{sec:res_integracion}
+
+\placeholder{Ensayos N3 con dos o más bloques operando a la vez sobre la PCB 1: p.\,ej., ECG adquirido mientras la bomba y la válvula conmutan por PWM, para cuantificar el acoplamiento en la señal (ruido en $\mu$V o SNR con y sin actuadores) y la caída de los rieles. Incluir una figura comparativa.}
+
+% ---------------------------------------------------------------------
+\subsection{Discusión de resultados}
+
+\placeholder{Síntesis: qué requerimientos quedaron verificados, cuáles fallaron y por qué, y qué acción correctiva se adopta en cada caso (cambio de componente, de firmware o de criterio justificado), según el manejo de fallas de la Sección~\ref{sec:pruebas}. Cerrar con los ensayos que quedan para la PCB 2 y la validación de 24\,h.}
