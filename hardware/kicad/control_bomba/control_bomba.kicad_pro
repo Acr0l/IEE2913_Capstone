@@ -488,7 +488,7 @@
     "pinned_symbol_libs": []
   },
   "meta": {
-    "filename": "motor_bomba.kicad_pro",
+    "filename": "control_bomba.kicad_pro",
     "version": 3
   },
   "net_settings": {
@@ -656,8 +656,8 @@
     "subpart_id_separator": 0,
     "top_level_sheets": [
       {
-        "filename": "motor_bomba.kicad_sch",
-        "name": "motor_bomba",
+        "filename": "control_bomba.kicad_sch",
+        "name": "control_bomba",
         "uuid": "b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
       }
     ],

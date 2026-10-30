@@ -128,161 +128,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:C"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0.254)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "C"
-				(at 0.635 2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Value" "C"
-				(at 0.635 -2.54 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Footprint" ""
-				(at 0.9652 -3.81 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Unpolarized capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "cap capacitor"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "C_*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "C_0_1"
-				(polyline
-					(pts
-						(xy -2.032 0.762) (xy 2.032 0.762)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy -2.032 -0.762) (xy 2.032 -0.762)
-					)
-					(stroke
-						(width 0.508)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "C_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 2.794)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:D"
 			(pin_numbers
 				(hide yes)
@@ -471,171 +316,6 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "Device:Polyfuse"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-			)
-			(exclude_from_sim no)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "F"
-				(at -2.54 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Polyfuse"
-				(at 2.54 0 90)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 1.27 -5.08 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-					(justify left)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "resettable fuse PTC PPTC polyfuse polyswitch"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "*polyfuse* *PTC*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Polyfuse_0_1"
-				(polyline
-					(pts
-						(xy -1.524 2.54) (xy -1.524 1.524) (xy 1.524 -1.524) (xy 1.524 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(rectangle
-					(start -0.762 2.54)
-					(end 0.762 -2.54)
-					(stroke
-						(width 0.254)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(polyline
-					(pts
-						(xy 0 2.54) (xy 0 -2.54)
-					)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Polyfuse_1_1"
-				(pin passive line
-					(at 0 3.81 270)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 0 -3.81 90)
-					(length 1.27)
-					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -759,172 +439,6 @@
 					(at 0 -3.81 90)
 					(length 1.27)
 					(name ""
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "2"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-			)
-			(embedded_fonts no)
-		)
-		(symbol "Jumper:Jumper_2_Open"
-			(pin_numbers
-				(hide yes)
-			)
-			(pin_names
-				(offset 0)
-				(hide yes)
-			)
-			(exclude_from_sim yes)
-			(in_bom yes)
-			(on_board yes)
-			(in_pos_files yes)
-			(duplicate_pin_numbers_are_jumpers no)
-			(property "Reference" "JP"
-				(at 0 2.794 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Value" "Jumper_2_Open"
-				(at 0 -2.286 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Footprint" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Datasheet" ""
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "Description" "Jumper, 2-pole, open"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_keywords" "Jumper SPST"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(property "ki_fp_filters" "Jumper* TestPoint*2Pads* TestPoint*Bridge*"
-				(at 0 0 0)
-				(show_name no)
-				(do_not_autoplace no)
-				(hide yes)
-				(effects
-					(font
-						(size 1.27 1.27)
-					)
-				)
-			)
-			(symbol "Jumper_2_Open_0_0"
-				(circle
-					(center -2.032 0)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-				(circle
-					(center 2.032 0)
-					(radius 0.508)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Jumper_2_Open_0_1"
-				(arc
-					(start -1.524 1.27)
-					(mid 0 1.778)
-					(end 1.524 1.27)
-					(stroke
-						(width 0)
-						(type default)
-					)
-					(fill
-						(type none)
-					)
-				)
-			)
-			(symbol "Jumper_2_Open_1_1"
-				(pin passive line
-					(at -5.08 0 0)
-					(length 2.54)
-					(name "A"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-					(number "1"
-						(effects
-							(font
-								(size 1.27 1.27)
-							)
-						)
-					)
-				)
-				(pin passive line
-					(at 5.08 0 180)
-					(length 2.54)
-					(name "B"
 						(effects
 							(font
 								(size 1.27 1.27)
@@ -1833,74 +1347,26 @@
 		(uuid "0232e1f3-b1eb-4844-8a03-a5732df2167c")
 	)
 	(junction
-		(at 147.32 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "07e6a523-8dc9-454c-9bd4-837f42173898")
-	)
-	(junction
-		(at 127 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "22c998a4-37c2-4416-9026-7cab1c146435")
-	)
-	(junction
-		(at 142.24 76.2)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "2d3b322c-6a6e-4dda-82cf-eec2429d7a66")
-	)
-	(junction
 		(at 137.16 96.52)
 		(diameter 0)
 		(color 0 0 0 0)
 		(uuid "82b2f752-1955-4fa2-b76f-9f3e987beee3")
 	)
 	(junction
-		(at 157.48 96.52)
+		(at 152.4 76.2)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "c4ca457b-db5d-4136-afb0-26b1992c2530")
+		(uuid "e7eaeced-0f5f-4ead-ae48-bb7fd120b2cb")
 	)
 	(wire
 		(pts
-			(xy 142.24 76.2) (xy 147.32 76.2)
+			(xy 152.4 73.66) (xy 152.4 76.2)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
-		(uuid "093e3c15-46bf-47ff-8b48-4ee0b53f19bc")
-	)
-	(wire
-		(pts
-			(xy 142.24 76.2) (xy 142.24 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "228d93f5-c570-4d8b-914b-9266916bf1f1")
-	)
-	(wire
-		(pts
-			(xy 129.54 78.74) (xy 127 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4cad0745-f4bd-4ce9-b9a3-b7540941c739")
-	)
-	(wire
-		(pts
-			(xy 127 73.66) (xy 130.81 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "4caee877-0289-4d38-ba28-5654be50bfcd")
+		(uuid "4ff86f36-48ad-47bb-8326-b05cd6b96c23")
 	)
 	(wire
 		(pts
@@ -1914,13 +1380,23 @@
 	)
 	(wire
 		(pts
-			(xy 157.48 93.98) (xy 157.48 96.52)
+			(xy 157.48 93.98) (xy 157.48 99.06)
 		)
 		(stroke
 			(width 0)
 			(type default)
 		)
 		(uuid "78268901-b60e-43ca-a431-b7fc4bbc30bc")
+	)
+	(wire
+		(pts
+			(xy 152.4 76.2) (xy 157.48 76.2)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "800762b9-225d-4566-86a3-b20236f655e0")
 	)
 	(wire
 		(pts
@@ -1944,26 +1420,6 @@
 	)
 	(wire
 		(pts
-			(xy 127 76.2) (xy 127 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "898e2949-37f4-4143-b0a5-2db405eb747d")
-	)
-	(wire
-		(pts
-			(xy 162.56 99.06) (xy 162.56 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "92820edd-014a-43aa-be3c-d19cbf8eda46")
-	)
-	(wire
-		(pts
 			(xy 137.16 96.52) (xy 139.7 96.52)
 		)
 		(stroke
@@ -1984,57 +1440,7 @@
 	)
 	(wire
 		(pts
-			(xy 127 78.74) (xy 127 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "b29ee77e-d41c-4898-a651-6b3a7897718b")
-	)
-	(wire
-		(pts
-			(xy 157.48 96.52) (xy 157.48 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "bc9e8b93-8ccb-406f-9a74-e9de82c2b12d")
-	)
-	(wire
-		(pts
-			(xy 142.24 78.74) (xy 142.24 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c1e2e594-f189-4065-adc4-41eb9f083f7d")
-	)
-	(wire
-		(pts
-			(xy 138.43 73.66) (xy 142.24 73.66)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c5a108fc-8357-4aa3-83df-7e07adc78602")
-	)
-	(wire
-		(pts
-			(xy 157.48 96.52) (xy 162.56 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c76340ae-688a-4751-aacc-428c8558866c")
-	)
-	(wire
-		(pts
-			(xy 147.32 76.2) (xy 157.48 76.2)
+			(xy 147.32 76.2) (xy 152.4 76.2)
 		)
 		(stroke
 			(width 0)
@@ -2051,26 +1457,6 @@
 			(type default)
 		)
 		(uuid "d11abbb7-69b4-4e4e-9bce-e5827faf73db")
-	)
-	(wire
-		(pts
-			(xy 124.46 76.2) (xy 127 76.2)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "e953fc29-d919-4cad-be6b-3abc09871f80")
-	)
-	(wire
-		(pts
-			(xy 139.7 78.74) (xy 142.24 78.74)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f4bb1277-3c87-4fa8-97af-a03391c980ea")
 	)
 	(wire
 		(pts
@@ -2220,7 +1606,7 @@
 			(uuid "9efe5dec-840a-4047-8251-4c64651b062e")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "Q7")
 					(unit 1)
@@ -2262,7 +1648,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_2.0x2.0mm"
 			(at 152.4 137.16 0)
 			(hide yes)
 			(show_name no)
@@ -2299,7 +1685,7 @@
 			(uuid "81ee424b-a65b-462e-ae73-02e789d7e5c0")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "TP2")
 					(unit 1)
@@ -2387,91 +1773,9 @@
 			(uuid "5260c9e2-2661-4daa-a1d3-e480b92297b9")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "Q8")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:C")
-		(at 162.56 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "45abaac6-6d81-4b30-af8a-bc1d83022783")
-		(property "Reference" "C1"
-			(at 166.37 101.5999 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "C"
-			(at 166.37 104.1399 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric_Pad1.08x0.95mm_HandSolder"
-			(at 163.5252 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 162.56 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Unpolarized capacitor"
-			(at 162.56 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "82156758-9015-48ae-83d2-58b4eb54eea0")
-		)
-		(pin "2"
-			(uuid "84649f9e-bcc9-400d-bb74-e7d3d74b029a")
-		)
-		(instances
-			(project "motor_bomba"
-				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
-					(reference "C1")
 					(unit 1)
 				)
 			)
@@ -2548,7 +1852,7 @@
 			(uuid "a423bec9-24f8-45bc-9482-ee73769f0237")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR023")
 					(unit 1)
@@ -2590,7 +1894,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_2.0x2.0mm"
 			(at 152.4 132.08 0)
 			(hide yes)
 			(show_name no)
@@ -2627,7 +1931,7 @@
 			(uuid "b4a5305d-d891-486a-872c-99f99c4704c4")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "TP1")
 					(unit 1)
@@ -2669,7 +1973,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 135.382 102.87 90)
 			(hide yes)
 			(show_name no)
@@ -2709,7 +2013,7 @@
 			(uuid "b5875364-eb1d-4e4d-b938-194240967b3d")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "R7")
 					(unit 1)
@@ -2719,7 +2023,7 @@
 	)
 	(symbol
 		(lib_id "power:+6V")
-		(at 124.46 76.2 90)
+		(at 152.4 73.66 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2730,7 +2034,7 @@
 		(fields_autoplaced yes)
 		(uuid "6f61f87c-a801-4bc3-af6b-bcb5b91dd80a")
 		(property "Reference" "#PWR044"
-			(at 128.27 76.2 0)
+			(at 152.4 77.47 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2741,7 +2045,7 @@
 			)
 		)
 		(property "Value" "+6V"
-			(at 120.65 76.1999 90)
+			(at 154.94 72.3899 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2752,7 +2056,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 124.46 76.2 0)
+			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2763,7 +2067,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 124.46 76.2 0)
+			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2774,7 +2078,7 @@
 			)
 		)
 		(property "Description" "Power symbol creates a global label with name \"+6V\""
-			(at 124.46 76.2 0)
+			(at 152.4 73.66 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2788,7 +2092,7 @@
 			(uuid "63b540dc-cc84-4d6b-bbdf-5e48c95221e7")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR044")
 					(unit 1)
@@ -2830,7 +2134,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "Resistor_SMD:R_0603_1608Metric_Pad0.98x0.95mm_HandSolder"
+		(property "Footprint" "Resistor_SMD:R_1206_3216Metric_Pad1.30x1.75mm_HandSolder"
 			(at 145.542 82.55 90)
 			(hide yes)
 			(show_name no)
@@ -2870,7 +2174,7 @@
 			(uuid "33e0bde4-abbc-419b-953c-4ad4995654ac")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "R8")
 					(unit 1)
@@ -2949,7 +2253,7 @@
 			(uuid "c8a2863f-e6a5-499f-917c-946ed7b24519")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR022")
 					(unit 1)
@@ -2991,7 +2295,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "TestPoint:TestPoint_Pad_2.5x2.5mm"
+		(property "Footprint" "TestPoint:TestPoint_Pad_2.0x2.0mm"
 			(at 152.4 142.24 0)
 			(hide yes)
 			(show_name no)
@@ -3028,7 +2332,7 @@
 			(uuid "50eb1d8a-03b1-453b-8e2f-4fb8a25a7625")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "TP3")
 					(unit 1)
@@ -3107,7 +2411,7 @@
 			(uuid "dd772e50-90a8-442a-9058-f91a697c5d6c")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR048")
 					(unit 1)
@@ -3186,91 +2490,9 @@
 			(uuid "183fe302-d3da-405b-b5d4-ca72f68ac867")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR021")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Jumper:Jumper_2_Open")
-		(at 134.62 78.74 0)
-		(mirror y)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim yes)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "d73cb5be-6390-43e5-a1a8-b59d8cb1134d")
-		(property "Reference" "JP7"
-			(at 127.508 83.82 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Value" "Jumper_2_Open"
-			(at 127.508 81.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Open_RoundedPad1.0x1.5mm"
-			(at 134.62 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 134.62 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Jumper, 2-pole, open"
-			(at 134.62 78.74 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "11f41d5d-9dd8-4ac4-98c4-f70ee0b14813")
-		)
-		(pin "1"
-			(uuid "af1ea7e8-4c97-497e-8440-0ef9a52a6cc6")
-		)
-		(instances
-			(project "motor_bomba"
-				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
-					(reference "JP7")
 					(unit 1)
 				)
 			)
@@ -3347,7 +2569,7 @@
 			(uuid "33b48f0a-264d-4b1f-9138-dc9c3e7c7652")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "#PWR045")
 					(unit 1)
@@ -3451,170 +2673,9 @@
 			(uuid "c5adccb0-be5c-4144-9d57-9beed029489f")
 		)
 		(instances
-			(project "motor_bomba"
+			(project "control_valvula"
 				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
 					(reference "D1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:Polyfuse")
-		(at 134.62 73.66 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "fd487412-9347-4f44-92d5-86d8f21862b2")
-		(property "Reference" "F1"
-			(at 139.446 67.564 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "Polyfuse"
-			(at 139.446 70.104 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" ""
-			(at 139.7 72.39 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Datasheet" ""
-			(at 134.62 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Resettable fuse, polymeric positive temperature coefficient"
-			(at 134.62 73.66 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "a0663b97-2922-47d7-ab55-fe0c5848afe3")
-		)
-		(pin "2"
-			(uuid "b6467b49-c5d4-4fd7-9c26-23308d70a690")
-		)
-		(instances
-			(project "motor_bomba"
-				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
-					(reference "F1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 162.56 106.68 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(fields_autoplaced yes)
-		(uuid "ffb99fd9-decc-433d-ad77-0a7e2a42e627")
-		(property "Reference" "#PWR049"
-			(at 162.56 113.03 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 162.5601 110.49 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify right)
-			)
-		)
-		(property "Footprint" ""
-			(at 162.56 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 162.56 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
-			(at 162.56 106.68 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "cfab2d8a-c752-43e6-8e67-0be0a435e942")
-		)
-		(instances
-			(project "motor_bomba"
-				(path "/b4c1a50e-f0d9-420d-88d9-2ceb0440b192"
-					(reference "#PWR049")
 					(unit 1)
 				)
 			)

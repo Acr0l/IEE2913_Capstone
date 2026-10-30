@@ -152,7 +152,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/693eb474-e78d-4422-82d6-4f8237edff70")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -310,7 +310,7 @@
 		(property ki_fp_filters "SOT?23*")
 		(path "/3eb475df-406b-4557-b2ca-0c502fbd2aa8")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -692,7 +692,7 @@
 		(property ki_fp_filters "C_*")
 		(path "/45abaac6-6d81-4b30-af8a-bc1d83022783")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -850,7 +850,7 @@
 		(property ki_fp_filters "SOT?23*")
 		(path "/13effb08-2922-4ed8-8617-2661e520f9be")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1224,7 +1224,7 @@
 		(property ki_fp_filters "Pin* Test*")
 		(path "/2fd0b22b-0146-415c-ab26-95ec3f4a5024")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1391,7 +1391,7 @@
 		(property ki_fp_filters "Pin* Test*")
 		(path "/8f98d045-c840-4ba7-861c-9285ac650d78")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1566,7 +1566,7 @@
 		(property ki_fp_filters "R_*")
 		(path "/744aa9d5-5086-43ce-96c3-8e5cbd8dcc0c")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -1742,7 +1742,7 @@
 		(property ki_fp_filters "TO-???* *_Diode_* *SingleDiode* D_*")
 		(path "/e72f02a3-d8e7-4c50-b362-26537cb16842")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -2022,7 +2022,7 @@
 		(property ki_fp_filters "Pin* Test*")
 		(path "/6172f59e-2fff-46cf-a6e2-d51646a2a82e")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
@@ -2189,7 +2189,7 @@
 		(property ki_fp_filters "Jumper* TestPoint*2Pads* TestPoint*Bridge*")
 		(path "/d73cb5be-6390-43e5-a1a8-b59d8cb1134d")
 		(sheetname "/")
-		(sheetfile "motor_bomba.kicad_sch")
+		(sheetfile "control_bomba.kicad_sch")
 		(units
 			(unit
 				(name "A")
