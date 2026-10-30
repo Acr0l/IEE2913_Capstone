@@ -2,13 +2,16 @@
 """Panel del banco de pruebas de presión (ESP32 por serial).
 
 Requisitos:  pip install -r requirements.txt     (pyserial, matplotlib, numpy, scipy)
-Uso:         python panel_presion.py [--port COM5] [--baud 460800]
+Uso:         python presion.py [--port COM5] [--baud 460800]
 
-Pestañas:  Manual (bomba y válvula por separado) y Examen (inflar -> esperar -> desinflar,
-           con PID de pendiente en el ESP32). Al terminar un examen calcula PAS / PAD / PAM por
-           oscilometría sobre el desinflado (ver oscilometria.py).
+Pestañas:  Manual (bomba y válvula por separado), Examen (inflar -> esperar -> desinflar, con PID de
+           pendiente en el ESP32), Calibrar PID (identifica la válvula y calcula Kp/Ki) y Pruebas
+           (ciclo completo con métricas, energía por INA219 y exportación PNG/PDF/CSV).
+           Al terminar un examen calcula PAS / PAD / PAM por oscilometría sobre el desinflado.
+           Necesita analisis.py y oscilometria.py en la misma carpeta.
 """
 import argparse
+import os
 import collections
 import csv
 import itertools
@@ -28,6 +31,7 @@ from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 from matplotlib.figure import Figure
 from scipy import signal
 
+import analisis as an
 import oscilometria
 
 SAMPLE_HZ = 200
@@ -37,7 +41,7 @@ HIST = MAX_WINDOW_S * SAMPLE_HZ + 1000
 S_FIELDS = ["fault", "vno",
             "p_en", "p_tgt", "p_phys", "p_hz", "p_ss", "p_ss0", "p_ssms", "p_inv",
             "v_en", "v_tgt", "v_phys", "v_hz", "v_ss", "v_ss0", "v_ssms", "v_inv",
-            "off", "slp", "lim", "wdt"]
+            "off", "slp", "lim", "wdt", "ina_ok"]
 PHASE_ES = {"IDLE": "EN REPOSO", "INFLATE": "INFLANDO", "HOLD": "ESPERA",
             "DEFLATE": "DESINFLANDO", "DONE": "FINALIZADO", "ABORT": "ABORTADO"}
 ACTIVE = ("INFLATE", "HOLD", "DEFLATE")
@@ -338,11 +342,11 @@ class ExamTab(ttk.Frame):
         a = self.app
         if not a.ser:
             messagebox.showinfo("Examen", "Conecta primero el puerto.")
-            return
+            return False
         omin, omax = g(self.omin, 0, 100, 0), g(self.omax, 0, 100, 100)
         if omin >= omax:
             messagebox.showwarning("Examen", "Apertura mín debe ser menor que máx.")
-            return
+            return False
         slope = g(self.slope, -20, -0.05, -2.0)
         a.send("EXAM TARGET %.1f" % g(self.target, 20, 320, 160))
         a.send("EXAM PUMP %.1f %d %.1f %d" % (g(self.pduty, 0, 100, 80), self.ss_en.get(), g(self.ss0, 0, 100, 30),
@@ -360,6 +364,7 @@ class ExamTab(ttk.Frame):
             a.start_rec("examen")
             a.auto_rec = True
         a.send("EXAM START")
+        return True
 
     def update_sign(self, vno, vinv):
         self.sign.set("Válvula %s: más duty (energizada) = %s desinflado. La polaridad del pin (%s) no cambia este "
@@ -380,6 +385,502 @@ class ExamTab(ttk.Frame):
 
 
 # --------------------------------------------------------------------------
+# Visor de imagen (PNG generado) en una ventana aparte
+# --------------------------------------------------------------------------
+def show_image(root, path, title, sub=2):
+    try:
+        top = tk.Toplevel(root)
+        top.title(title)
+        img = tk.PhotoImage(file=path).subsample(sub, sub)
+        lab = tk.Label(top, image=img)
+        lab.image = img
+        lab.pack()
+        ttk.Label(top, text=path, foreground="#666").pack()
+    except Exception as e:
+        messagebox.showerror("Imagen", "%s\n%s" % (path, e))
+
+
+# --------------------------------------------------------------------------
+# Pestaña Calibrar PID: infla, abre la válvula en escalones y ajusta un modelo FOPDT
+# --------------------------------------------------------------------------
+class CalibTab(ttk.Frame):
+    TICK_MS = 200
+    RAMP = 1.5            # % de apertura por segundo en la búsqueda del punto de operación
+    SETTLE_S = 6.0        # tiempo en el punto de operación antes del primer escalón
+    P_MIN = 45.0          # por debajo de esta presión se corta la calibración
+
+    def __init__(self, master, app):
+        super().__init__(master, padding=4)
+        self.app = app
+        v = lambda x: tk.StringVar(value=str(x))
+        self.pcal, self.pduty = v(200), v(80)
+        self.dstep, self.tstep, self.npair = v(25), v(5), v(2)
+        self.kind = tk.StringVar(value="Normal")
+        self.status = tk.StringVar(value="Listo.")
+        self.detail = tk.StringVar(value="")
+        self.result = tk.StringVar(value="")
+        self.st = "idle"
+        self.t_st = 0.0
+        self.res = self.gains = self.png = None
+        self.fit_info = {}
+
+        info = ("Infla el sistema y abre la válvula con escalones de apertura para medir cómo responde la pendiente. "
+                "Con eso ajusta un modelo (ganancia K, constante de tiempo τ, retardo θ) y calcula Kp y Ki. "
+                "El ESP32 mantiene todas las protecciones (sobrepresión, watchdog); el PC solo manda la apertura.")
+        ttk.Label(self, text=info, foreground="#555", wraplength=400, justify="left").pack(anchor="w", pady=(0, 4))
+
+        f = ttk.LabelFrame(self, text="Parámetros", padding=5)
+        f.pack(fill="x", pady=2)
+
+        def entry(label, var, r, c=0, w=6, unit=""):
+            ttk.Label(f, text=label).grid(row=r, column=c, sticky="e", padx=(0, 3), pady=1)
+            ttk.Entry(f, textvariable=var, width=w).grid(row=r, column=c + 1, sticky="w")
+            if unit:
+                ttk.Label(f, text=unit, foreground="#666").grid(row=r, column=c + 2, sticky="w", padx=2)
+        entry("Presión de inflado", self.pcal, 0, 0, unit="mmHg")
+        entry("Duty bomba", self.pduty, 0, 3, unit="%")
+        entry("Tamaño del escalón (± % de la apertura)", self.dstep, 1, 0, unit="%")
+        entry("Duración de cada escalón", self.tstep, 2, 0, unit="s")
+        entry("Pares de escalones", self.npair, 2, 3)
+        ttk.Label(f, text="Respuesta deseada").grid(row=3, column=0, sticky="e")
+        cb = ttk.Combobox(f, textvariable=self.kind, values=list(an.TAUC), width=9, state="readonly")
+        cb.grid(row=3, column=1, sticky="w")
+        cb.bind("<<ComboboxSelected>>", lambda e: self.recalc())
+        ttk.Label(f, text="Pendiente objetivo y ventana: los de la pestaña Examen.", foreground="#666").grid(
+            row=4, column=0, columnspan=6, sticky="w", pady=(3, 0))
+
+        bt = ttk.Frame(self)
+        bt.pack(fill="x", pady=4)
+        self.go = tk.Button(bt, text="CALIBRAR PID", bg="#1565c0", fg="white", font=("Helvetica", 12, "bold"),
+                            command=self.start, height=2)
+        self.go.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        tk.Button(bt, text="DETENER", bg="#ef6c00", fg="white", font=("Helvetica", 12, "bold"), height=2,
+                  command=lambda: self.fail("Detenido por el usuario.")).pack(side="left", fill="x", expand=True)
+
+        st = ttk.LabelFrame(self, text="Estado", padding=5)
+        st.pack(fill="x", pady=2)
+        self.status_lbl = tk.Label(st, textvariable=self.status, font=("Helvetica", 15, "bold"), fg="#37474f",
+                                   wraplength=400, justify="left")
+        self.status_lbl.pack(anchor="w")
+        ttk.Label(st, textvariable=self.detail, font=("Courier", 9)).pack(anchor="w")
+        self.bar = ttk.Progressbar(st, maximum=100)
+        self.bar.pack(fill="x", pady=3)
+
+        rs = ttk.LabelFrame(self, text="Resultado", padding=5)
+        rs.pack(fill="x", pady=2)
+        ttk.Label(rs, textvariable=self.result, font=("Courier", 9), justify="left", wraplength=420).pack(anchor="w")
+        b2 = ttk.Frame(rs)
+        b2.pack(fill="x", pady=(4, 0))
+        self.apply_btn = ttk.Button(b2, text="Aplicar a Examen", command=self.apply, state="disabled")
+        self.apply_btn.pack(side="left")
+        self.plot_btn = ttk.Button(b2, text="Ver gráfico", command=self.show, state="disabled")
+        self.plot_btn.pack(side="left", padx=6)
+        app.root.after(self.TICK_MS, self.tick)
+
+    # ---- utilidades
+    def g(self, var, lo, hi, d):
+        return num(var.get(), lo, hi, d)
+
+    def say(self, txt, color="#37474f", detail=None):
+        self.status.set(txt)
+        self.status_lbl.config(fg=color)
+        if detail is not None:
+            self.detail.set(detail)
+
+    def rate_now(self):
+        a = self.app
+        n = max(3, int(round(self.win * SAMPLE_HZ)))
+        if len(a.mm) < n + 2:
+            return float("nan")
+        x = np.fromiter(itertools.islice(reversed(a.mm), n), float)[::-1]
+        return -float(an.slope_trailing(x, n)[-1])
+
+    def p_now(self):
+        return float(np.mean(list(itertools.islice(reversed(self.app.mm), 20)))) if len(self.app.mm) else 0.0
+
+    # ---- control
+    def start(self):
+        a = self.app
+        if not a.ser:
+            messagebox.showinfo("Calibrar", "Conecta primero el puerto.")
+            return
+        if self.st not in ("idle",) or a.ex_state in ACTIVE:
+            messagebox.showinfo("Calibrar", "Hay un examen o calibración en curso.")
+            return
+        ex = a.exam
+        self.tgt = abs(num(ex.slope.get(), -20, -0.05, -2.0))
+        self.win = num(ex.win.get(), 0.5, 4.5, 1.5)
+        self.omax = 100.0
+        pc = self.g(self.pcal, 80, 290, 200)
+        a.send("EXAM TARGET %.1f" % pc)
+        a.send("EXAM PUMP %.1f %d %.1f %d" % (self.g(self.pduty, 0, 100, 80), ex.ss_en.get(),
+                                              num(ex.ss0.get(), 0, 100, 30), num(ex.ssms.get(), 0, 60000, 1500)))
+        a.send("EXAM HOLD 1500")
+        a.send("EXAM END 15")
+        a.send("EXAM TMAX 400")
+        a.send("EXAM MODE 2")
+        a.exam_target_slope = None
+        a.send("EXAM START")
+        self.res = self.gains = self.png = None
+        self.result.set("")
+        self.apply_btn.config(state="disabled")
+        self.plot_btn.config(state="disabled")
+        self.st, self.t_st = "inflate", time.time()
+        self.open = 0.0
+        self.hit = 0
+        self.go.config(state="disabled")
+        self.say("Inflando…", "#1565c0")
+
+    def fail(self, msg):
+        if self.st == "idle":
+            return
+        self.app.send("EXAM STOP")
+        self.st = "idle"
+        self.go.config(state="normal")
+        self.bar["value"] = 0
+        self.say(msg, "#c62828", "")
+
+    def tick(self):
+        self.app.root.after(self.TICK_MS, self.tick)
+        a, st, now = self.app, self.st, time.time()
+        if st == "idle":
+            return
+        if now - self.t_st > 6 and a.ex_state in ("ABORT", "IDLE", "DONE") and st != "ident":
+            if st == "steps" and len(self.done_steps) >= 3:
+                self.identify()
+            else:
+                self.fail("El examen terminó antes de tiempo (%s)." % a.ex_state)
+            return
+        p = self.p_now()
+        pc = self.g(self.pcal, 80, 290, 200)
+        if st == "inflate":
+            self.bar["value"] = 20 * min(p / pc, 1)
+            self.say("Inflando…", "#1565c0", "P = %5.1f / %.0f mmHg" % (p, pc))
+            if a.ex_state == "DEFLATE":
+                self.st, self.t_st, self.open, self.hit = "ramp", now, 0.0, 0
+                self.say("Buscando punto de operación…", "#00695c")
+            elif now - self.t_st > 120:
+                self.fail("No se alcanzó la presión: revisa la bomba o fugas.")
+        elif st == "ramp":
+            self.open = min(100.0, self.open + self.RAMP * self.TICK_MS / 1000.0)
+            a.send("EXAM OPEN %.2f" % self.open)
+            r = self.rate_now()
+            self.bar["value"] = 20 + 25 * min(self.open / 40.0, 1)
+            self.detail.set("apertura %5.1f %% · caída %5.2f mmHg/s (meta %.2f) · P %5.1f" % (
+                self.open, r if np.isfinite(r) else 0.0, 0.8 * self.tgt, p))
+            self.hit = self.hit + 1 if (np.isfinite(r) and r >= 0.8 * self.tgt) else 0
+            if self.hit >= 5:
+                self.o_star = max(self.open - self.RAMP * (self.win / 2 + 0.5), 1.0)
+                a.send("EXAM OPEN %.2f" % self.o_star)
+                self.st, self.t_st = "settle", now
+                self.t_settle = a.t[-1] if a.t else 0.0
+                self.say("Estabilizando en el punto de operación (%.1f %%)…" % self.o_star, "#00695c")
+            elif self.open >= 100.0 or p < self.P_MIN:
+                self.fail("No se alcanzó %.1f mmHg/s ni con la válvula al máximo (o la presión se acabó)." %
+                          (0.8 * self.tgt))
+        elif st == "settle":
+            self.bar["value"] = 45 + 10 * min((now - self.t_st) / self.SETTLE_S, 1)
+            if now - self.t_st >= self.SETTLE_S:
+                d = max(5.0, self.g(self.dstep, 5, 60, 25) / 100.0 * self.o_star)
+                lo, hi = max(0.0, self.o_star - d), min(100.0, self.o_star + d)
+                n = int(self.g(self.npair, 1, 4, 2))
+                self.seq = [lo, hi] * n
+                self.k, self.done_steps = 0, []
+                self.t_fit0 = self.t_settle + self.SETTLE_S - 1.0
+                self.st, self.t_st = "steps", now
+                a.send("EXAM OPEN %.2f" % self.seq[0])
+        elif st == "steps":
+            dur = self.g(self.tstep, 2, 20, 5)
+            self.bar["value"] = 55 + 40 * (self.k + min((now - self.t_st) / dur, 1)) / len(self.seq)
+            self.say("Escalón %d de %d: apertura %.1f %%" % (self.k + 1, len(self.seq), self.seq[self.k]), "#00695c",
+                     "P %5.1f mmHg · caída %5.2f mmHg/s" % (p, self.rate_now() if np.isfinite(self.rate_now()) else 0))
+            if now - self.t_st >= dur:
+                self.done_steps.append(self.seq[self.k])
+                self.k += 1
+                if self.k >= len(self.seq):
+                    self.identify()
+                    return
+                self.t_st = now
+                a.send("EXAM OPEN %.2f" % self.seq[self.k])
+            elif p < self.P_MIN:
+                if len(self.done_steps) >= 3:
+                    self.identify()
+                else:
+                    self.fail("La presión bajó de %.0f mmHg antes de completar los escalones; sube la presión de inflado." %
+                              self.P_MIN)
+
+    # ---- identificación
+    def identify(self):
+        a = self.app
+        self.st = "ident"
+        a.send("EXAM STOP")
+        self.say("Calculando…", "#6a1b9a")
+        self.app.root.update_idletasks()
+        try:
+            t, p = np.array(a.t), np.array(a.mm)
+            sel = t >= self.t_fit0 - self.win - 7.0
+            xt, xo = np.array(a.xlog_t), np.array(a.xlog_o)
+            self.res = an.identificar(t[sel], p[sel], xt, xo, self.win, self.t_fit0)
+        except Exception as e:
+            self.st = "idle"
+            self.go.config(state="normal")
+            self.say("No se pudo identificar: %s" % e, "#c62828", "")
+            return
+        self.fit_xt, self.fit_xo, self.fit_t, self.fit_p = xt, xo, t[sel], p[sel]
+        self.st = "idle"
+        self.go.config(state="normal")
+        self.bar["value"] = 100
+        self.recalc()
+        self.apply_btn.config(state="normal")
+        self.plot_btn.config(state="normal")
+
+    def recalc(self):
+        r = self.res
+        if r is None:
+            return
+        ex = self.app.exam
+        g = self.gains = an.gains_simc(r["K"], r["tau"], r["theta"], self.kind.get())
+        tgt = abs(num(ex.slope.get(), -20, -0.05, -2.0))
+        pe = num(ex.target.get(), 20, 320, 160)
+        f = (pe / r["Pref"]) ** r["a"]
+        o0 = float(np.clip((tgt / f - r["z0"]) / r["K"], num(ex.omin.get(), 0, 100, 0), num(ex.omax.get(), 0, 100, 100)))
+        g["o0"] = o0
+        k40 = r["K"] * (40.0 / r["Pref"]) ** r["a"]
+        warn = an.diagnostico_ident(r, self.o_star if hasattr(self, "o_star") else 0, True)
+        txt = ("Modelo: K = %.4f (mmHg/s)/%%  (±%.0f %%)\n"
+               "        τ = %.2f s · θ = %.2f s · R² = %.2f\n"
+               "        a = %.2f (K ∝ P^a); K a 40 mmHg = %.0f %% de K a %.0f mmHg\n"
+               "Gains (%s): Kp = %.2f · Ki = %.2f · Kd = 0 · apertura inicial = %.0f %%\n"
+               "Asentamiento esperado ≈ %.1f s (lazo cerrado τc = %.1f s)" % (
+                   r["K"], 100 * r["sd_K"] / r["K"] if np.isfinite(r["sd_K"]) else float("nan"), r["tau"],
+                   r["theta"], r["r2"], r["a"], 100 * k40 / r["K"], r["Pref"], self.kind.get(), g["kp"], g["ki"], o0,
+                   g["settle_est"], g["tauc"]))
+        if warn:
+            txt += "\n⚠ " + "\n⚠ ".join(warn)
+        self.result.set(txt)
+        ok = np.isfinite(r["r2"]) and r["r2"] >= 0.75
+        self.say("Calibración lista" if ok else "Calibración lista (revisa advertencias)",
+                 "#2e7d32" if ok else "#ef6c00", "")
+        try:
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            os.makedirs("calibraciones", exist_ok=True)
+            self.png = os.path.join("calibraciones", "calibracion_pid_%s.png" % ts)
+            an.fig_calibracion(r, g, self.fit_xt, self.fit_xo, self.fit_t, self.fit_p, self.t_fit0, self.png,
+                               "(%s)" % self.kind.get())
+            self.app.logmsg("I,calibración guardada en " + self.png)
+        except Exception as e:
+            self.app.logmsg("E,no se pudo guardar el gráfico: %s" % e)
+
+    def apply(self):
+        if not self.gains:
+            return
+        ex, g = self.app.exam, self.gains
+        ex.kp.set("%.2f" % g["kp"])
+        ex.ki.set("%.2f" % g["ki"])
+        ex.kd.set("0")
+        ex.o0.set("%.0f" % g["o0"])
+        ex.mode.set(1)
+        self.app.logmsg("I,Examen: Kp=%.2f Ki=%.2f Kd=0 apertura inicial=%.0f %%" % (g["kp"], g["ki"], g["o0"]))
+        self.app.nb.select(self.app.exam)
+
+    def show(self):
+        if self.png and os.path.exists(self.png):
+            show_image(self.app.root, self.png, "Calibración del PID", sub=2)
+
+
+# --------------------------------------------------------------------------
+# Pestaña Pruebas: ciclo completo con métricas, energía (INA219) y exportación
+# --------------------------------------------------------------------------
+class PruebasTab(ttk.Frame):
+    def __init__(self, master, app):
+        super().__init__(master, padding=4)
+        self.app = app
+        v = lambda x: tk.StringVar(value=str(x))
+        self.name, self.notes = v("Prueba 1"), v("")
+        self.rsh, self.band = v("0.4"), v("0.5")
+        self.ina_txt = tk.StringVar(value="INA219: sin datos aún")
+        self.live = tk.StringVar(value="")
+        self.state = tk.StringVar(value="Listo.")
+        self.folder = None
+        self.active = self.seen = False
+        self.p = None
+
+        ttk.Label(self, text="Ejecuta un ciclo completo con los parámetros de la pestaña Examen y mide: duración total, "
+                             "inflado, desinflado, asentamiento y seguimiento del PID, corriente y energía.",
+                  foreground="#555", wraplength=410, justify="left").pack(anchor="w", pady=(0, 4))
+
+        fi = ttk.LabelFrame(self, text="Medición de corriente (INA219)", padding=5)
+        fi.pack(fill="x", pady=2)
+        ttk.Label(fi, textvariable=self.ina_txt, font=("Courier", 9)).grid(row=0, column=0, columnspan=4, sticky="w")
+        ttk.Label(fi, text="R shunt").grid(row=1, column=0, sticky="e")
+        ttk.Entry(fi, textvariable=self.rsh, width=7).grid(row=1, column=1, sticky="w")
+        ttk.Label(fi, text="Ω  (0.4 Ω → máx. 0.8 A; 0.1 Ω → máx. 3.2 A)", foreground="#666").grid(row=1, column=2,
+                                                                                               sticky="w")
+        ttk.Button(fi, text="Reintentar INA219", command=lambda: app.send("INA")).grid(row=2, column=0, columnspan=2,
+                                                                                      sticky="w", pady=2)
+        ttk.Label(fi, text="Cableado: SDA GPIO21, SCL GPIO22, 3.3 V, GND. Vin+ a la fuente y Vin− a bomba/válvula.",
+                  foreground="#666", wraplength=400, justify="left").grid(row=3, column=0, columnspan=4, sticky="w")
+
+        fp = ttk.LabelFrame(self, text="Prueba", padding=5)
+        fp.pack(fill="x", pady=2)
+        ttk.Label(fp, text="Nombre").grid(row=0, column=0, sticky="e")
+        ttk.Entry(fp, textvariable=self.name, width=30).grid(row=0, column=1, columnspan=3, sticky="w")
+        ttk.Label(fp, text="Notas").grid(row=1, column=0, sticky="e")
+        ttk.Entry(fp, textvariable=self.notes, width=44).grid(row=1, column=1, columnspan=3, sticky="w")
+        ttk.Label(fp, text="Banda de asentamiento ±").grid(row=2, column=0, sticky="e")
+        ttk.Entry(fp, textvariable=self.band, width=6).grid(row=2, column=1, sticky="w")
+        ttk.Label(fp, text="mmHg/s", foreground="#666").grid(row=2, column=2, sticky="w")
+        ttk.Button(fp, text="Preset ciclo rápido", command=self.preset_fast).grid(row=3, column=0, columnspan=2,
+                                                                                 sticky="w", pady=2)
+        self.params_lbl = ttk.Label(fp, text="", foreground="#444", wraplength=400, justify="left")
+        self.params_lbl.grid(row=4, column=0, columnspan=4, sticky="w")
+
+        bt = ttk.Frame(self)
+        bt.pack(fill="x", pady=4)
+        self.go = tk.Button(bt, text="EJECUTAR PRUEBA", bg="#1565c0", fg="white", font=("Helvetica", 12, "bold"),
+                            command=self.start, height=2)
+        self.go.pack(side="left", fill="x", expand=True, padx=(0, 4))
+        tk.Button(bt, text="DETENER", bg="#ef6c00", fg="white", font=("Helvetica", 12, "bold"), height=2,
+                  command=lambda: app.send("EXAM STOP")).pack(side="left", fill="x", expand=True)
+
+        st = ttk.LabelFrame(self, text="Estado", padding=5)
+        st.pack(fill="x", pady=2)
+        ttk.Label(st, textvariable=self.state, font=("Helvetica", 14, "bold"), wraplength=400).pack(anchor="w")
+        ttk.Label(st, textvariable=self.live, font=("Courier", 9), justify="left").pack(anchor="w")
+
+        rs = ttk.LabelFrame(self, text="Resultado", padding=5)
+        rs.pack(fill="x", pady=2)
+        tf = ttk.Frame(rs)
+        tf.pack(fill="x")
+        self.txt = tk.Text(tf, height=9, width=62, font=("Courier", 8), state="disabled", wrap="none")
+        sb = ttk.Scrollbar(tf, orient="vertical", command=self.txt.yview)
+        self.txt.config(yscrollcommand=sb.set)
+        self.txt.pack(side="left", fill="x", expand=True)
+        sb.pack(side="right", fill="y")
+        b2 = ttk.Frame(rs)
+        b2.pack(fill="x", pady=(4, 0))
+        self.b_fig = ttk.Button(b2, text="Ver figura", command=lambda: self.show("figura.png"), state="disabled")
+        self.b_fig.pack(side="left")
+        self.b_pid = ttk.Button(b2, text="Ver PID", command=lambda: self.show("pid.png"), state="disabled")
+        self.b_pid.pack(side="left", padx=6)
+
+    def set_result(self, txt):
+        self.txt.config(state="normal")
+        self.txt.delete("1.0", "end")
+        self.txt.insert("1.0", txt)
+        self.txt.config(state="disabled")
+
+    def preset_fast(self):
+        ex = self.app.exam
+        ex.pduty.set("100")
+        ex.ss_en.set(0)
+        ex.hold.set("300")
+        ex.mode.set(1)
+        self.app.logmsg("I,Preset rápido: bomba 100 %, sin partida suave, espera 300 ms. El desinflado queda limitado "
+                        "por la pendiente objetivo.")
+
+    def snapshot(self):
+        ex = self.app.exam
+        g = lambda var, lo, hi, d: num(var.get(), lo, hi, d)
+        return dict(name=self.name.get().strip(), notes=self.notes.get().strip(),
+                    fecha=datetime.now().strftime("%Y-%m-%d %H:%M"), target=g(ex.target, 20, 320, 160),
+                    pump_duty=g(ex.pduty, 0, 100, 80), slope_tgt=g(ex.slope, -20, -0.05, -2.0),
+                    kp=g(ex.kp, 0, 1000, 2), ki=g(ex.ki, 0, 1000, 6), kd=g(ex.kd, 0, 1000, 0),
+                    o0=g(ex.o0, 0, 100, 30), omin=g(ex.omin, 0, 100, 0), omax=g(ex.omax, 0, 100, 100),
+                    win=g(ex.win, 0.5, 4.5, 1.5), endp=g(ex.endp, 0, 250, 20), hold_ms=g(ex.hold, 0, 60000, 1000),
+                    mode=ex.mode.get(), fixed=g(ex.fixed, 0, 100, 30), ss=ex.ss_en.get(),
+                    band=num(self.band.get(), 0.05, 5, 0.5), rshunt=num(self.rsh.get(), 0.001, 10, 0.4))
+
+    def start(self):
+        a = self.app
+        if not a.ser:
+            messagebox.showinfo("Pruebas", "Conecta primero el puerto.")
+            return
+        if a.ex_state in ACTIVE:
+            messagebox.showinfo("Pruebas", "Ya hay un examen en curso.")
+            return
+        if len(a.mm) and np.mean(list(itertools.islice(reversed(a.mm), 40))) > 15.0:
+            self.state.set("Espera a que la presión baje de 15 mmHg (ahora %.0f): el ciclo debe partir de la atmósfera." %
+                           np.mean(list(itertools.islice(reversed(a.mm), 40))))
+            return
+        self.p = self.snapshot()
+        a.begin_test()
+        self.set_result("")
+        self.b_fig.config(state="disabled")
+        self.b_pid.config(state="disabled")
+        if not a.exam.start():
+            a.test_active = False
+            return
+        self.active, self.seen = True, False
+        self.go.config(state="disabled")
+        self.state.set("Ejecutando…")
+
+    def on_state(self, state):
+        if not self.active:
+            return
+        if state in ACTIVE:
+            self.seen = True
+        if not self.seen:                       # estados viejos (ABORT/DONE del examen anterior) antes de arrancar
+            return
+        self.state.set({"INFLATE": "Inflando…", "HOLD": "Espera…", "DEFLATE": "Desinflando…"}.get(state, state))
+        if state in ("DONE", "ABORT"):
+            self.active = False
+            self.state.set("Midiendo venteo final…")
+            self.app.root.after(3000, lambda: self.finalize(state))
+
+    def finalize(self, state):
+        a = self.app
+        a.test_active = False
+        self.go.config(state="normal")
+        try:
+            d = a.test_data()
+            d2, m = an.analizar_prueba(d, self.p)
+            r = a.osc if state == "DONE" else None
+            if r is not None:
+                m.update(osc_ok=bool(r.ok), pas=float(r.pas), pad=float(r.pad), pam=float(r.pam), fc=float(r.fc),
+                         osc_msg=str(r.motivo or ""))
+            ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+            self.folder = os.path.join("pruebas", "prueba_" + ts)
+            an.exportar_prueba(d2, m, self.p, self.folder)
+        except Exception as e:
+            self.state.set("No se pudo analizar: %s" % e)
+            return
+        self.state.set(("Prueba ABORTADA" if state == "ABORT" else "Prueba lista") + " — exportada")
+        lines = []
+        for sec, rows in an.tabla(m, self.p):
+            lines.append(sec.upper())
+            lines += ["  %-28s %s" % r for r in rows]
+        lines.append("\nCarpeta: " + os.path.abspath(self.folder))
+        lines.append("figura.png · pid.png · reporte.pdf · resumen.csv/json · datos.csv")
+        self.set_result("\n".join(lines))
+        self.b_fig.config(state="normal")
+        self.b_pid.config(state="normal")
+        a.logmsg("I,prueba exportada en " + self.folder)
+        self.show("figura.png")
+
+    def show(self, name):
+        if self.folder:
+            show_image(self.app.root, os.path.join(self.folder, name), "Prueba — " + name, sub=2)
+
+    def refresh(self, ina_ok, ish, vbus):
+        rs = num(self.rsh.get(), 0.001, 10, 0.4)
+        if not ina_ok:
+            self.ina_txt.set("INA219: NO detectado (revisa cableado y pulsa Reintentar)")
+        elif np.isfinite(ish) and np.isfinite(vbus):
+            i = ish * 1e-6 / rs
+            sat = (" ¡SATURADO! (máx. %.2f A)" % (0.32 / rs)) if abs(ish) >= 319000 else ""
+            self.ina_txt.set("INA219 OK · I = %7.1f mA · Vbus = %5.2f V · P = %5.2f W%s" % (i * 1e3, vbus * 1e-3,
+                                                                                         i * vbus * 1e-3, sat))
+        ex = self.app.exam
+        self.params_lbl.config(text="Usa: objetivo %s mmHg · bomba %s %% · %s" % (
+            ex.target.get(), ex.pduty.get(), ("PID %s mmHg/s (Kp %s, Ki %s)" % (ex.slope.get(), ex.kp.get(), ex.ki.get()))
+            if ex.mode.get() == 1 else "apertura fija %s %%" % ex.fixed.get()))
+        if self.active and self.app.t:
+            self.live.set("t = %5.1f s · P = %5.1f mmHg · E acumulada = %s" % (
+                self.app.t[-1] - self.app.test_t0, self.app.mm[-1], self.app.test_energy_txt(rs)))
+
+
+# --------------------------------------------------------------------------
 # Aplicación
 # --------------------------------------------------------------------------
 class App:
@@ -394,6 +895,13 @@ class App:
         mk = lambda: collections.deque(maxlen=HIST)
         self.t, self.mm, self.dcmv, self.acmv = mk(), mk(), mk(), mk()
         self.fmm, self.fac_, self.sl, self.ph = mk(), mk(), mk(), mk()
+        self.ish, self.vbus = mk(), mk()
+        self.xlog_t = collections.deque(maxlen=60000)
+        self.xlog_o = collections.deque(maxlen=60000)
+        self.test_active = False
+        self.tbuf = None
+        self.test_t0 = 0.0
+        self.rshunt = 0.1
         self.t0 = None
         self.status = {}
         self.ex_state = None
@@ -520,6 +1028,10 @@ class App:
         nb.add(man, text="  Manual  ")
         self.exam = ExamTab(nb, self)
         nb.add(self.exam, text="  Examen  ")
+        self.calib = CalibTab(nb, self)
+        nb.add(self.calib, text="  Calibrar PID  ")
+        self.pruebas = PruebasTab(nb, self)
+        nb.add(self.pruebas, text="  Pruebas  ")
 
         self.pump = ActPanel(man, self, "Bomba", "PUMP", 20000, True)
         self.pump.pack(fill="x", pady=3)
@@ -575,7 +1087,8 @@ class App:
             messagebox.showerror("Puerto", str(e))
             return
         self.t0 = None
-        for d in (self.t, self.mm, self.dcmv, self.acmv, self.fmm, self.fac_, self.sl, self.ph):
+        for d in (self.t, self.mm, self.dcmv, self.acmv, self.fmm, self.fac_, self.sl, self.ph, self.ish, self.vbus,
+                  self.xlog_t, self.xlog_o):
             d.clear()
         self.fdc.reset()
         self.fac.reset()
@@ -638,10 +1151,13 @@ class App:
         try:
             if line.startswith("D,"):
                 f = line.split(",")
-                return [float(v) for v in f[1:8]]
+                r = [float(v) for v in f[1:8]]
+                r += [float(v) for v in f[8:10]] if len(f) >= 10 else [float("nan")] * 2
+                return r
             if line.startswith("S,"):
                 f = line.split(",")
                 st = {k: (v if k == "fault" else float(v)) for k, v in zip(S_FIELDS, f[1:])}
+                st.setdefault("ina_ok", 0.0)
                 self.status = st
                 self.pump.set_status(st["p_en"], st["p_tgt"], st["p_phys"], st["p_inv"])
                 self.valve.set_status(st["v_en"], st["v_tgt"], st["v_phys"], st["v_inv"])
@@ -652,6 +1168,9 @@ class App:
             elif line.startswith("X,"):
                 f = line.split(",")
                 self.on_exam(f[1], float(f[2]), float(f[3]), int(f[4]), float(f[5]), f[6])
+                if len(f) >= 8 and self.t0 is not None:        # (millis del ESP, apertura) para reconstruir la apertura
+                    self.xlog_t.append((float(f[7]) - self.t0) / 1000.0)
+                    self.xlog_o.append(float(f[5]))
             elif line.startswith(("I,", "E,")):
                 self.logmsg(line)
         except (ValueError, IndexError):
@@ -659,7 +1178,7 @@ class App:
         return None
 
     def ingest(self, rows):
-        a = np.array(rows, float)                     # t_ms, mmHg, dc, ac, fase, bomba%, valvula%
+        a = np.array(rows, float)           # t_ms, mmHg, dc, ac, fase, bomba%, valvula%, shunt_uV, vbus_mV
         if self.t0 is None:
             self.t0 = a[0, 0]
         ts = (a[:, 0] - self.t0) / 1000.0
@@ -681,12 +1200,51 @@ class App:
         self.fac_.extend(fa)
         self.sl.extend(sl)
         self.ph.extend(a[:, 4])
+        self.ish.extend(a[:, 7])
+        self.vbus.extend(a[:, 8])
+        if self.test_active and self.tbuf is not None:
+            for k, col in zip(("t", "esp", "mm", "dc", "ac", "fase", "bomba", "valv", "sh", "vb"),
+                              (ts, a[:, 0], a[:, 1], a[:, 2], a[:, 3], a[:, 4], a[:, 5], a[:, 6], a[:, 7], a[:, 8])):
+                self.tbuf[k].extend(col)
         if self.csv_w:
             for i in range(len(a)):
                 self.csv_w.writerow(["%.3f" % ts[i], "%d" % a[i, 0], "%.2f" % a[i, 1], "%.2f" % fm[i],
                                      "%.1f" % a[i, 2], "%.1f" % a[i, 3], "%.1f" % fa[i],
                                      "" if np.isnan(sl[i]) else "%.3f" % sl[i], "%d" % a[i, 4],
-                                     "%.1f" % a[i, 5], "%.1f" % a[i, 6]])
+                                     "%.1f" % a[i, 5], "%.1f" % a[i, 6],
+                                     "" if np.isnan(a[i, 7]) else "%d" % a[i, 7],
+                                     "" if np.isnan(a[i, 8]) else "%d" % a[i, 8]])
+
+    # ---------------- pruebas ----------------
+    KEYS = ("t", "esp", "mm", "dc", "ac", "fase", "bomba", "valv", "sh", "vb")
+
+    def begin_test(self):
+        pre = SAMPLE_HZ                                  # 1 s de datos previos (corriente en reposo)
+        src = (self.t, None, self.mm, self.dcmv, self.acmv, self.ph, None, None, self.ish, self.vbus)
+        self.tbuf = {k: [] for k in self.KEYS}
+        self.test_t0 = self.t[-1] if self.t else 0.0
+        for k, d in zip(self.KEYS, src):
+            if d is not None:
+                self.tbuf[k] = list(itertools.islice(reversed(d), pre))[::-1]
+        n = len(self.tbuf["t"])
+        self.tbuf["esp"] = [self.t0 + 1000.0 * x for x in self.tbuf["t"]]
+        self.tbuf["bomba"] = [0.0] * n
+        self.tbuf["valv"] = [0.0] * n
+        self.test_active = True
+
+    def test_data(self):
+        d = {k: np.array(v, float) for k, v in self.tbuf.items()}
+        d["xt"], d["xo"] = np.array(self.xlog_t), np.array(self.xlog_o)
+        d["ina_ok"] = int(self.status.get("ina_ok", 0))
+        return d
+
+    def test_energy_txt(self, rs):
+        b = self.tbuf
+        if not b or not b["sh"] or not np.isfinite(b["sh"][-1]) or not self.status.get("ina_ok", 0):
+            return "n/d"
+        sh, vb, t = np.array(b["sh"]), np.array(b["vb"]), np.array(b["t"])
+        pw = vb * 1e-3 * sh * 1e-6 / rs
+        return "%.1f J" % an._trapz(pw, t)
 
     # ---------------- filtros / pendiente ----------------
     def set_filter(self, filt, kind, p1, p2):
@@ -724,6 +1282,7 @@ class App:
     # ---------------- examen ----------------
     def on_exam(self, state, t_ms, slope_fw, valid, opening, reason):
         self.exam.update_state(state, t_ms, slope_fw, valid, opening, reason)
+        self.pruebas.on_state(state)
         if state != self.ex_state:
             prev, self.ex_state = self.ex_state, state
             if prev is not None and state != "IDLE":
@@ -732,6 +1291,7 @@ class App:
                 self.events.append((self.t[-1] if self.t else 0.0, lab))
             if state == "INFLATE":
                 self.exam.summary.set("")
+                self.osc = None
                 self.exam.bp.set("PAS/PAD  --- / ---")
                 self.exam.bp_lbl.config(fg="#37474f")
                 self.exam.env_btn.config(state="disabled")
@@ -752,7 +1312,12 @@ class App:
 
     def osc_summary(self):
         """PAS / PAD / PAM por oscilometría sobre el último desinflado (ver oscilometria.py)."""
-        r = self.osc = oscilometria.estimar(np.array(self.t), np.array(self.mm), np.array(self.ph), fs=self.fs)
+        try:
+            r = self.osc = oscilometria.estimar(np.array(self.t), np.array(self.mm), np.array(self.ph), fs=self.fs)
+        except Exception as e:                       # nunca debe botar el resumen del examen
+            self.osc = None
+            self.logmsg("E,oscilometría: %s" % e)
+            return "Oscilometría: error (%s)" % e
         f = lambda v: "---" if np.isnan(v) else "%.0f" % v
         self.exam.bp.set("PAS/PAD  %s / %s mmHg   (PAM %s · FC %s)" % (f(r.pas), f(r.pad), f(r.pam), f(r.fc)))
         self.exam.bp_lbl.config(fg="#2e7d32" if r.ok else "#ef6c00")
@@ -804,6 +1369,7 @@ class App:
         mm = float(np.mean(list(itertools.islice(reversed(self.fmm), n_big))))
         self.big.config(text="%6.1f" % mm)
         self.small.config(text="DC %7.1f mV   AC %7.1f mV" % (self.dcmv[-1], self.acmv[-1]))
+        self.pruebas.refresh(int(self.status.get("ina_ok", 0)), self.ish[-1], self.vbus[-1])
         sl = self.sl[-1]
         if np.isnan(sl):
             self.slope_lbl.config(text="--")
@@ -886,7 +1452,8 @@ class App:
         self.csv_f = open(name, "w", newline="")
         self.csv_w = csv.writer(self.csv_f)
         self.csv_w.writerow(["t_s", "esp_ms", "mmHg_crudo", "mmHg_filtrado", "dc_mV", "ac_mV_crudo",
-                             "ac_mV_filtrado", "pendiente_mmHg_s", "fase", "bomba_pin_pct", "valvula_pin_pct"])
+                             "ac_mV_filtrado", "pendiente_mmHg_s", "fase", "bomba_pin_pct", "valvula_pin_pct", "shunt_uV",
+                             "vbus_mV"])
         self.rec_name = name
         self.rec_btn.config(text="Detener (%s)" % name)
         self.logmsg("I,grabando " + name)

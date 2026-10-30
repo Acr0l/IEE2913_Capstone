@@ -80,7 +80,7 @@ class Link:
                 continue
             if line.startswith("D,"):
                 f = line.split(",")
-                if len(f) != 8:
+                if len(f) < 8:          # firmware nuevo agrega shunt_uV y vbus_mV al final
                     continue
                 try:
                     v = [float(x) for x in f[1:]]

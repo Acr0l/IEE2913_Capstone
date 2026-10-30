@@ -13,12 +13,13 @@
 //    no cambia. Solo se puede modificar con la salida APAGADA.
 //
 //  ESP32 -> PC
-//    D,<t_ms>,<mmHg>,<dc_mV>,<ac_mV>,<fase>,<bomba_pin_%>,<valvula_pin_%>   (200 Hz)
+//    D,<t_ms>,<mmHg>,<dc_mV>,<ac_mV>,<fase>,<bomba_pin_%>,<valvula_pin_%>,<shunt_uV>,<vbus_mV>   (200 Hz)
+//      shunt_uV / vbus_mV: INA219 (0 si no hay INA219; ver campo ina de la línea S)
 //    S,<fault>,<vno>,
 //      <pEn>,<pTgt>,<pPhys>,<pHz>,<pSsEn>,<pSsStart>,<pSsMs>,<pInv>,
 //      <vEn>,<vTgt>,<vPhys>,<vHz>,<vSsEn>,<vSsStart>,<vSsMs>,<vInv>,
-//      <offset_mV>,<mV_por_mmHg>,<limite_mmHg>,<wdt_ms>                      (5 Hz)
-//    X,<estado>,<t_examen_ms>,<pendiente_mmHg_s>,<pend_valida>,<apertura_%>,<motivo>   (5 Hz)
+//      <offset_mV>,<mV_por_mmHg>,<limite_mmHg>,<wdt_ms>,<ina_ok>             (5 Hz)
+//    X,<estado>,<t_examen_ms>,<pendiente_mmHg_s>,<pend_valida>,<apertura_%>,<motivo>,<millis_esp>   (5 Hz y tras cada comando)
 //    I,<texto>  informativo      E,<texto>  error
 //    fase: 0 reposo, 1 inflando, 2 espera, 3 desinflando, 4 fin, 5 abortado
 //
@@ -28,17 +29,20 @@
 //    EXAM TARGET <mmHg>                 presión a la que se apaga la bomba
 //    EXAM PUMP <duty%> <ss 0|1> <inicio%> <rampa_ms>
 //    EXAM HOLD <ms>   EXAM END <mmHg>   EXAM TMAX <s>
-//    EXAM MODE <0|1>                    0 = apertura fija, 1 = PID de pendiente
+//    EXAM MODE <0|1|2>                  0 = apertura fija, 1 = PID de pendiente,
+//                                       2 = apertura comandada por el PC (calibración del PID)
+//    EXAM OPEN <apertura%>              solo en DESINFLADO con MODE 2
 //    EXAM FIXED <apertura%>
 //    EXAM PID <pend_mmHg_s> <kp> <ki> <kd> <apert_ini%> <apert_min%> <apert_max%> <ventana_s>
 //    EXAM START | EXAM STOP
-//    ALLOFF  CLEAR  ZERO  CAL <mV/mmHg>  OFFSET <mV>  LIMIT <mmHg>  WDT <ms>  PING  STATUS
+//    ALLOFF  CLEAR  ZERO  CAL <mV/mmHg>  OFFSET <mV>  LIMIT <mmHg>  WDT <ms>  PING  STATUS  INA
 //
 //  "Apertura" (0-100 %) = cuánto desfoga la válvula; el firmware la traduce a duty
 //  según el tipo de válvula (VALVE_NORMALLY_OPEN) y la casilla INV.
 // ============================================================================
 #include <Arduino.h>
 #include <Preferences.h>
+#include <Wire.h>
 #include <driver/ledc.h>
 #include <soc/soc_caps.h>
 #include <math.h>
@@ -48,10 +52,21 @@
 // ============================ CONFIGURACIÓN =================================
 // Números = GPIO (en la placa "D4" = GPIO4, "D17" = GPIO17, etc.).
 // OJO: en módulos ESP32-WROVER (con PSRAM) GPIO16 y GPIO17 están ocupados por la PSRAM.
-constexpr int PIN_DC    = 4;    // presión DC               (ADC2_CH0)
-constexpr int PIN_AC    = 2;    // presión AC acondicionada (ADC2_CH2) -- GPIO2 es pin de arranque
+constexpr int PIN_DC    = 19;    // presión DC               (ADC2_CH0)
+constexpr int PIN_AC    = 18;    // presión AC acondicionada (ADC2_CH2) -- GPIO2 es pin de arranque
 constexpr int PIN_PUMP  = 17;   // compuerta del IRFZ44N de la bomba
 constexpr int PIN_VALVE = 16;   // compuerta del IRFZ44N de la válvula
+
+// INA219 (opcional): mide corriente y tensión de la alimentación de los actuadores.
+// Cableado: Vin+ a la fuente, Vin- a la carga (bomba + válvula), GND común, SDA/SCL abajo.
+// Si no responde en el arranque queda desactivado y todo lo demás funciona igual (comando INA reintenta).
+#ifndef USE_INA219
+#define USE_INA219 1
+#endif
+constexpr int     PIN_SDA     = 21;   // I2C por defecto del DevKit (GPIO21/22 no chocan con los demás pines)
+constexpr int     PIN_SCL     = 22;
+constexpr uint8_t INA219_ADDR = 0x40; // A0=A1=GND
+constexpr uint16_t INA219_CFG = 0x3D57; // 32 V, PGA/8 (±320 mV), shunt y bus 12 bit x4 muestras (2.1 ms c/u), continuo
 
 constexpr uint32_t BAUD       = 460800;
 constexpr uint32_t SAMPLE_HZ  = 200;
@@ -141,7 +156,7 @@ struct Exam {
   uint32_t ssMs = 1500, holdMs = 1000;
   float    endP = 20;
   uint32_t tmaxS = 240;
-  uint8_t  mode = 1;                 // 0 = apertura fija, 1 = PID
+  uint8_t  mode = 1;                 // 0 = apertura fija, 1 = PID, 2 = apertura comandada por el PC
   float    fixedOpen = 30;
   float    slopeTgt = -2.0f;         // mmHg/s (negativa = bajando)
   float    kp = 2.0f, ki = 6.0f, kd = 0.0f;   // actúan sobre la apertura en %
@@ -291,6 +306,55 @@ static void setFault(const char* code) {
   examAbort(code);
 }
 
+// ============================ INA219 ========================================
+static bool    inaOk = false;
+static int32_t inaShuntUv = 0, inaBusMv = 0;   // shunt: 10 uV/LSB (±327 mV); bus: 4 mV/LSB (tensión en Vin-)
+static uint8_t inaErr = 0;
+
+#if USE_INA219
+static bool inaWrite(uint8_t reg, uint16_t v) {
+  Wire.beginTransmission(INA219_ADDR);
+  Wire.write(reg); Wire.write((uint8_t)(v >> 8)); Wire.write((uint8_t)(v & 0xFF));
+  return Wire.endTransmission() == 0;
+}
+static bool inaRead(uint8_t reg, uint16_t& v) {
+  Wire.beginTransmission(INA219_ADDR);
+  Wire.write(reg);
+  if (Wire.endTransmission(false) != 0) return false;
+  if (Wire.requestFrom((int)INA219_ADDR, 2) != 2) return false;
+  uint16_t hi = (uint16_t)Wire.read(), lo = (uint16_t)Wire.read();
+  v = (uint16_t)((hi << 8) | lo);
+  return true;
+}
+static void inaInit() {
+  Wire.begin(PIN_SDA, PIN_SCL);
+  Wire.setClock(400000);
+  Wire.setTimeOut(10);
+  inaOk = false; inaErr = 0; inaShuntUv = 0; inaBusMv = 0;
+  Wire.beginTransmission(INA219_ADDR);
+  if (Wire.endTransmission() != 0) return;          // no responde
+  if (!inaWrite(0x00, 0x8000)) return;               // reset
+  delay(2);
+  if (!inaWrite(0x00, INA219_CFG)) return;
+  inaOk = true;
+}
+static void inaPoll() {
+  if (!inaOk) return;
+  uint16_t bus, sh;
+  if (inaRead(0x02, bus) && inaRead(0x01, sh)) {
+    inaBusMv   = (int32_t)(bus >> 3) * 4;
+    inaShuntUv = (int32_t)(int16_t)sh * 10;
+    inaErr = 0;
+  } else if (++inaErr >= 20) {
+    inaOk = false; inaShuntUv = 0; inaBusMv = 0;
+    Serial.println("E,INA219 sin respuesta: desactivado (comando INA para reintentar)");
+  }
+}
+#else
+static void inaInit() {}
+static void inaPoll() {}
+#endif
+
 // ============================ ADC ===========================================
 static float readMv(int pin) {
   uint32_t s = 0;
@@ -382,7 +446,7 @@ static void examTick(float mmHg) {
     if (now - ex.tPhase >= ex.holdMs) {
       ex.st = EX_DEFLATE; ex.tPhase = now; ex.reach = 0;
       pidReset();
-      ex.open = (ex.mode == 1) ? ex.o0 : ex.fixedOpen;
+      ex.open = (ex.mode == 1) ? ex.o0 : (ex.mode == 0 ? ex.fixedOpen : 0.0f);   // modo 2: parte cerrada, manda el PC
       setValveOpening(ex.open);
       updateAct(valve);
     }
@@ -417,20 +481,20 @@ static const char* examStart() {
 static void sendStatus() {
   char b[300];
   int n = snprintf(b, sizeof b,
-    "S,%s,%d,%d,%.1f,%.1f,%lu,%d,%.1f,%lu,%d,%d,%.1f,%.1f,%lu,%d,%.1f,%lu,%d,%.1f,%.4f,%.1f,%lu\n",
+    "S,%s,%d,%d,%.1f,%.1f,%lu,%d,%.1f,%lu,%d,%d,%.1f,%.1f,%lu,%d,%.1f,%lu,%d,%.1f,%.4f,%.1f,%lu,%d\n",
     faultCode, VALVE_NO ? 1 : 0,
     pump.en, pump.target, pump.phys, (unsigned long)pump.freq, pump.ssEn, pump.ssStart, (unsigned long)pump.ssMs, pump.inv,
     valve.en, valve.target, valve.phys, (unsigned long)valve.freq, valve.ssEn, valve.ssStart, (unsigned long)valve.ssMs, valve.inv,
-    offsetMv, slopeMvPerMmHg, limitMmHg, (unsigned long)linkTimeoutMs);
+    offsetMv, slopeMvPerMmHg, limitMmHg, (unsigned long)linkTimeoutMs, inaOk ? 1 : 0);
   Serial.write((const uint8_t*)b, n);
 }
 
 static void sendExamStatus() {
   uint32_t t = 0;
   if (ex.st != EX_IDLE) t = (examActive() ? millis() : ex.tEnd) - ex.tStart;
-  char b[120];
-  int n = snprintf(b, sizeof b, "X,%s,%lu,%.3f,%d,%.1f,%s\n", EX_NAMES[ex.st], (unsigned long)t,
-                   slopeNow, slopeValid ? 1 : 0, ex.open, ex.reason[0] ? ex.reason : "-");
+  char b[140];
+  int n = snprintf(b, sizeof b, "X,%s,%lu,%.3f,%d,%.1f,%s,%lu\n", EX_NAMES[ex.st], (unsigned long)t,
+                   slopeNow, slopeValid ? 1 : 0, ex.open, ex.reason[0] ? ex.reason : "-", (unsigned long)millis());
   Serial.write((const uint8_t*)b, n);
 }
 
@@ -460,9 +524,10 @@ static void sampleTick() {
   updateAct(pump);
   updateAct(valve);
 
-  char buf[96];
-  int n = snprintf(buf, sizeof buf, "D,%lu,%.2f,%.1f,%.1f,%d,%.1f,%.1f\n", (unsigned long)millis(),
-                   mmHg, dc, ac, (int)ex.st, pump.phys, valve.phys);
+  inaPoll();
+  char buf[128];
+  int n = snprintf(buf, sizeof buf, "D,%lu,%.2f,%.1f,%.1f,%d,%.1f,%.1f,%ld,%ld\n", (unsigned long)millis(),
+                   mmHg, dc, ac, (int)ex.st, pump.phys, valve.phys, (long)inaShuntUv, (long)inaBusMv);
   Serial.write((const uint8_t*)buf, n);
 }
 
@@ -516,6 +581,12 @@ static void cmdExam(char* sub, char** sv) {
   } else if (!strcmp(sub, "STOP")) {
     if (examActive()) examAbort("STOP"); else { ex.st = EX_IDLE; ex.reason[0] = '\0'; }
     ok();
+  } else if (!strcmp(sub, "OPEN")) {
+    if (ex.st != EX_DEFLATE || ex.mode != 2) { err("OPEN solo en DESINFLADO con MODE 2"); return; }
+    if (!nextF(sv, a)) { err("OPEN apertura%"); return; }
+    ex.open = constrain(a, 0.0f, 100.0f);
+    setValveOpening(ex.open);
+    ok();
   } else if (examActive()) {
     err("examen en curso");
   } else if (!strcmp(sub, "TARGET")) {
@@ -535,8 +606,8 @@ static void cmdExam(char* sub, char** sv) {
     if (!nextF(sv, a) || a < 10) { err("TMAX s >= 10"); return; }
     ex.tmaxS = (uint32_t)constrain(a, 10.0f, 1200.0f); ok();
   } else if (!strcmp(sub, "MODE")) {
-    if (!nextF(sv, a)) { err("MODE 0|1"); return; }
-    ex.mode = a != 0 ? 1 : 0; ok();
+    if (!nextF(sv, a)) { err("MODE 0|1|2"); return; }
+    ex.mode = (a >= 1.5f) ? 2 : (a != 0 ? 1 : 0); ok();
   } else if (!strcmp(sub, "FIXED")) {
     if (!nextF(sv, a)) { err("FIXED apertura%"); return; }
     ex.fixedOpen = constrain(a, 0.0f, 100.0f); ok();
@@ -571,6 +642,14 @@ static void handleLine(char* line) {
   else if (!strcmp(tok, "EXAM"))   cmdExam(strtok_r(nullptr, " ,\t", &sv), &sv);
   else if (!strcmp(tok, "ALLOFF")) { examAbort("ALLOFF"); safeState(); ok(); }
   else if (!strcmp(tok, "STATUS")) { /* se responde abajo */ }
+  else if (!strcmp(tok, "INA")) {
+#if USE_INA219
+    inaInit();
+    Serial.println(inaOk ? "I,INA219 OK" : "E,INA219 no responde (revisa SDA/SCL/direccion)");
+#else
+    err("firmware compilado sin INA219 (USE_INA219=0)");
+#endif
+  }
   else if (!strcmp(tok, "CLEAR")) {
     if (!faultLatched) { Serial.println("I,sin falla"); }
     else if (lastMmHg >= limitMmHg - 5.0f || lastDcMv < SENSOR_MIN_MV || lastDcMv > SENSOR_MAX_MV) {
@@ -649,10 +728,11 @@ void setup() {
 
   initAct(pump);
   initAct(valve);
+  if (USE_INA219) inaInit();
 
   lastRxMs = millis();
   nextSampleUs = micros() + SAMPLE_PERIOD_US;
-  Serial.println("I,BOOT banco de presion listo");
+  Serial.printf("I,BOOT banco de presion listo (INA219 %s)\n", inaOk ? "OK" : "no detectado");
 }
 
 void loop() {
