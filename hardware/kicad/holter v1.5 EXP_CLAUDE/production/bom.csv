@@ -1,0 +1,27 @@
+﻿Designator,Footprint,Quantity,Value,
+"C17, C21, C29",603,3,100p,ali
+C12,603,1,1n,ali
+C10,603,1,1.5n,x
+"C7, C9",603,2,18n,x
+C11,603,1,10n,ali
+"C13, C14",603,2,330n,ali
+"C2, C3",603,2,1u,ali
+"C5, C8",603,2,4.7u,ali
+,,,,
+R42,603,1,10,ali
+R46,603,1,4.7k,ali
+R7,603,1,30k,ali
+"R21, R6",603,2,56k,ali
+"R15, R19",603,2,113k,x
+R40,603,1,150k,ali
+"R29, R30",603,2,180k,x
+"R13, R5, R8",603,3,200k,ali
+R28,603,1,360k,ali
+"R18, R20",603,2,860k,x
+"R24, R25, R26, R27",603,4,1M,ali
+R34,603,1,1.4M,x
+"R31, R32, R33, R35, R36, R37",603,6,10M,ali
+,,,,
+"U10, U8, U9",TSOT-23-6,3,AP63201WU,x
+U11,SOIC-14_3.9x8.7mm_P1.27mm,1,MCP6004,x
+U5,LGA-14_3x2.5mm_P0.5mm_LayoutBorder3x4y,1,LSM6DS3,ali
