@@ -527,10 +527,10 @@
       "gencad": "",
       "idf": "",
       "netlist": "",
-      "plot": "gerber/",
+      "plot": "./",
       "pos_files": "",
       "specctra_dsn": "",
-      "step": "",
+      "step": "holter v2.step",
       "svg": "",
       "vrml": ""
     },

@@ -1,0 +1,4 @@
+(fp_lib_table
+	(version 7)
+	(lib (name "capstone") (type "KiCad") (uri "C:/Users/Benjamin/Code/IEE2913_Capstone/hardware/librerias/capstone.pretty") (options "") (descr ""))
+)

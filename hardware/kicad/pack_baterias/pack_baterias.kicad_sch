@@ -1718,7 +1718,7 @@
 				)
 			)
 		)
-		(property "Footprint" "Library:BAT_1048P"
+		(property "Footprint" "capstone:BAT_1048"
 			(at 116.84 63.5 0)
 			(hide yes)
 			(show_name no)

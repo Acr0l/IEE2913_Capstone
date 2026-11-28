@@ -1,0 +1,157 @@
+/* Láminas de la presentación final. Sistema: ../design-system/final/MASTER.md (receta apple-hig, variante sobre negro). */
+@font-face {
+  font-family: "Inter Tight";
+  src: url("assets/fonts/InterTight.ttf") format("truetype");
+  font-weight: 100 900;
+  font-display: block;
+}
+
+:root {
+  --bg: #000000;
+  --ink: #F5F5F7;
+  --muted: #86868B;
+  --surface: #1D1D1F;
+  --rule: #424245;
+  --accent: #2997FF;
+  --pad-x: 160px;
+  --pad-y: 120px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+html, body {
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+body {
+  font-family: "Inter Tight", "SF Pro Display", sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  padding: var(--pad-y) var(--pad-x);
+  overflow: hidden;
+}
+
+/* ---------- composición ---------- */
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.left { display: flex; flex-direction: column; justify-content: center; }
+.top { display: flex; flex-direction: column; justify-content: flex-start; }
+.gap-24 > * + * { margin-top: 24px; }
+.gap-40 > * + * { margin-top: 40px; }
+.gap-64 > * + * { margin-top: 64px; }
+
+/* ---------- tipografía ---------- */
+.num {
+  font-weight: 600;
+  font-size: 400px;
+  line-height: 0.9;
+  letter-spacing: -0.04em;
+  font-variant-numeric: lining-nums;
+}
+.num.m { font-size: 320px; }
+.num .u { font-size: 0.36em; font-weight: 500; letter-spacing: -0.02em; margin-left: 0.08em; }
+.num .pre { font-size: 0.5em; font-weight: 500; margin-right: 0.06em; }
+.num .dim { color: var(--muted); }
+
+h1 { font-weight: 600; font-size: 112px; line-height: 1.05; letter-spacing: -0.03em; text-wrap: balance; }
+h1.xl { font-size: 144px; }
+h1.s { font-size: 88px; }
+h2 { font-weight: 600; font-size: 64px; line-height: 1.1; letter-spacing: -0.025em; }
+
+.sub { font-weight: 400; font-size: 48px; line-height: 1.25; letter-spacing: -0.015em; color: var(--muted); text-wrap: balance; max-width: 1300px; }
+.label { font-weight: 500; font-size: 30px; line-height: 1.3; color: var(--muted); }
+.note { font-weight: 400; font-size: 26px; line-height: 1.35; color: var(--muted); }
+.dim { color: var(--muted); }
+.accent { color: var(--accent); }
+
+.foot {
+  position: absolute;
+  left: var(--pad-x);
+  right: var(--pad-x);
+  bottom: 64px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 26px;
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+/* ---------- filas con filete (nunca tarjetas) ---------- */
+.rows { width: 100%; border-top: 1px solid var(--rule); }
+.row {
+  display: grid;
+  grid-template-columns: var(--cols, 1fr 1.4fr);
+  align-items: baseline;
+  column-gap: 64px;
+  padding: 26px 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 40px;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+}
+.row > :last-child { color: var(--muted); }
+.row.tight { padding: 20px 0; font-size: 36px; }
+.row .k { font-weight: 500; }
+.row .n { font-variant-numeric: tabular-nums; color: var(--muted); }
+
+/* ---------- imagen ---------- */
+.bleed { padding: 0; }
+.bleed > img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.bleed > .over { position: absolute; }
+.silhouette > img.bg { filter: brightness(0.16) contrast(1.25) saturate(0.4); }
+
+.frame {
+  background: var(--surface);
+  border-radius: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 30px;
+  text-align: center;
+  line-height: 1.35;
+}
+
+.board { display: block; border-radius: 12px; }
+
+/* ---------- llamadas numeradas ---------- */
+.dot {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  margin: -22px 0 0 -22px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  font-size: 24px;
+  line-height: 44px;
+  text-align: center;
+}
+.legend { display: grid; grid-template-columns: 300px 300px; column-gap: 24px; row-gap: 12px; font-size: 28px; line-height: 1.3; }
+.legend b { display: inline-block; width: 36px; font-weight: 600; color: var(--muted); }
+
+/* ---------- línea de tiempo ---------- */
+.timeline { position: relative; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); }
+.timeline::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 1px; background: var(--rule); }
+.timeline .stop { position: relative; padding-top: 56px; font-size: 44px; font-weight: 500; letter-spacing: -0.015em; }
+.timeline .stop::before { content: ""; position: absolute; left: 0; top: 0; width: 23px; height: 23px; border-radius: 50%; background: var(--ink); }
+.timeline .stop span { display: block; margin-top: 8px; font-size: 28px; font-weight: 400; color: var(--muted); }
+
+.counters { display: grid; grid-template-columns: repeat(4, 1fr); width: 100%; }
+.counters div { font-size: 96px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+.counters span { display: block; margin-top: 12px; font-size: 28px; font-weight: 400; letter-spacing: 0; color: var(--muted); }
+
+/* ---------- dos columnas ---------- */
+.split { display: grid; grid-template-columns: 1fr 1fr; column-gap: 96px; align-items: center; height: 100%; }
+.pair { display: grid; grid-template-columns: 1fr 1px 1fr; column-gap: 96px; align-items: center; width: 100%; }
+.pair .rule { align-self: stretch; background: var(--rule); }

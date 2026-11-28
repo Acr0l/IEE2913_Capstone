@@ -1757,7 +1757,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "Library:BAT_1048P"
+	(footprint "capstone:BAT_1048"
 		(layer "B.Cu")
 		(uuid "c2bdd050-d615-4d20-8418-49ccd98e3bef")
 		(at 685.8 223.61)
@@ -1774,7 +1774,7 @@
 			)
 		)
 		(property "Value" "1048P"
-			(at -29.999 -21.111 180)
+			(at -30.888 -21.111 180)
 			(layer "B.Fab")
 			(uuid "ea07a2ca-d8d8-4fe9-92bc-8d1d89890dc8")
 			(effects
@@ -1793,7 +1793,6 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(thickness 0.15)
 				)
 				(justify mirror)
 			)
@@ -1806,17 +1805,16 @@
 			(effects
 				(font
 					(size 1.27 1.27)
-					(thickness 0.15)
 				)
 				(justify mirror)
 			)
 		)
 		(property "MF" "Keystone Electronics"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "88f9973d-d94a-428b-a046-38a4ee57c38d")
+			(uuid "5f2d40f8-21b4-44b9-b5f0-bdaac81bb101")
 			(effects
 				(font
 					(size 1 1)
@@ -1826,11 +1824,11 @@
 			)
 		)
 		(property "MAXIMUM_PACKAGE_HEIGHT" "14.85mm"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "be877c80-6698-4bcb-bd03-63e9f1874701")
+			(uuid "d5fb5005-eae1-47d7-a0f3-ecc7250d89a6")
 			(effects
 				(font
 					(size 1 1)
@@ -1840,11 +1838,11 @@
 			)
 		)
 		(property "Package" "None"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "f5aa198f-c592-4ca4-bb3d-268c0475ae31")
+			(uuid "63441592-c0ff-42b0-b87d-3cc41c6c95e3")
 			(effects
 				(font
 					(size 1 1)
@@ -1854,11 +1852,11 @@
 			)
 		)
 		(property "Price" "None"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "7d0f7a63-2d0f-45c8-9ca3-1c5f732c2f58")
+			(uuid "b8930880-f7ad-4af6-b27d-dae43d570495")
 			(effects
 				(font
 					(size 1 1)
@@ -1868,11 +1866,11 @@
 			)
 		)
 		(property "Check_prices" "https://www.snapeda.com/parts/1048P/Keystone/view-part/?ref=eda"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "d02b7898-4e00-40a1-a3f4-a33be89e5d3f")
+			(uuid "a6497ea5-aa6c-4409-9cfa-a5508aab74f0")
 			(effects
 				(font
 					(size 1 1)
@@ -1882,11 +1880,11 @@
 			)
 		)
 		(property "STANDARD" "Manufacturer Recommendations"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "cc91530a-8499-468c-88c5-2e8143ba40fb")
+			(uuid "b94f6cf9-196d-4ac0-a063-6a695c81614f")
 			(effects
 				(font
 					(size 1 1)
@@ -1896,11 +1894,11 @@
 			)
 		)
 		(property "PARTREV" "A"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "364c953d-fa41-4782-80a4-1c5c575d8985")
+			(uuid "5a609a43-d329-4106-8cd1-7c8100e1bf90")
 			(effects
 				(font
 					(size 1 1)
@@ -1910,11 +1908,11 @@
 			)
 		)
 		(property "SnapEDA_Link" "https://www.snapeda.com/parts/1048P/Keystone/view-part/?ref=snap"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "3f8ab32c-e472-48a2-b484-4a7f4f683f0d")
+			(uuid "9b5fe684-7a79-4825-8b05-343c0400acc9")
 			(effects
 				(font
 					(size 1 1)
@@ -1924,11 +1922,11 @@
 			)
 		)
 		(property "MP" "1048P"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "26b12d6f-5a73-4b76-afd7-a4f4b29e8035")
+			(uuid "e8602579-b399-4167-8270-e48485fa3ec9")
 			(effects
 				(font
 					(size 1 1)
@@ -1938,11 +1936,11 @@
 			)
 		)
 		(property "Description_1" "\n                        \n                            SMT Polarized Battery Holder for Dual 18650 Batteries | Keystone Electronics 1048P\n                        \n"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "3281fc61-bef2-4ce9-98e2-355b5612d264")
+			(uuid "ec4d5ab0-fc2e-4aab-80ee-1b6c368e08b8")
 			(effects
 				(font
 					(size 1 1)
@@ -1952,11 +1950,11 @@
 			)
 		)
 		(property "MANUFACTURER" "Keystone"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "0d267df2-5aa4-4f76-a64c-82e5c854e241")
+			(uuid "94d16ab2-39f2-4877-902d-9480442a99ae")
 			(effects
 				(font
 					(size 1 1)
@@ -1966,11 +1964,11 @@
 			)
 		)
 		(property "Availability" "In Stock"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "49017b36-b15f-46f1-ae38-5336d69f98e0")
+			(uuid "492b2b91-b496-4bf3-9973-a632b6cdd56d")
 			(effects
 				(font
 					(size 1 1)
@@ -1980,11 +1978,11 @@
 			)
 		)
 		(property "SNAPEDA_PN" "1048P"
-			(at 0 0 180)
+			(at 0 0 0)
 			(unlocked yes)
 			(layer "B.Fab")
 			(hide yes)
-			(uuid "df4e9adc-8d59-4acb-b07f-3f8764b47d46")
+			(uuid "9c675bde-2b71-47fa-b5a7-0ac1e9b46331")
 			(effects
 				(font
 					(size 1 1)
@@ -2365,6 +2363,34 @@
 			(uuid "fc9da3ae-1b3b-469b-9a11-f6664d7f81ce")
 		)
 		(pad "" np_thru_hole circle
+			(at -27.6 -17.505)
+			(size 3.45 3.45)
+			(drill 3.45)
+			(layers "*.Cu" "*.Mask")
+			(uuid "05a46114-87e7-4fd6-94bd-65aad93b037a")
+		)
+		(pad "" np_thru_hole circle
+			(at -27.6 0)
+			(size 3.17 3.17)
+			(drill 3.17)
+			(layers "*.Cu" "*.Mask")
+			(uuid "8ffba6f8-b974-4b35-b978-d530129ef43f")
+		)
+		(pad "" np_thru_hole circle
+			(at 27.6 0)
+			(size 3.17 3.17)
+			(drill 3.17)
+			(layers "*.Cu" "*.Mask")
+			(uuid "dd5ab2b9-dba4-4370-925c-dbf8cfe77c0e")
+		)
+		(pad "" np_thru_hole circle
+			(at 27.6 17.505)
+			(size 3.45 3.45)
+			(drill 3.45)
+			(layers "*.Cu" "*.Mask")
+			(uuid "af3dafa0-3b8c-483a-b493-566d626c70a1")
+		)
+		(pad "" np_thru_hole circle
 			(at 35.82 -17.505)
 			(size 2.39 2.39)
 			(drill 2.39)
@@ -2408,15 +2434,15 @@
 			(uuid "23e42632-58a3-45b6-8847-1ea2585fe7e0")
 		)
 		(embedded_fonts no)
-		(model "${KIPRJMOD}/libraries/1048P/1048P.step"
+		(model "C:/Users/Benjamin/Code/IEE2913_Capstone/hardware/librerias/1048/1048.step"
 			(offset
-				(xyz 0 0 7.5)
+				(xyz 0 0 0)
 			)
 			(scale
 				(xyz 1 1 1)
 			)
 			(rotate
-				(xyz -90 0 0)
+				(xyz -90 -0 -0)
 			)
 		)
 	)
@@ -2441,16 +2467,6 @@
 		(fill no)
 		(layer "Edge.Cuts")
 		(uuid "e094b39d-d684-4134-a49b-59a16772c8b7")
-	)
-	(gr_line
-		(start 729.488 223.61)
-		(end 730.504 223.61)
-		(stroke
-			(width 0.05)
-			(type default)
-		)
-		(layer "Edge.Cuts")
-		(uuid "3fa7cc07-ce1e-42cc-a257-9982f647dbdb")
 	)
 	(segment
 		(start 726.948 228.6)

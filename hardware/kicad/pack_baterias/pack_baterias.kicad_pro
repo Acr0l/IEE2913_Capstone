@@ -526,7 +526,7 @@
       "netlist": "",
       "plot": "gerber/",
       "specctra_dsn": "",
-      "step": "",
+      "step": "pack_baterias.step",
       "vrml": ""
     },
     "page_layout_descr_file": ""

@@ -1,0 +1,4 @@
+# intermedios regenerables con pipeline.ps1 (texturas, escenas .blend, copias de KiCad, cuerpo humano CC0)
+work/
+renders/**/raw/
+*.blend1
