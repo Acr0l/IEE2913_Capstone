@@ -1,0 +1,273 @@
+
+\subsection{Alcance del sistema}
+Este dispositivo tiene como finalidad entregar una referencia sobre las pulsaciones y la presión arterial, sin la intención de reemplazar o actuar como un dispositivo de grado médico con el cual desarrollar diagnósticos. Esto quiere decir que los datos obtenidos no deben utilizarse para la detección de CVDs como la cardiopatía isquémica ni para determinar la ocurrencia de un accidente cerebrovascular (ACV).
+
+\subsection{Escenario de uso del paciente}
+\label{sec:escenario_uso}
+Los requerimientos se derivan del uso que el paciente dará al equipo, y no solo de las capacidades de los componentes. El escenario de referencia es el siguiente: el dispositivo se instala sobre el brazo no dominante y los tres electrodos sobre el torso, y el paciente lo porta durante 24\,h continuas en su hogar y en sus actividades habituales (caminar, subir escaleras, trabajo de escritorio), incluido el sueño nocturno. Durante ese período no puede ducharse con el equipo ni recargarlo mientras está conectado, registra con un botón los momentos en que siente síntomas y convive con un cuidador que permanece en el mismo domicilio, a lo sumo en otra habitación. Cada requerimiento de esta sección se justifica frente a ese escenario.
+
+\subsection{Requerimientos por bloque}
+Los requerimientos se agrupan según los bloques de alto nivel de la Fig.~\ref{fig:bloques}. Para cada bloque, una tabla fija el identificador, el requerimiento y su criterio cuantitativo, y el texto que la sigue explica de dónde proviene cada valor. Los identificadores son los mismos de los informes de avance y la Sección~\ref{sec:cumplimiento} evalúa el cumplimiento de cada uno en el prototipo final. Cuando el diseño final se apartó de un requerimiento, este se mantiene tal como se especificó y la desviación se reporta y justifica en esa sección.
+
+\subsubsection{ECG}
+La Tabla~\ref{tab:req_ecg} resume los requerimientos del canal de electrocardiografía.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del bloque ECG}
+\label{tab:req_ecg}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+ECG-1 & Adquirir una derivación (\textit{Lead II}, tres electrodos Ag/AgCl) con ondas R de 0,5 a 2,5\,mV sin saturar y tolerando $\pm$300\,mV de \textit{offset} de electrodo. SNR del pico R $\geq$ 20\,dB en reposo y $\geq$ 10\,dB al caminar. \\
+\addlinespace
+ECG-2 & CMRR $\geq$ 80\,dB a 50\,Hz: con 1\,V de modo común, el residuo de red referido a la entrada no debe superar 100\,$\mu$V. \\
+\addlinespace
+ECG-3 & Banda de paso analógica de 0,5 a 40\,Hz ($-3$\,dB) y muestreo continuo a 250\,Hz sin pérdida de muestras. \\
+\addlinespace
+ECG-4 & Estimar la frecuencia cardíaca entre 30 y 200\,LPM con error $\leq$ 5\,\% o $\pm$3\,LPM (el mayor) en reposo, y $\leq$ 10\,\% o $\pm$5\,LPM en actividad. \\
+\addlinespace
+ECG-5 & Detectar un electrodo suelto en menos de 2\,s y una saturación del ADC sostenida por más de 500\,ms, marcando el tramo como inválido. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Amplitud y SNR (ECG-1).} En la derivación II de un adulto la onda R mide típicamente entre 0,5 y 2,5\,mV \cite{Webster2009}, mientras que la diferencia de potencial de media celda entre dos electrodos puede alcanzar cientos de milivolts. El AD8232 bloquea hasta $\pm$300\,mV de ese \textit{offset} con el integrador de su amplificador de instrumentación \cite{AnalogDevices2022}, por lo que ese valor fija la tolerancia exigida. El límite superior de amplitud condiciona la ganancia: la configuración de referencia de la hoja de datos, replicada en el esquemático, tiene una ganancia total de 1100 \cite{AnalogDevices2022}, con la que la salida, centrada en 1,65\,V, satura para entradas mayores a $\approx\pm$1,4\,mV. Por ello, la ganancia de la etapa del amplificador operacional se ajustará en el ensayo VT-01 a un valor del orden de 500, con el que una onda R de 2,5\,mV ocupa cerca del 80\,\% del rango del ADC. Esta reducción no cuesta resolución: con 12 bits sobre 3,3\,V, un LSB equivale a menos de 2\,$\mu$V referidos a la entrada, muy por debajo de los 14\,$\mu$V$_{pp}$ de ruido propio del AD8232 en la banda de 0,5 a 40\,Hz \cite{AnalogDevices2022}. El SNR mínimo de 10\,dB (amplitud del pico R $\approx$3 veces el ruido) proviene del detector en línea: su umbral adaptativo debe quedar entre el ruido y el pico R \cite{amoros2021simple}, lo que deja de ser posible cuando los artefactos superan un tercio de la amplitud de la onda R. Ese es el mínimo aceptable al caminar; en reposo se exigen 20\,dB para dar margen a la clasificación de calidad \textit{offline}.
+
+\textbf{Rechazo de modo común (ECG-2).} La instalación eléctrica del hogar acopla 50\,Hz al cuerpo del paciente, que puede quedar con un potencial de modo común del orden de 1\,V \cite{Webster2009}. Para que el residuo de red no supere el 10\,\% de una onda R de 1\,mV (100\,$\mu$V), el rechazo debe ser de $1\,\text{V}/100\,\mu\text{V} = 10^4$, es decir, 80\,dB. El AD8232 garantiza 80\,dB como mínimo \cite{AnalogDevices2022}, y el electrodo de pierna derecha activo (RLD) reduce además la tensión de modo común que llega a sus entradas.
+
+\textbf{Banda de paso y muestreo (ECG-3).} La norma de sistemas de ECG ambulatorio IEC~60601-2-47 exige una respuesta en frecuencia plana entre 0,67 y 40\,Hz \cite{iec60601_2_47}. El corte inferior de 0,5\,Hz queda por debajo de la fundamental del ritmo más lento considerado (30\,LPM, 0,5\,Hz) y atenúa la deriva de línea base por respiración; el corte superior de 40\,Hz conserva la energía del complejo QRS y deja los 50\,Hz de red fuera de banda. El valor anterior de 7 a 24\,Hz correspondía a la configuración de la hoja de datos para medir pulso en máquinas de ejercicio, que distorsiona la forma de onda \cite{AnalogDevices2022}, y además contradecía el filtro \textit{offline} de 0,5 a 40\,Hz: ningún filtro digital recupera lo que la etapa analógica ya eliminó. Los valores del esquemático entregan la banda exigida. Para el pasa-altos de dos polos se cumple $f_c = 10/(2\pi\sqrt{R_1C_1R_2C_2}) = 10/(2\pi\cdot 10\,\text{M}\Omega \cdot 0{,}33\,\mu\text{F}) \approx 0{,}48$\,Hz, y el pasa-bajos de 1\,M$\Omega$, 1\,M$\Omega$, 10\,nF y 1,5\,nF corta en $\approx$41\,Hz \cite{AnalogDevices2022}. El muestreo a 250\,Hz sitúa la frecuencia de Nyquist (125\,Hz) tres veces por sobre la banda útil, y su resolución temporal de 4\,ms produce, en el peor caso de 180\,LPM (RR de 333\,ms), un error de cuantización de 1,2\,\% en la frecuencia cardíaca, muy inferior al 5\,\% de ECG-4 \cite{Kwon2018}.
+
+\textbf{Frecuencia cardíaca (ECG-4).} El rango de 30 a 200\,LPM cubre la bradicardia nocturna y la de personas entrenadas en el extremo inferior, y la frecuencia máxima de esfuerzo de un adulto joven ($\approx$220 menos la edad) en el superior. La norma ANSI/AAMI EC13 para monitores cardíacos acepta un error de $\pm$10\,\% o $\pm$5\,LPM, el mayor de ambos \cite{aami_ec13}. Ese es el criterio adoptado en actividad, donde los artefactos de movimiento son inevitables; en reposo se exige el doble de exactitud ($\pm$5\,\% o $\pm$3\,LPM), porque es la condición en que se comparan las lecturas con la referencia.
+
+\textbf{Calidad de señal (ECG-5).} La saturación se declara tras 500\,ms porque ese es el intervalo RR a 120\,LPM: una saturación más breve no alcanza a ocultar un latido, y una más larga implica al menos un latido perdido. Los 2\,s para detectar un electrodo suelto dejan margen dentro de los 10\,s de latencia total de alarma (ALM-4), que incluyen el procesamiento y la transmisión por BLE.
+
+\subsubsection{Presión arterial}
+La Tabla~\ref{tab:req_prs} resume los requerimientos del subsistema de presión.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del bloque de presión arterial}
+\label{tab:req_prs}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+PRS-1 & Medir por el método oscilométrico inflando hasta 30\,mmHg sobre la última PAS válida (180\,mmHg en la primera medición), con un rango de medición de 0 a 300\,mmHg. \\
+\addlinespace
+PRS-2 & Acondicionar el sensor en una ruta DC (presión de manga, resolución $\leq$ 0,5\,mmHg) y una ruta AC con al menos 30\,dB de ganancia adicional para oscilaciones de 0,5 a 3\,mmHg. \\
+\addlinespace
+PRS-3 & Error estático de la presión de manga $\leq \pm$3\,mmHg frente a un manómetro de referencia; error de PAS/PAD frente a un tensiómetro validado con media $\leq \pm$5\,mmHg y desviación estándar $\leq$ 8\,mmHg. \\
+\addlinespace
+PRS-4 & Desinflar a 2--3\,mmHg/s con un ciclo típico de 60\,s o menos; abrir la válvula si la presión supera 300\,mmHg o si la manga permanece presurizada más de 180\,s. \\
+\addlinespace
+PRS-5 & Obtener la PAM en el máximo de la envolvente oscilométrica normalizada y la PAS/PAD por razón fija (70\,\% en la rama de alta presión y 65\,\% en la de baja, a calibrar). \\
+\addlinespace
+PRS-6 & Medir cada 30\,min de 07:00 a 22:59 y cada 60\,min de 23:00 a 06:59 (40 mediciones al día), con al menos 70\,\% de lecturas válidas, 20 diurnas y 7 nocturnas. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Inflado (PRS-1).} Inflar hasta 300\,mmHg en cada medición, como establecía la versión anterior, es innecesario y doloroso: la oclusión completa de la arteria braquial se logra algunos mmHg sobre la PAS. Inflar 30\,mmHg sobre la última lectura válida asegura que el desinflado comience en la zona de oscilaciones mínimas de la envolvente y acorta el tiempo de oclusión. Los 300\,mmHg quedan solo como límite de seguridad, coherente con el máximo usado por los monitores comerciales \cite{fda_cuff_pressure_safety}.
+
+\textbf{Acondicionamiento (PRS-2).} Las oscilaciones de origen cardíaco tienen amplitudes de 0,5 a 3\,mmHg sobre una presión de manga de hasta 300\,mmHg, es decir, entre 100 y 600 veces menores \cite{ti_tida010266}. Digitalizar ambas componentes con una sola ganancia dejaría las oscilaciones en muy pocos niveles del ADC, por lo que la ruta AC necesita del orden de 30 a 40\,dB adicionales. La resolución de 0,5\,mmHg de la ruta DC equivale a un sexto del error estático permitido por PRS-3.
+
+\textbf{Exactitud (PRS-3).} El error estático de $\pm$3\,mmHg en la lectura de presión de manga es el que exige la norma de esfigmomanómetros automáticos IEC~80601-2-30 \cite{iec80601_2_30}. El criterio de media $\leq \pm$5\,mmHg y desviación estándar $\leq$ 8\,mmHg para PAS y PAD es el de validación clínica de ISO~81060-2 \cite{iso81060_2}; se adopta como meta de comparación contra un tensiómetro comercial validado, sin pretender una validación clínica formal.
+
+\textbf{Desinflado y duración (PRS-4).} La tasa de 2 a 3\,mmHg/s entrega, a 60\,LPM, una oscilación cada 2 a 3\,mmHg, lo que da más de 20 puntos sobre la envolvente para el ajuste polinomial \textit{offline}. Con el inflado adaptativo de PRS-1, un desinflado típico va de $\approx$150 a $\approx$50\,mmHg, lo que a 2,5\,mmHg/s toma 40\,s; sumando el inflado, el ciclo típico queda bajo 60\,s, y aun el primer ciclo, que parte de 180\,mmHg, termina en torno a los 70\,s. Un ciclo breve reduce la congestión venosa del brazo y la probabilidad de despertar al paciente de noche. El límite de 180\,s bajo presión corresponde al máximo que IEC~80601-2-30 admite para adultos \cite{iec80601_2_30} y actúa como respaldo si el control de desinflado falla.
+
+\textbf{Programa de mediciones (PRS-6).} La sociedad europea de hipertensión (ESH) recomienda medir cada 15 a 30\,min de día y cada 30 a 60\,min de noche, y considera válido un registro con al menos 70\,\% de lecturas exitosas, 20 diurnas y 7 nocturnas \cite{obrien2013_esh_abpm}. Se eligen los extremos más espaciados de ambos rangos para minimizar las interrupciones del sueño y el consumo de la bomba: 32 mediciones diurnas y 8 nocturnas, que dejan margen sobre los mínimos aun si se pierde el 25\,\% de ellas por movimiento.
+
+\subsubsection{Microcontrolador y control}
+La Tabla~\ref{tab:req_emb} resume los requerimientos del bloque de procesamiento y control.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del bloque MCU y control}
+\label{tab:req_emb}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+EMB-1 & Marcar cada trama con la hora del RTC, con una deriva $\leq$ 1\,s en 24\,h. \\
+\addlinespace
+EMB-2 & Almacenar al menos tres sesiones de 24\,h ($\approx$310\,MB cada una) en una microSD de 1\,GB. \\
+\addlinespace
+EMB-3 & Permitir la extracción de los registros con un lector SD estándar, en un formato binario con verificación CRC por trama. \\
+\addlinespace
+EMB-4 & Detectar por software umbrales excedidos, saturación del ADC, ruido excesivo, batería baja y fallas de bomba o válvula, disparando la alarma correspondiente. \\
+\addlinespace
+EMB-5 & Operar según la máquina de estados reposo, adquisición de ECG, adquisición de presión, descarga de manguito, falla y apagado seguro, con un \textit{watchdog} de 2\,s que restaure el estado previo. \\
+\addlinespace
+EMB-6 & Registrar con un pulsador los eventos sintomáticos del paciente (marca de tiempo y código en la SD y en la siguiente telemetría) en menos de 1\,s. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La deriva de 1\,s en 24\,h (EMB-1) permite alinear el ECG, la presión y el diario de síntomas del paciente latido a latido; el DS3231, con $\pm$2\,ppm, deriva menos de 0,2\,s por día. La capacidad de tres sesiones (EMB-2) se obtiene del flujo de datos de la Sección~\ref{sec:implementacion}: $\approx$310\,MB por sesión de 24\,h en una tarjeta de 1\,GB, lo que permite repetir el estudio sin descargar la tarjeta. El pulsador de eventos (EMB-6) es propio del uso real de un Holter: el paciente marca el momento en que siente palpitaciones, mareo o dolor, y el análisis \textit{offline} revisa el ECG y la presión en torno a esa marca. Ya figura como ``Botón eventos'' en el diagrama de nivel medio de la Sección~\ref{sec:bajo_nivel}.
+
+\subsubsection{Procesamiento \textit{offline}}
+La Tabla~\ref{tab:req_off} resume los requerimientos del procesamiento posterior a la sesión.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del procesamiento offline}
+\label{tab:req_off}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+OFF-1 & Procesar una sesión completa de 24\,h (ECG, IMU y presión) desde el archivo binario, descartando solo las tramas con CRC inválido. \\
+\addlinespace
+OFF-2 & Filtrar el ECG con un Butterworth pasa-banda de quinto orden de 0,5 a 40\,Hz y la presión con un Butterworth de primer orden de 0,5 a 5\,Hz aplicado en fase cero. \\
+\addlinespace
+OFF-3 & Clasificar la calidad del ECG en ventanas de 4 a 10\,s (Isolation Forest) y detectar las ondas R con una CNN unidimensional. \\
+\addlinespace
+OFF-4 & Excluir los segmentos de mala calidad y reportar su porcentaje; meta de al menos 80\,\% del registro de ECG utilizable. \\
+\addlinespace
+OFF-5 & Graficar las detecciones de ondas R y las envolventes oscilométricas para su revisión visual. \\
+\addlinespace
+OFF-6 & Resumir la FC mínima, media y máxima y la presión media por período diurno y nocturno, incluyendo el descenso nocturno de la presión. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los filtros y modelos de OFF-2 y OFF-3 se justifican en la Sección~\ref{sec:implementacion}. OFF-4 y OFF-6 hacen útil el registro para quien lo revisa. Reportar el porcentaje de señal descartada distingue un registro limpio de uno dominado por artefactos. La meta de 80\,\% es propia del proyecto y se ajustará con los primeros registros reales. El resumen día/noche responde a que el patrón de descenso nocturno de la presión es uno de los principales aportes de la MAPA frente a una medición en consulta \cite{TURNER201514}.
+
+\subsubsection{Alarmas}
+La Tabla~\ref{tab:req_alm} resume los requerimientos del sistema de alarmas.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del sistema de alarmas}
+\label{tab:req_alm}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+ALM-1 & Umbrales configurables desde el modo técnico del nodo cuidador, enviados por BLE, validados dentro de un rango fisiológico y persistidos en la Flash del MCU. \\
+\addlinespace
+ALM-2 & Alarmas fisiológicas de la Tabla~\ref{tab:alarmas_fisiologicas}, con una duración mínima sostenida para no alarmar por un latido aislado o un artefacto. \\
+\addlinespace
+ALM-3 & Alarmas técnicas de la Tabla~\ref{tab:alarmas_tecnicas}, detectadas por los hilos del firmware. \\
+\addlinespace
+ALM-4 & Latencia $\leq$ 10\,s desde la detección hasta la alerta en la pantalla OLED y el buzzer (1\,s), y hasta la alerta en el nodo cuidador si está en alcance; el cuidador confirma con un ACK. \\
+\addlinespace
+ALM-5 & Registrar cada alarma y su ACK en la microSD con marca de tiempo y código. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Los umbrales fisiológicos se fijaron pensando en el uso real, en que el paciente camina, sube escaleras y duerme. Una alarma de taquicardia a 100\,LPM se dispararía con cualquier caminata y una de bradicardia a 50\,LPM durante gran parte del sueño normal \cite{kusumoto2019_bradicardia}. Esa sobrecarga de falsas alarmas lleva al cuidador a ignorarlas. Por ello los umbrales exigen una condición sostenida en el tiempo y valores que se alejan del rango habitual; los de presión corresponden a la hipertensión de grado 3 de la guía ESH 2023 \cite{mancia2023_esh}. Los valores exactos se detallan en la Sección~\ref{sec:implementacion}. La latencia de 10\,s (ALM-4) sigue el criterio de asistencia oportuna para sistemas de monitoreo vestibles \cite{Baig2013}.
+
+\subsubsection{Energía y seguridad eléctrica}
+La Tabla~\ref{tab:req_pwr} resume los requerimientos del bloque de energía, que incluyen la seguridad eléctrica del paciente.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos del bloque de energía y seguridad eléctrica}
+\label{tab:req_pwr}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+PWR-1 & Regular desde el pack 2S (4,8 a 8,7\,V) un riel de 6\,V $\pm$5\,\% para bomba y válvula, y rieles de 3,3\,V $\pm$3\,\% separados para los dominios digital y analógico. \\
+\addlinespace
+PWR-2 & Medir la tensión del pack con error $\leq$ 50\,mV, solo con la bomba detenida y con un consumo medio del circuito de medición $\leq$ 10\,$\mu$A. \\
+\addlinespace
+PWR-3 & Corriente continua de fuga al paciente $\leq$ 10\,$\mu$A en condición normal y $\leq$ 50\,$\mu$A en primera falla; protección ESD en electrodos y conector USB. \\
+\addlinespace
+PWR-4 & Cortar por \textit{hardware} la alimentación del bloque de ECG mientras exista tensión en el conector de carga USB. \\
+\addlinespace
+PWR-5 & Prohibir por procedimiento la carga del equipo mientras está sobre el paciente. \\
+\addlinespace
+PWR-6 & Ejecutar el apagado seguro (cierre de archivos y actuadores apagados) al llegar a 6,0\,V de pack (3,0\,V por celda), antes del corte del BMS. \\
+\addlinespace
+PWR-7 & Autonomía $\geq$ 24\,h con 40 ciclos de presión al día y 20\,\% de margen ($\geq$ 28,8\,h), demostrada con un perfil de consumo medido. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Seguridad eléctrica (PWR-3 a PWR-5).} Dado que los electrodos tienen contacto directo con la piel, la seguridad eléctrica del paciente es primordial. Aunque el equipo no es diagnóstico, el diseño se rige por la norma IEC~60601-1, que limita la corriente continua de fuga por el paciente a 10\,$\mu$A en condición normal y a 50\,$\mu$A en primera falla \cite{IEC60601}. Las resistencias del esquemático se dimensionan con esos límites: la de 360\,k$\Omega$ en serie con el electrodo RLD limita la corriente a $3{,}3\,\text{V}/360\,\text{k}\Omega \approx 9{,}2\,\mu$A, que es el criterio recomendado por el fabricante del AD8232 \cite{AnalogDevices2022}, y las de 180\,k$\Omega$ en cada entrada limitan una falla franca a 18\,$\mu$A.
+
+\textbf{Batería y autonomía (PWR-2, PWR-6 y PWR-7).} La autonomía de 24\,h es el requisito más restrictivo del bloque, porque el pack 2S opera realmente entre 4,8 y 8,7\,V (umbrales del BMS HX-2S-JH20) y la arquitectura de alimentación debe mantener una eficiencia aceptable en todo ese rango, no solo en el punto nominal de 7,4\,V. Esto exige usar los modos de suspensión del nRF52840 y minimizar el ciclo de trabajo de las transmisiones BLE. El margen de 20\,\% de PWR-7 cubre la pérdida de capacidad de las celdas con el uso y los ciclos de presión repetidos por lecturas fallidas. La exactitud de 50\,mV de PWR-2 equivale a $\approx$2\,\% del rango útil del pack (6,0 a 8,4\,V), suficiente para anticipar el umbral de 6,0\,V de PWR-6. La medición se hace con la bomba detenida porque su corriente, con un pico de arranque de 1,93\,A (Sección~\ref{sec:impl_presion}), produce una caída en la resistencia interna del pack que falsearía el estado de carga.
+
+\subsubsection{Interfaz y nodo cuidador}
+La Tabla~\ref{tab:req_mon} resume los requerimientos de la interfaz local y del enlace con el nodo cuidador.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos de la interfaz y del nodo cuidador}
+\label{tab:req_mon}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+MON-1 & Actualizar la pantalla OLED a 1\,Hz con FC, batería, íconos de estado y código de alarma; enviar telemetría lenta a 1\,Hz y el ECG en paquetes de 50 muestras a 5\,Hz. \\
+\addlinespace
+MON-2 & Definir todos los datos transmitidos en un perfil GATT propio con serialización explícita. \\
+\addlinespace
+MON-3 & Enlace BLE punto a punto con alcance $\geq$ 10\,m en interiores y pérdida de paquetes $\leq$ 5\,\%. \\
+\addlinespace
+MON-4 & Reconexión automática en $\leq$ 30\,s al volver al alcance, recordando la dirección del nodo tras el primer emparejamiento. \\
+\addlinespace
+MON-5 & Reenviar al reconectar las alarmas pendientes que no recibieron ACK. \\
+\addlinespace
+MON-6 & Ejecutar el almacenamiento en un hilo independiente del BLE y de menor prioridad. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El alcance de 10\,m (MON-3) corresponde a un cuidador ubicado en otra habitación de una vivienda típica, con muros de por medio. La pérdida de 5\,\% es tolerable porque la telemetría es solo de visualización: el registro íntegro queda en la microSD y las alarmas se confirman con ACK. La reconexión en 30\,s (MON-4) acota la ventana en que el cuidador desconoce el estado del paciente tras un corte del enlace, por ejemplo cuando el paciente sale de la casa y vuelve.
+
+\subsubsection{Ergonomía y portabilidad}
+La Tabla~\ref{tab:req_erg} agrega los requerimientos de ergonomía, que en los informes anteriores solo aparecían como texto.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Requerimientos de ergonomía y portabilidad}
+\label{tab:req_erg}
+\begin{tabular}{@{}L{0.95cm}L{7.3cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Requerimiento y criterio} \\
+\midrule
+ERG-1 & Masa total del dispositivo final $\leq$ 300\,g, incluidas la manga, las baterías, la caja y los cables de electrodos. \\
+\addlinespace
+ERG-2 & Montaje integrado a la manga de adulto (circunferencia de brazo de 22 a 32\,cm), sin circuito neumático externo y con los cables de electrodos guiados por la manga de la vestimenta, compatible con dormir. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El dispositivo no debe interferir con la actividad del usuario ni generar incomodidad durante el sueño. El límite de 300\,g (ERG-1) iguala la masa de un MAPA comercial de bajo costo como el Contec ABPM50 \cite{contec_abpm50}, pese a que el equipo propuesto integra además el ECG. La Tabla~\ref{tab:presupuesto_masa} muestra el presupuesto de masa preliminar con el que se verifica que el objetivo es alcanzable.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Presupuesto de masa preliminar del dispositivo final}
+\label{tab:presupuesto_masa}
+\begin{tabular}{@{}L{3.1cm}C{1.1cm}L{3.4cm}@{}}
+\toprule
+\textbf{Elemento} & \textbf{Masa [g]} & \textbf{Base de la estimación} \\
+\midrule
+2 celdas 18650 & 92 & 45 a 48\,g por celda \\
+Manga de adulto con vejiga & 80 & Manga de brazo de MAPA \\
+Bomba y válvula de 6\,V & 35 & Micro bomba ($\approx$25\,g) y válvula ($\approx$10\,g) \\
+Caja impresa en PLA & 35 & Paredes de 1,5\,mm, relleno parcial \\
+PCB con módulos & 30 & Placa de doble capa y módulos \\
+Cables y electrodos & 15 & Tres derivaciones cortas \\
+\midrule
+\textbf{Total estimado} & \textbf{287} & Margen de 13\,g ($\approx$4\,\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El margen es estrecho y el presupuesto está dominado por las celdas y la manga, que suman cerca del 60\,\% de la masa. Por eso la caja se diseña con relleno parcial, el circuito neumático se reduce a un tubo corto al montar el equipo sobre la manga, y el pack se limita a dos celdas, que el presupuesto energético de la Sección~\ref{sec:implementacion} muestra suficientes. Las masas son estimaciones a partir de componentes típicos y se reemplazarán por mediciones con balanza en el ensayo VT-23.

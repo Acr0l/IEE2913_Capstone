@@ -1,0 +1,133 @@
+% Copiado de informe4/sections/11_normativa.tex (análisis ECMA-287, cl. 3)
+
+\subsection{Riesgo eléctrico según ECMA-287}
+\label{sec:ecma287}
+
+ECMA-287 \cite{ecma287} es un estándar de seguridad basado en peligros para
+equipos electrónicos con tensión nominal de hasta 600\,V. Su cláusula~3 trata
+el riesgo de choque eléctrico en tres pasos. Primero, clasifica cada fuente de
+energía accesible como ES1, ES2 o ES3 según la tensión y la corriente que
+puede entregar (cl.~3.2). Segundo, fija cuántas salvaguardas deben
+interponerse entre esa fuente y una persona (cl.~3.3). Tercero, especifica
+cómo se construyen esas salvaguardas: aislamiento, distancias en aire, líneas
+de fuga y componentes (cl.~3.5 a 3.8). Una fuente solo sube de clase cuando
+supera a la vez el límite de tensión y el de corriente
+\cite[Fig.~3.1]{ecma287}. Además, una fuente ES1 no debe exceder los límites
+de ES2 ni siquiera en condición anormal, es decir, ante una falla única
+(cl.~3.2.1).
+
+La Tabla~\ref{tab:ecma287} clasifica las fuentes de energía del sistema con
+los límites de las Tablas~3.1 y~3.4 del estándar. En continua, ES1 admite
+hasta 60\,V o 2\,mA y ES2 hasta 120\,V o 25\,mA. En alterna de hasta 1\,kHz,
+ES1 admite 0,5\,mA\,rms o una tensión de $\approx$30\,V\,rms a 50\,Hz, y ES2
+admite 10\,mA\,rms o $\approx$50\,V\,rms \cite[Fig.~3.2]{ecma287}.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Clasificación de las fuentes de energía según la cláusula~3 de ECMA-287}
+\label{tab:ecma287}
+\begin{tabular}{@{}L{2.2cm}L{3.1cm}L{0.8cm}L{1.3cm}@{}}
+\toprule
+\textbf{Fuente} & \textbf{Nivel disponible} & \textbf{Clase} & \textbf{Salvag. (Tabla~3.6)} \\
+\midrule
+Red de 220\,V AC (nodo cuidador) & 311\,V pico a 50\,Hz; corriente limitada solo por F1 & ES3 & 2 \\
+\addlinespace
+Riel de 5\,V del nodo y puerto USB de la DevBoard & $\leq$ 5,25\,V DC & ES1 & 0 \\
+\addlinespace
+Pack 2S del Holter & $\leq$ 8,7\,V DC, cualquier corriente & ES1 & 0 \\
+\addlinespace
+Riel de 6\,V con bomba y válvula & 6\,V DC; con el diodo \textit{flyback} abierto, pico acotado por la ruptura del MOSFET & ES1 & 0 \\
+\addlinespace
+Electrodos de ECG & $\leq$ 3,3\,V; $\leq$ 18\,$\mu$A en falla franca (PWR-3) & ES1 & 0 \\
+\addlinespace
+C1 (100\,$\mu$F) y demás condensadores de baja tensión & $\leq$ 60\,V pico con $C \geq$ 300\,nF \cite[Tabla~3.4]{ecma287} & ES1 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Holter.} Todas sus fuentes son ES1 incluso en condición anormal, por
+lo que la cláusula~3 no exige salvaguardas frente a una persona común
+(cl.~3.3.1.1). El caso anormal más desfavorable es la apertura del diodo
+\textit{flyback} \cite[B.7.2.3]{ecma287}. En ese caso, la energía inductiva
+del actuador queda acotada por la ruptura del MOSFET, del orden de decenas de
+volts, bajo los 60\,V de ES1. Este resultado no basta para el paciente, y el
+propio estándar lo anticipa: el equipo electromédico requiere exigencias
+adicionales (cl.~1.2). ECMA-287 supone que la impedancia del cuerpo es
+infinita frente a ES1 (cl.~3.1) y tolera 2\,mA DC. Los electrodos con gel,
+en cambio, reducen esa impedancia y se ubican cerca del corazón. Por eso el
+diseño adopta los 10\,$\mu$A de IEC~60601-1 \cite{IEC60601}, un límite
+200 veces más estricto. El riesgo de incendio del pack de ion-litio queda
+fuera de la cláusula~3 y lo cubren la cláusula~4.5 y el anexo~N del mismo
+estándar.
+
+\textbf{Nodo cuidador.} La red es ES3. La Tabla~3.6 exige entonces dos
+salvaguardas, una principal y una suplementaria o una reforzada, entre la red
+y una persona común, y también entre la red y los circuitos ES1 accesibles,
+como el puerto USB de la DevBoard (cl.~3.3.1.3 y 3.3.4.1). Además, la
+salvaguarda principal no debe quedar accesible. El nodo cumple estas
+exigencias de la siguiente forma:
+\begin{itemize}[leftmargin=*]
+  \item \textit{Aislamiento del HLK-PM01.} Separa el primario del secundario.
+  Para servir de salvaguarda reforzada debe cumplir el aislamiento reforzado o
+  la norma IEC aplicable (cl.~3.7.2.2). La tensión de ensayo exigida es de
+  4,72\,kV pico ($\approx$3,3\,kV\,rms) para aislamiento reforzado y de
+  2,95\,kV pico para básico \cite[Tabla~3.15]{ecma287}.
+  \placeholder{Contrastar con la tensión de aislamiento de la hoja de datos del HLK-PM01.}
+  \item \textit{Caja del nodo.} Actúa como envolvente eléctrica (def.~2.7):
+  ninguna parte ES3 ni la salvaguarda principal deben ser alcanzables con el
+  dedo de prueba de IEC~61032 (cl.~3.4).
+  \placeholder{Revisar las aberturas de la caja (ventilación, USB, cable de red).}
+  \item \textit{Separación en la placa.} Las distancias entre las pistas del
+  lado de red (J1, F1, RV1, FL1 y la entrada del HLK-PM01) y las del lado de
+  5\,V se resumen en la Tabla~\ref{tab:ecma_distancias}.
+  \item \textit{Cableado interno de 220\,V.} Debe tener aislamiento de PVC de
+  al menos 0,4\,mm, o doble o reforzado, salvo que esté fijado de modo que no
+  pueda tocar partes accesibles (cl.~3.6.8).
+\end{itemize}
+
+El nodo no tiene conductor de protección a tierra, por lo que la cl.~3.8 no
+aplica y la protección descansa por completo en el aislamiento doble o
+reforzado. Por la misma razón, el varistor RV1 no cuenta como salvaguarda: un
+VDR solo puede serlo si uno de sus lados está conectado a tierra
+(cl.~3.7.1.6). Su función es suprimir transitorios. Su conexión aguas abajo
+de F1, justificada en la Sección~\ref{sec:impl_nodo}, es la que exige
+el estándar, que pide un elemento de interrupción en serie con todo VDR
+\cite[G.10.3]{ecma287}.
+\placeholder{Verificar que la tensión continua máxima del 10D471K supera 1,25 veces 220\,V, es decir, 275\,V\,rms \cite[G.10.2]{ecma287}.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Requisitos de aislamiento entre el lado de red y el de 5\,V del nodo cuidador}
+\label{tab:ecma_distancias}
+\begin{tabular}{@{}L{3.7cm}L{2.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Parámetro} & \textbf{Valor} & \textbf{Ref. ECMA-287} \\
+\midrule
+Categoría de sobretensión & II & cl.~3.6.2.4 \\
+Tensión transitoria de red (220\,V\,rms $\leq$ 300\,V) & 2\,500\,V pico & Tabla~3.8 \\
+Grado de contaminación & 2 & cl.~3.6.1.5 \\
+Distancia en aire mínima, básica / reforzada & 2,0 / 4,0\,mm & Tabla~3.9 \\
+Línea de fuga básica a 250\,V\,rms (PCB grupo I--IIIa / grupo desconocido) & 1,0 / 2,5\,mm & Tabla~3.10, cl.~3.6.3.1.1 \\
+Separación reforzada exigida entre red y 5\,V & $\geq$ 4,0\,mm ($\geq$ 5,0\,mm sin CTI conocido) & cl.~3.6.3.2 \\
+Espesor del sustrato entre caras de la PCB & $\geq$ 0,4\,mm (FR-4 de 1,6\,mm) & cl.~3.6.5.4 \\
+\midrule
+Separación medida en el nodo & \placeholder{medir} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:ecma_distancias} sigue el procedimiento de la
+cl.~3.6.2.3. El nodo se conecta a un enchufe domiciliario, por lo que
+corresponde a la categoría de sobretensión~II. Con una red de 220\,V\,rms,
+la tensión transitoria es de 2\,500\,V pico. Santiago está bajo los 2\,000\,m
+de altitud, por lo que la Tabla~3.9 se aplica sin corrección
+(cl.~3.6.2.9). La línea de fuga reforzada es el doble de la básica, pero
+nunca menor que la distancia en aire (cl.~3.6.3.2). Por eso la separación
+exigida queda fijada por los 4,0\,mm de distancia en aire si se conoce el
+índice CTI del FR-4, y por los 5,0\,mm de la línea de fuga si se asume el
+grupo IIIb.
+

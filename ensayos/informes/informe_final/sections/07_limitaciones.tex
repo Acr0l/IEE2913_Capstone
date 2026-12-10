@@ -1,0 +1,27 @@
+% ---------------------------------------------------------------------
+% Limitaciones y análisis crítico (programa.pdf X-C; restricciones VAL-7:
+% ocultar fallas relevantes afecta la evaluación).
+% ---------------------------------------------------------------------
+
+Esta sección reúne las limitaciones del prototipo final y las decisiones que, vistas en retrospectiva, condicionaron el resultado. Se ordenan por su efecto sobre la seguridad del usuario y sobre el cumplimiento de especificaciones.
+
+\subsection{Seguridad del subsistema de presión}
+Para la entrega se retiraron del firmware los detectores que abortaban un ciclo durante la medición: sensor sin lectura, bomba sin avance, fuga, válvula que no libera y válvula que no regula. Un ciclo que comienza se completa, y solo lo detienen la presión máxima de 280\,mmHg, la ausencia de muestras del SAADC y el temporizador de 180\,s. La decisión simplifica el comportamiento y evita abortos por ruido, pero tiene dos consecuencias que deben quedar escritas. Primera: si la lectura de presión se congela en un valor bajo, ni el corte por \textit{software} ni el comparador lo detectan, y la bomba corre hasta el tope de tiempo del inflado de 20\,s; en la simulación, la manga alcanzó $\approx$250\,mmHg antes de liberarse. Segunda: si el cero medido supera $\approx$2\,V, el comparador satura y el corte por \textit{hardware} deja de actuar, quedando solo el de \textit{software}. En un producto, al menos el detector de bomba sin avance debería volver, y el tope de inflado debería expresarse en volumen o en tiempo medido con la manga real. \placeholder{Medir la presión alcanzada en 20\,s con la lectura del sensor desconectada, sobre la manga real y no sobre el brazo.}
+
+\subsection{ECG en la PCB v2}
+El bloque de ECG funcionó en protoboard, pero en la PCB v2 la salida queda saturada y reporta desconexión con los electrodos puestos. Un error de ruteo (pin SDN sin conexión) se corrigió con un cable, y la falla persistió. \placeholder{Describir la causa encontrada o las hipótesis descartadas, y el estado al momento de la entrega.} Esto deja sin verificar ECG-1 a ECG-5 en el prototipo final, que es la mitad del propósito del equipo.
+
+\subsection{Regulación del riel de la bomba}
+El reemplazo del TPS63070 por un \textit{buck} AP63201 resolvió la soldadura del encapsulado VQFN, pero un \textit{buck} no puede entregar 6\,V cuando la entrada se acerca a esa tensión. Bajo $\approx$6,5\,V de pack, que en celdas de litio corresponde al tramo final de la descarga, la bomba recibe una tensión decreciente: el caudal cambia y, con él, la planta del lazo de inflado. Es exactamente la razón por la que el TPS63070 se había elegido en el diseño. \placeholder{Cuantificar con VT-22 desde qué tensión de pack el riel cae bajo 5,7\,V y qué fracción de la descarga representa.}
+
+\subsection{Módulos comerciales y la restricción COM-2}
+COM-2 no admite BMS ni cargadores comerciales como solución final. El prototipo usa el módulo de protección HX-2S-JH20 y un módulo de carga 2S USB-C comprados. \placeholder{Justificar ante el equipo docente o declarar como desviación: el bloque central del proyecto es la adquisición de ECG y presión, no la gestión de la batería; el diseño propio de la protección (IC 2S con MOSFET dual en la placa del pack) quedó evaluado en el informe de planificación como mejora.} La placa de desarrollo SuperMini y la pantalla OLED en módulo caen bajo COM-4 y COM-3, respectivamente, porque no reemplazan el diseño electrónico principal.
+
+\subsection{Funciones retiradas}
+El pulsador de eventos del paciente (EMB-6) y el buzzer de las alarmas locales (ALM-4) se retiraron del firmware final por fallas por ruido en la PCB v2, aunque el \textit{hardware} sigue en la placa de interfaz. Las alarmas siguen llegando a la pantalla del equipo y al nodo cuidador, pero el paciente ya no puede marcar un síntoma, que es una función propia de un Holter. \placeholder{Indicar la causa del ruido (falta de \textit{debounce}, pistas largas, alimentación del buzzer) y la corrección propuesta.}
+
+\subsection{Evidencia experimental}
+Varias verificaciones se hicieron sobre versiones anteriores del \textit{hardware} (ECG en protoboard, acondicionamiento de presión en simulación, enlace con un Holter emulado) y no sobre el prototipo final. Ese orden, de bloque aislado a sistema, es el que exige VAL-4, pero la última etapa quedó corta. \placeholder{Actualizar al cierre: qué ensayos N3 y N4 se alcanzaron a ejecutar sobre el prototipo final.}
+
+\subsection{Lecciones del proceso}
+\placeholder{Tres o cuatro lecciones concretas del grupo. Sugerencias a partir de lo documentado: (1) las celdas rotuladas con 4,8\,Ah resultaron de 2,5\,Ah, y medir la capacidad temprano evitó un error de dimensionamiento; (2) el sensor de presión montado no era el del diseño, y su pendiente seis veces menor invalidó las constantes del firmware y del comparador: conviene caracterizar cada sensor recibido antes de fijar constantes; (3) un error de ruteo (SDN) y un residuo de fundente en una red de alta impedancia costaron días de diagnóstico: revisar el ERC con todos los pines del IC conectados o marcados y dimensionar los divisores con corrientes de al menos decenas de microamperes; (4) concentrar el firmware en una persona fue un riesgo identificado en la planificación que se materializó.}

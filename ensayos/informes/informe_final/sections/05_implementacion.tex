@@ -1,0 +1,385 @@
+% ---------------------------------------------------------------------
+% Implementación y resultados (rúbrica, 30 pts):
+%   - bloques implementados descritos con lenguaje técnico (10)
+%   - cada ítem con los aspectos del documento "GXX_Informe_final",
+%     ordenado y coherente, con anexos de código (10)
+%   - resultados con tablas, figuras y mediciones (10)
+% Cada bloque sigue el mismo orden: decisión de diseño -> implementación
+% -> ensayo (montaje, procedimiento, criterio) -> resultado -> análisis.
+% ---------------------------------------------------------------------
+
+\placeholder{Revisar el documento ``GXX\_Informe\_final'' que cita la rúbrica (no está en la carpeta Administrativo) y ajustar el orden de cada subsección a los aspectos que pide.}
+
+\subsection{Metodología de validación}
+\label{sec:metodologia}
+
+Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: componente o etapa (N1), bloque funcional (N2), integración de dos o más bloques (N3) y sistema completo (N4). Ningún bloque pasó al nivel siguiente con un ensayo reprobado. Cada ensayo se documentó en una ficha escrita antes de ejecutarlo, con su objetivo, montaje, procedimiento, variable medida y criterio numérico de aceptación (Anexo~\ref{anx:fichas}), y sus datos crudos se versionan junto con el \textit{script} que genera cada figura. La Tabla~\ref{tab:resumen_ensayos} resume la campaña de ensayos.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Resumen de la campaña de ensayos}
+\label{tab:resumen_ensayos}
+\begin{tabular}{@{}L{0.95cm}L{3.9cm}L{1.0cm}L{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Estado} \\
+\midrule
+VT-01 & Respuesta en frecuencia del ECG & N2 & \placeholder{--} \\
+VT-04 & FC frente a referencia & N2 & \placeholder{--} \\
+VT-05 & \textit{Lead-off} y saturación & N2 & Protoboard \\
+VT-06 & Calibración de presión & N2 & \placeholder{--} \\
+VT-07 & Ciclo de inflado y desinflado & N2 & \placeholder{--} \\
+VT-08 & PAS/PAD frente a medidor & N3 & \placeholder{--} \\
+VT-09 & Perfil de consumo & N3 & \placeholder{--} \\
+VT-10 & Apagado seguro & N3 & \placeholder{--} \\
+VT-11 & Integridad del registro & N4 & \placeholder{--} \\
+VT-12/13 & Reconexión y reenvío & N3 & \placeholder{--} \\
+VT-14 & Alarmas con ACK & N3 & \placeholder{--} \\
+VT-17 & Sesión continua de 24\,h & N4 & \placeholder{--} \\
+VT-18/19 & Fuga y corte con USB & N2 & \placeholder{--} \\
+VT-20 & Corrientes de bomba y válvula & N1 & Ejecutado \\
+VT-22 & Rieles en el rango del pack & N2 & \placeholder{--} \\
+VT-23 & Masa y dimensiones & N4 & \placeholder{--} \\
+VT-LAT & Latencia del enlace al nodo & N3 & Ejecutado \\
+--- & Capacidad de las celdas & N1 & Ejecutado \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\subsection{Bloque de energía}
+\label{sec:impl_energia}
+
+\subsubsection{Decisión de diseño}
+El pack 2S de celdas 18650 se eligió frente a una arquitectura de una celda porque mantiene los rieles de 6\,V y 3,7\,V por debajo de la tensión del pack durante casi toda la descarga y reduce a la mitad la corriente por celda para una misma potencia. Para la regulación se descartó un LDO directo desde el pack, que disiparía en calor cerca del 55\,\% de la energía del dominio digital, y se optó por reguladores conmutados con un LDO de limpieza solo para el dominio analógico \cite{microchip_mcp1700}. La versión final usa tres reguladores \textit{buck} síncronos AP63201 de 2\,A \cite{ap63201_datasheet}, uno por riel, cuyas especificaciones se dan en la Tabla~\ref{tab:bajo_nivel}.
+
+\subsubsection{Implementación}
+Los rieles de la bomba (6\,V) y de la válvula (3\,V) se energizan solo durante un ciclo de presión: Q4 corta la entrada de ambos reguladores fuera de esa ventana, y cada salida tiene un polifusible propio, de modo que un cortocircuito en un actuador no alcanza al nodo común del pack. El riel de 3,7\,V opera las 24\,h y alimenta la SuperMini y el LDO analógico.
+
+Durante la puesta en marcha de la PCB v2, la salida del regulador de 3,7\,V cayó a $\approx$3\,V tras un retrabajo de soldadura, aunque el pin de realimentación seguía en 0,8\,V. La causa fue residuo de fundente en torno al divisor de 200\,k$\Omega$/56\,k$\Omega$, cuya corriente de $\approx$3\,$\mu$A es comparable a la fuga por ese residuo. Se limpió la zona y se bajaron ambas resistencias diez veces para que la corriente del divisor domine cualquier fuga residual; la salida quedó en 3,66\,V. \placeholder{Confirmar los valores finales instalados y si se aplicó el mismo cambio en U9 y U10.}
+
+\subsubsection{Capacidad de las celdas}
+\label{sec:carac_bateria}
+La capacidad real del pack se midió con un ensayo de descarga desde la carga completa hasta el corte del BMS, con las dos celdas en serie a temperatura ambiente (Fig.~\ref{fig:setup_bateria}). La capacidad medida fue de 2,5\,Ah, es decir 18,5\,Wh a 7,4\,V nominales, bastante menos que los 4,8\,Ah rotulados en las celdas, valor con el que se había dimensionado la autonomía en el informe de planificación (Fig.~\ref{fig:cap_bateria}).
+\placeholder{Indicar la corriente de descarga (C/x), la carga electrónica usada y la duración del ensayo.}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/montaje_baterias_texto.png}{0.75\linewidth}{}{Montaje}
+\caption{Montaje del ensayo de descarga de las celdas.}
+\label{fig:setup_bateria}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/voltaje_vs_capacidad_R.png}{0.9\linewidth}{}{Curva de descarga}
+\caption{Tensión del pack en función de la capacidad extraída.}
+\label{fig:cap_bateria}
+\end{figure}
+
+\subsubsection{Rieles en todo el rango del pack (VT-22)}
+\placeholder{Montaje: fuente de laboratorio en lugar del pack, carga resistiva equivalente a la bomba (6\,V, 161\,mA en régimen) y a la válvula (3\,V, 126\,mA). Barrer la entrada de 6,0 a 8,4\,V y completar la Tabla~\ref{tab:res_vt22}. Medir además el rizado con osciloscopio y la caída del riel de 6\,V durante el arranque de la bomba.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Tensión de los rieles en función de la tensión del pack (VT-22)}
+\label{tab:res_vt22}
+\begin{tabular}{@{}ccccc@{}}
+\toprule
+$V_{pack}$ [V] & \texttt{+3,7V} & \texttt{+6V} & \texttt{+3V} & \texttt{+3,3VA} \\
+\midrule
+8,4 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+7,4 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+6,6 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+6,0 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\midrule
+Criterio & $\pm$5\,\% & $\pm$5\,\% & $\pm$5\,\% & $\pm$3\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{Presupuesto energético y autonomía (VT-09, PWR-7)}
+Con las corrientes medidas de la bomba y la válvula y las hojas de datos del resto de los bloques, el escenario pesimista del informe de avance estimó 7,74\,Wh/día. Con los 16,7\,Wh útiles del pack hasta el umbral de apagado seguro, eso equivale a $\approx$52\,h, un 79\,\% sobre las 28,8\,h exigidas. Esa estimación no incluye dos cambios del firmware final: el intervalo diurno de 15\,min, que lleva los ciclos de presión de 40 a \placeholder{n} por día, y la pantalla encendida durante toda la sesión. Tampoco reemplaza una medición.
+\placeholder{Medir el perfil de consumo con el firmware final (INA219 o PPK2 en serie con el pack, marcador GPIO de la máquina de estados), recalcular la Tabla~\ref{tab:presupuesto_energia} y reportar la autonomía medida en la sesión de 24\,h (VT-17).}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Presupuesto energético diario del Holter}
+\label{tab:presupuesto_energia}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}L{3.6cm}R{1.9cm}R{1.6cm}@{}}
+\toprule
+Bloque [Wh/día] & Estimado (avance) & Medido \\
+\midrule
+Dominio digital (3,3\,V) & 4,01 & \placeholder{--} \\
+OLED siempre encendida & --- & \placeholder{--} \\
+Analógico de presión & 0,02 & \placeholder{--} \\
+Bomba & 0,50 & \placeholder{--} \\
+Válvula & 3,21 & \placeholder{--} \\
+\midrule
+\textbf{Total} & \textbf{7,74} & \placeholder{--} \\
+\textbf{Autonomía} & \textbf{$\approx$52\,h} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Ensayos VT-10 (apagado seguro con fuente variable hasta 6,0\,V) y VT-19 (corte del ECG al conectar el USB): montaje, resultado y conclusión.}
+
+% =====================================================================
+\subsection{Subsistema de presión}
+\label{sec:impl_presion}
+
+\subsubsection{Decisión de diseño}
+La presión se mide por el método oscilométrico: la bomba infla la manga sobre la presión sistólica, la válvula la desinfla en forma controlada y las pequeñas oscilaciones que el pulso arterial superpone a la presión de la manga forman una envolvente cuyo máximo corresponde a la presión arterial media (PAM). La presión sistólica (PAS) y la diastólica (PAD) se obtienen donde la envolvente cae al 70\,\% y al 65\,\% de su máximo, en las ramas de alta y baja presión \cite{Angyal2018Oscillometric}. El acondicionamiento sigue la arquitectura de referencia de Texas Instruments para monitores de presión de bajo costo, que separa la señal en una ruta DC para la presión de la manga y una ruta AC con alta ganancia para las oscilaciones \cite{ti_tida010266}.
+
+\subsubsection{Sensado y acondicionamiento}
+La ruta DC lleva la salida del sensor, que ya incorpora su propio acondicionamiento, al canal P0.02 del SAADC a través de un filtro RC. El sensor montado en la PCB v2 entrega 80\,mV a 0\,mmHg y 350\,mV a 190\,mmHg, es decir 1,42\,mV/mmHg. Ese valor difiere en un factor de casi seis del sensor previsto en el diseño (8,33\,mV/mmHg) y obligó a recalcular en el firmware la conversión, el corte por \textit{software} y el umbral del comparador de \textit{hardware}. Como el cero del sensor deriva entre mediciones, el firmware mide el cero antes de inflar en cada ciclo (auto-cero) y de la recta solo usa la pendiente.
+
+La ruta AC toma la misma señal y la pasa por dos etapas pasa-banda en cascada con el MCP6004, referidas a una tensión media (\texttt{BIAS}) que genera otro de sus amplificadores (U11A). La Fig.~\ref{fig:sim_ac} muestra la simulación del ciclo completo: la ganancia en banda es de 34,7\,dB, con cortes en 0,43 y 7,25\,Hz, y a 1 y 3\,Hz (60 y 180\,LPM) se mantiene en 34,4\,dB, sobre los 30\,dB de PRS-2.
+\placeholder{Agregar la respuesta en frecuencia medida de la ruta AC en la PCB v2 (generador sobre la entrada, osciloscopio en TP13) y comentar el efecto de la menor sensibilidad del sensor: las oscilaciones en el ADC quedan del orden de seis veces más chicas que en el diseño.}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/simulacion_ciclo_completo_inflado_y_acondicionado.png}{0.85\linewidth}{}{Simulación}
+\caption{Simulación de un ciclo de inflado y desinflado: salida de las rutas DC y AC.}
+\label{fig:sim_ac}
+\end{figure}
+
+\subsubsection{Caracterización de la bomba y la válvula (VT-20)}
+\label{sec:carac_actuadores}
+Se midieron la tensión en bornes y la corriente de cada actuador durante su encendido, con osciloscopio y una sonda de corriente de 10\,mV/A, alimentándolos desde una fuente de laboratorio con un límite de corriente amplio y la bomba sin carga neumática. Al energizarse, la bomba alcanza un pico de 1,93\,A a los 3,6\,ms, con la tensión en bornes cayendo a 5,1\,V; luego la corriente decae con una constante de tiempo de $\approx$22\,ms y entra en $\pm$10\,\% de su valor de régimen a los $\approx$150\,ms. En régimen consume 161\,mA a 5,91\,V (Fig.~\ref{fig:med_bomba}). La válvula sube su tensión en $\approx$40\,$\mu$s y se estabiliza en 3,09\,V con 126\,mA ($\approx$0,39\,W), sin un transitorio de corriente distinguible del ruido de la sonda (Fig.~\ref{fig:med_valvula}).
+
+El pico de la bomba queda bajo los 2\,A del AP63201, pero sin margen. Por eso el firmware arranca la bomba con una rampa de PWM (arranque suave). \placeholder{Medir el pico con el arranque suave, alimentando desde el riel de 6\,V de la PCB v2.}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/bomba_arranque.png}{0.85\linewidth}{}{Arranque de la bomba}
+\caption{Corriente y tensión de la bomba en el arranque.}
+\label{fig:med_bomba}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/solenoide_encendido.png}{0.85\linewidth}{}{Encendido de la válvula}
+\caption{Tensión y corriente de la válvula al energizarla.}
+\label{fig:med_valvula}
+\end{figure}
+
+\subsubsection{Ciclo de medición en el firmware}
+El hilo de control de presión ejecuta cada ciclo en seis fases: (1) energiza los rieles de actuadores y del sensor y mide el cero; (2) infla con arranque suave hasta 30\,mmHg sobre la última PAS válida, o hasta 180\,mmHg en la primera medición \placeholder{confirmar en v2.5}; (3) retiene la presión durante 0,5\,s; (4) desinfla modulando la válvula con un lazo PI sobre la derivada de la ruta DC, con consigna de 2 a 3\,mmHg/s; (5) termina cuando la envolvente ya pasó su máximo y cayó bajo el umbral diastólico, y abre la válvula para vaciar la manga, y (6) estima PAM, PAS y PAD y los envía al almacenamiento y a la telemetría.
+
+Las protecciones neumáticas quedan en tres capas. La primera es la válvula, que ventea la manga a la atmósfera cuando se desenergiza, de modo que un corte de alimentación o un reinicio la vacían. La segunda es el comparador del nRF52840, que corta la bomba al superar 280\,mmHg; su umbral se recalcula en cada ciclo a partir del cero medido. La tercera es el firmware, con el mismo límite de 280\,mmHg y un temporizador de 180\,s de manga presurizada. Por decisión del grupo, el firmware final no aborta un ciclo por fallas de actuación detectadas durante la medición. Si al terminar el ciclo la presión nunca superó 20\,mmHg, informa la falla de bomba o válvula (alarma 0x14). Las consecuencias de esa decisión se discuten en la Sección~\ref{sec:limitaciones}.
+
+\subsubsection{Calibración contra un medidor de referencia (VT-06 y VT-08)}
+El firmware de banco ejecuta el mismo ciclo y el mismo cálculo que el firmware final, sin detectores de falla. Para cada ciclo válido, el panel registra los milivolts sobre el cero en que se estimaron la PAS y la PAD; el operador escribe la PAS y la PAD que entregó un tensiómetro comercial validado en una medición inmediatamente posterior, y la pendiente se ajusta por mínimos cuadrados con todas las pruebas, forzando el paso por el origen:
+\begin{equation}
+  m = \frac{\sum_i P_{ref,i}\, v_i}{\sum_i P_{ref,i}^2}\quad[\text{mV/mmHg}],
+\end{equation}
+donde $v_i$ son los milivolts sobre el cero. Esa pendiente se envía al Holter como parámetro del modo técnico. Calibrar contra la PAS y la PAD de un tensiómetro ajusta el sensor y el algoritmo a la vez. Por lo mismo, una sola pendiente no puede corregir un sesgo de las razones: si los errores de PAS y PAD quedan con signos opuestos, lo que se ajusta son las razones de 70 y 65\,\%, no la pendiente.
+
+\placeholder{Completar con: modelo y exactitud del tensiómetro de referencia, número de sujetos y de mediciones, brazo y orden de las mediciones, pendiente final obtenida, y la Tabla~\ref{tab:res_vt08}. Agregar la figura de una envolvente real con PAM, PAS y PAD marcadas (fig/vt08\_envolvente.png) y la de un ciclo completo con la tasa de desinflado (fig/vt07\_ciclo.png).}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{PAS y PAD estimadas frente al tensiómetro de referencia (VT-08)}
+\label{tab:res_vt08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+N.º & PAS ref. & PAS est. & PAD ref. & PAD est. & PAM \\
+\midrule
+1 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+2 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+3 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\midrule
+\multicolumn{6}{@{}l}{Error PAS: \placeholder{media $\pm$ DE}\quad Error PAD: \placeholder{media $\pm$ DE}} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\begin{minipage}{\columnwidth}
+\footnotesize Valores en mmHg. Criterio PRS-3: error medio $\leq \pm$5\,mmHg y desviación estándar $\leq$ 8\,mmHg.
+\end{minipage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/vt07_ciclo.png}{\linewidth}{}{Presión de manga durante un ciclo real}
+\caption{Presión de manga y señal AC durante un ciclo de medición real en la PCB v2.}
+\label{fig:res_vt07}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Ciclo neumático medido (VT-07 y VT-21)}
+\label{tab:res_vt07}
+\begin{tabular}{@{}L{3.0cm}L{2.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} \\
+\midrule
+Tiempo de inflado a 180\,mmHg & $\leq$ 15\,s & \placeholder{--} \\
+Tasa de desinflado & 2--3\,mmHg/s & \placeholder{--} \\
+Duración del ciclo típico & $\leq$ 60\,s & \placeholder{--} \\
+Corte por sobrepresión & 280\,mmHg & \placeholder{--} \\
+Fugas: caída en 60\,s & $<$ 12\,mmHg & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\subsection{Bloque de ECG}
+\label{sec:impl_ecg}
+
+\subsubsection{Decisión de diseño}
+Se adquiere una derivación (derivación II, tres electrodos), que maximiza la amplitud de la onda R y basta para estimar la frecuencia cardíaca, la única prestación que el equipo debe entregar; una segunda derivación solo aportaría información morfológica que el alcance no diagnóstico excluye \cite{Kligfield2007}. Como \textit{front-end} se eligió el AD8232 frente al ADS1292 y a un diseño discreto: integra el amplificador de instrumentación, el RLD, la detección de \textit{lead-off} y la recuperación rápida, y su salida analógica se digitaliza con el SAADC del nRF52840 a 250\,Hz \cite{AnalogDevices2022,Kwon2018}.
+
+\subsubsection{Implementación}
+El circuito replica la configuración de monitoreo de forma de onda de la hoja de datos con los cortes de 0,48 y 41\,Hz de la Tabla~\ref{tab:bajo_nivel} y las resistencias de limitación de corriente de PWR-3. En el firmware, la señal pasa por un \textit{notch} de 50 y 100\,Hz, un pasa-altos Butterworth de segundo orden de 7\,Hz y un FIR pasa-bajos de 50 coeficientes a 25\,Hz, de fase lineal, con un retardo total de $\approx$98\,ms. Esa cadena alimenta el detector de ondas R en línea y la visualización; el archivo de la microSD conserva la señal cruda para el procesamiento \textit{offline} con el pasa-banda de 0,5 a 40\,Hz \cite{dobrev2025}. La frecuencia cardíaca se calcula con el detector de umbral adaptativo de Amorós et al. \cite{amoros2021simple} como $HR = 60 f_s / N_R = 15000/N_R$\,LPM, con $N_R$ las muestras entre dos ondas R.
+
+\subsubsection{Resultados en protoboard}
+\label{sec:res_ecg}
+Antes de la PCB, se registró una sesión de 62,6\,s sobre un integrante en derivación II, provocando a propósito desconexiones de electrodos, pulsaciones del botón y movimiento intenso entre los 35 y 63\,s (Fig.~\ref{fig:pruebas_ecg}). Todos los eventos quedaron registrados a $\pm$2\,s del cronometraje manual. La SNR mediana fue de 18,7\,dB sobre 39 latidos válidos, con $\approx$20\,dB en reposo, y el 77,4\,\% de los segundos se clasificó como limpio. El error de FC fue de 13,2\,LPM, concentrado en el tramo de movimiento. Los 313 paquetes BLE de la sesión llegaron sin pérdida. La referencia de ``segundo limpio'' fue la ausencia de ruido excesivo y no una FC conocida, por lo que este ensayo no verifica ECG-4.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/res.png}{\linewidth}{}{Resultados ECG}
+\caption{Sesión de ECG en protoboard: señal, FC estimada y eventos provocados.}
+\label{fig:pruebas_ecg}
+\end{figure}
+
+\subsubsection{Resultados en la PCB v2}
+En la PCB v2, el pin 13 (SDN) del AD8232 quedó sin ruta en el diseño y se conectó con un cable a una resistencia de 10\,k$\Omega$ hacia 3,3\,V para mantener el integrado encendido. Con esa corrección, la salida del bloque seguía saturada y reportaba \textit{lead-off} con los electrodos puestos.
+\placeholder{Documentar el diagnóstico y la solución (o su ausencia): tensiones en REFIN, RLD y OUT, captura de osciloscopio, causa encontrada. Luego ejecutar y reportar VT-01 (Bode medido, Fig.~\ref{fig:res_vt01}) y VT-04 (Tabla~\ref{tab:res_vt04}).}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/vt01_bode.png}{\linewidth}{}{Bode medido del ECG}
+\caption{Respuesta en frecuencia medida de la cadena de ECG frente a la teórica, con los cortes de 0,5 y 40\,Hz de ECG-3.}
+\label{fig:res_vt01}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{FC estimada frente a la referencia (VT-04)}
+\label{tab:res_vt04}
+\begin{tabular}{@{}cccc@{}}
+\toprule
+FC ref. [LPM] & FC medida [LPM] & Error & Cumple \\
+\midrule
+30 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+60 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+120 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+200 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =====================================================================
+\subsection{Microcontrolador y firmware}
+\label{sec:impl_firmware}
+
+\subsubsection{Decisión de diseño}
+Se eligió el nRF52840 en la placa SuperMini por su BLE nativo, su SAADC con \textit{EasyDMA} y sobremuestreo, y su bajo consumo, frente a un ESP32 de peor exactitud en el ADC y a un STM32 con BLE externo \cite{nrf52840_ps,costello2025supermini}. La placa de desarrollo se acepta bajo COM-4 porque solo aporta el microcontrolador y su regulador: toda la adquisición, el acondicionamiento y la potencia están en la placa propia. Como sistema operativo se usó Zephyr, que integra la pila BLE, la gestión de energía, el sistema de archivos y la memoria no volátil \cite{zephyr_services}.
+
+\subsubsection{Arquitectura}
+El temporizador y el SAADC muestrean el ECG y las dos rutas de presión mediante PPI y \textit{EasyDMA}, sin intervención de la CPU hasta que un bloque de 50 muestras está listo. Sobre esa adquisición corren hilos con prioridades fijas: análisis del ECG y de las alarmas (alta), control de presión (media), BLE (media-baja), almacenamiento en la microSD (baja), interfaz (baja) y un \textit{watchdog} de 2\,s. La máquina de estados recorre reposo, adquisición de ECG, adquisición de presión, descarga de la manga, falla y apagado seguro (EMB-5). Los datos se escriben en tramas binarias de 512\,B, alineadas con los sectores de la tarjeta, con cabecera, marca de tiempo de 4\,B, carga útil y CRC-16 (EMB-3). Los umbrales y los parámetros del modo técnico (Tabla~\ref{tab:modo_tecnico}) se guardan en la Flash con la API NVS de Zephyr y se copian a RAM al arrancar.
+
+\placeholder{Reemplazar fig/firmware\_hilos por una versión sin el hilo de botones y agregarla aquí. Indicar la versión del firmware entregada (v2.5.0), el uso de Flash y RAM del binario de monitoreo y los resultados de las pruebas unitarias en PC (16 pruebas, incluidas el ciclo de presión contra una manga simulada y el reintento del RTC).}
+
+\subsubsection{Cambios del firmware final}
+Para la entrega se simplificó el firmware a lo que el hardware de la PCB v2 permite sostener de forma confiable: (1) se retiraron los botones, el buzzer y la alarma manual 0x06, porque los pulsadores y el buzzer generaban fallas por ruido; la pantalla queda encendida durante toda la sesión; (2) el monitoreo comienza aunque la batería no se pueda leer o el RTC no se deje programar, y el RTC se reintenta cada 10\,s; (3) el intervalo diurno de presión pasó a 15\,min y se volvió configurable, y (4) el modo técnico permite cambiar la polaridad de la válvula, las razones sistólica y diastólica, la recta del sensor y el intervalo diurno sin recompilar. El apagado seguro por batería baja y el resto de las alarmas no cambiaron.
+
+\placeholder{Ensayos VT-11 (integridad del registro), VT-14 (alarmas con ACK) y prueba del \textit{watchdog}: montaje, resultado y conclusión.}
+
+% =====================================================================
+\subsection{Nodo cuidador}
+\label{sec:impl_nodo}
+
+La Fig.~\ref{fig:bloques_nodo} muestra la arquitectura del nodo cuidador.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/Nodo.png}{\linewidth}{}{Diagrama del nodo}
+\caption{Diagrama de bloques del nodo cuidador: BLE y Wi-Fi repartidos en los dos núcleos del ESP32.}
+\label{fig:bloques_nodo}
+\end{figure}
+
+\subsubsection{Alimentación y protecciones}
+El nodo es un equipo fijo que debe operar sin interrupciones, por lo que se alimenta desde la red en lugar de un pack de baterías. El módulo HLK-PM01, un conversor AC/DC aislado de 3\,W, entrega 5\,V a la DevBoard ESP32-WROOM-32 \cite{hilink_hlkpm01,espressif_esp32_wroom32_datasheet}. Del lado de red se ubican un fusible lento de 125\,mA (F1), que despeja una falla interna del conversor sin abrir con la corriente de irrupción; un varistor 10D471K (RV1) aguas abajo del fusible, que limita los transitorios \cite{littelfuse_mov_abcs}, y un filtro de modo común (FL1), que atenúa el ruido de conmutación que el conversor devolvería a la red. Del lado de 5\,V, un polifusible de 750\,mA (F2) protege al conversor frente a un cortocircuito de la carga y un capacitor de 100\,$\mu$F (C1) cubre los picos de corriente de la transmisión Wi-Fi. Dos LED indican la presencia de los rieles de 5 y 3,3\,V (Fig.~\ref{fig:nodo_caja}).
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/nodo_2.jpeg}{\linewidth}{}{Nodo cuidador}
+\caption{Interior de la caja del nodo cuidador, con el bloque de alimentación y la DevBoard ESP32.}
+\label{fig:nodo_caja}
+\end{figure}
+
+\placeholder{Mediciones del nodo con criterio previo: rizado del riel de 5\,V con el ESP32 transmitiendo, consumo pico y separación medida entre el lado de red y el de 5\,V (Tabla~\ref{tab:ecma_distancias}).}
+
+\subsubsection{Firmware y panel}
+El firmware, escrito en PlatformIO sobre FreeRTOS, reparte el trabajo entre los dos núcleos del ESP32: en el núcleo~0, el cliente BLE se conecta al Holter, programa su RTC con la hora local mediante la característica \textit{Time\_Sync} y se suscribe a la telemetría y a las alarmas; en el núcleo~1, el servidor HTTP sirve el panel y empuja los datos por WebSocket cada 200\,ms. Una tarea de \textit{heartbeat} dispara la alarma 0x15 si pasan 10\,s sin telemetría. Esta separación evita que una petición HTTP lenta bloquee las notificaciones BLE, y que una reconexión BLE congele el panel.
+
+\subsubsection{Latencia y pérdida del enlace (VT-LAT)}
+Se midió la latencia, la variación del intervalo entre llegadas y la pérdida de paquetes del camino completo, desde un Holter emulado en otro ESP32, que envía datos con el mismo formato que el equipo final, hasta un computador que capturó el WebSocket durante 100\,s. La Tabla~\ref{tab:vt-lat-resultados} y la Fig.~\ref{fig:vt-lat} resumen el resultado. Descontando un corte de 52\,s causado por el \textit{script} de captura y no por el enlace, la pérdida fue de 3,83\,\%, bajo el 5\,\% de MON-3, y la latencia media de 102\,ms queda dos órdenes de magnitud bajo los 10\,s de ALM-4. La muestra es corta y el Holter era emulado.
+\placeholder{Repetir con el Holter real, durante al menos 10\,min y a 10\,m con muros de por medio (MON-3), y medir la reconexión al volver al alcance (VT-12).}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Resultados del ensayo VT-LAT}
+\label{tab:vt-lat-resultados}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Métrica} & \textbf{Resultado} \\
+\midrule
+Latencia BLE$\rightarrow$WebSocket, media  & 102,2\,ms \\
+Latencia BLE$\rightarrow$WebSocket, P95    & 189,4\,ms \\
+Intervalo entre llegadas, media            & 211,2\,ms \\
+\textit{Jitter} (desviación del intervalo) & 38,1\,ms \\
+Pérdida del enlace (sin el corte)          & 3,83\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/vt_lat.png}{\linewidth}{}{VT-LAT}
+\caption{VT-LAT: latencia de cada paquete (arriba) y distribución del intervalo entre paquetes (abajo).}
+\label{fig:vt-lat}
+\end{figure}
+
+% =====================================================================
+\subsection{Placas y mecánica}
+\label{sec:impl_pcb}
+
+Las placas se diseñaron en KiCad con dos capas. La placa principal mide 88$\times$48\,mm y concentra los componentes SMD 0603, los IC en TSOT-23-6, SOIC-14 y LGA-14, y los conectores hacia las demás placas; se fabricó en JLCPCB (lote de cinco) y se ensambló en el laboratorio con \textit{stencil} \placeholder{y reflujo / precalentador}. La placa de interfaz (90$\times$28\,mm) y la del pack (87$\times$40\,mm) se fabricaron \placeholder{dónde/cómo}. La caja se diseñó alrededor de los modelos 3D exportados de las placas, con una sección curva que se ajusta a la manga y una pared mínima de 2,5\,mm; la base y la tapa suman 107\,cm$^3$ de material.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/principal_top_col.png}{0.9\linewidth}{}{Placa principal}
+\caption{Placa principal v2.0 Rev.~A (88$\times$48\,mm), vista superior con cobre y serigrafía. \placeholder{Agregar foto de la placa real soldada.}}
+\label{fig:pcb_principal}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/interfaz_vista.png}{0.9\linewidth}{}{Placa de interfaz}\\[2pt]
+\figura{fig/bateria_top_col.png}{0.9\linewidth}{}{Placa del pack}
+\caption{Placa de interfaz (arriba) y placa del pack de baterías (abajo).}
+\label{fig:pcb_aux}
+\end{figure}
+
+\placeholder{Tabla de iteraciones de PCB (v1, v1.5, v2): fecha, qué se cambió, qué falló, retrabajos (cable de SDN, divisor del regulador, etc.). Recordar PCB-2: máximo cinco placas gestionadas por el curso.}
+
+% =====================================================================
+\subsection{Integración y sesión de 24\,h (VT-17)}
+\label{sec:res_24h}
+
+\placeholder{Ensayo N4 con el prototipo integrado sobre un integrante durante 24\,h con el programa día/noche. Reportar: horas de registro efectivo, número de mediciones de presión y porcentaje válido (PRS-6), alarmas y ACK registrados (ALM-5), tramas con CRC inválido (EMB-3), deriva del RTC (EMB-1), tensión final del pack y autonomía (PWR-7), porcentaje de ECG utilizable tras el procesamiento \textit{offline} (OFF-4) y el resumen día/noche (OFF-6) con una figura.}

@@ -1,0 +1,17 @@
+% ---------------------------------------------------------------------
+% Descripción del proyecto en formato de informe final (rúbrica, 4 pts).
+% Se apoya en la introducción y el análisis de soluciones actuales de los
+% informes de avance (01_descripcion.tex).
+% ---------------------------------------------------------------------
+
+El proyecto consiste en diseñar, construir y validar un equipo que reúne en una sola unidad las dos mediciones cardiovasculares ambulatorias que hoy exigen dos exámenes y dos aparatos distintos: el Holter de electrocardiograma (ECG) y el monitoreo ambulatorio de presión arterial (MAPA). El prototipo final, denominado GSB3000, se compone de dos nodos y una etapa de análisis posterior:
+
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Nodo Holter.} Unidad vestible fijada sobre la manga de presión del brazo no dominante. Adquiere de forma continua una derivación de ECG a 250\,Hz y la aceleración y velocidad angular del torso con una IMU de 6 ejes, mide la presión arterial por el método oscilométrico cada 15\,min de día y cada 60\,min de noche, guarda todos los datos crudos con marca de tiempo en una microSD, muestra el estado en una pantalla OLED y transmite la telemetría y las alarmas por BLE.
+  \item \textbf{Nodo cuidador.} Equipo fijo basado en un ESP32 y alimentado desde la red domiciliaria. Recibe por BLE la telemetría y las alarmas del Holter y las presenta en un panel web, accesible desde cualquier navegador conectado a su red, donde el cuidador confirma cada alarma. El mismo panel ofrece un modo técnico para configurar umbrales y parámetros del Holter.
+  \item \textbf{Procesamiento \textit{offline}.} Al terminar la sesión de 24\,h, el archivo binario de la microSD se procesa en un computador para filtrar las señales, descartar los tramos de mala calidad y resumir la frecuencia cardíaca y la presión por período diurno y nocturno.
+\end{itemize}
+
+El equipo es explícitamente \textbf{no diagnóstico}: entrega una referencia continua que complementa la atención profesional, pero no reemplaza un Holter o un MAPA clínico ni sirve para diagnosticar cardiopatías. Toda la electrónica central es de diseño propio y se monta en tres placas fabricadas por el grupo (principal, interfaz y pack de baterías) más dos placas pequeñas de conmutación de la bomba y la válvula, conforme a las restricciones COM-1 a COM-7 del curso \cite{restriccionesIEE2913}. La Sección~\ref{sec:prototipo} presenta el prototipo y su operación, y las Secciones~\ref{sec:bajo_nivel} y~\ref{sec:implementacion} documentan su diseño con el detalle necesario para reconstruirlo.
+
+El trabajo se repartió por bloques funcionales: Sebastián Lorca tuvo a cargo el ECG y la interfaz; Benjamín Landeta, el subsistema de presión, la alimentación y sus protecciones, y Germán Hoffman, el microcontrolador, el firmware de control y el nodo cuidador. La integración, la fabricación de las placas y los ensayos del sistema completo se ejecutaron en conjunto (Sección~\ref{sec:trabajo}).

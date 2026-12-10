@@ -1,0 +1,85 @@
+% ---------------------------------------------------------------------
+% Análisis de impacto de las soluciones y estándares (rúbrica, 32 pts):
+%   - aplicaciones, impacto socioeconómico, ambiental, salud pública y ética (10)
+%   - riesgo eléctrico según el punto 3 de ECMA-287 (10)
+%   - revisión de al menos 2 estándares y sus especificaciones (8)
+%   - referencias al día y fuentes técnicas (4)
+% ---------------------------------------------------------------------
+
+\subsection{Aplicaciones posibles}
+
+El uso previsto del GSB3000 es el seguimiento domiciliario de un adulto que convive con un cuidador: un adulto mayor hipertenso, una persona con palpitaciones o mareos ocasionales, o un paciente entre dos controles en atención primaria. En ese escenario el equipo entrega en una sola sesión lo que hoy requiere dos exámenes y dos aparatos, con una base de tiempo común que permite revisar el ECG y la presión en torno al mismo evento. Fuera de ese uso, varias soluciones del proyecto son reutilizables por separado: el nodo cuidador sirve para cualquier sensor vestible con BLE que deba avisar a otra persona dentro de una vivienda, y el acondicionamiento oscilométrico con auto-cero y calibración contra un tensiómetro de referencia es aplicable a un monitor de presión de muñeca o de brazo de bajo costo.
+
+\subsection{Impacto en salud pública y socioeconómico}
+
+La hipertensión arterial afecta al 27,6\,\% de la población adulta chilena según la Encuesta Nacional de Salud 2016--2017 \cite{ENS2016}, y las enfermedades cardiovasculares son la primera causa de muerte en el mundo \cite{who2025}. El MAPA de 24\,h predice el riesgo cardiovascular mejor que las mediciones en consulta, sobre todo por el descenso nocturno de la presión, que una medición aislada no puede observar \cite{TURNER201514}. El cuello de botella es el acceso: el Holter y el MAPA requieren equipos que el centro de salud presta por turnos, y un paciente que necesita ambos los recibe en días distintos.
+
+Un equipo cuyo costo de materiales es del orden de \placeholder{\$X} (Tabla~\ref{tab:bom}), frente a los $\approx$\$380.000 de un MAPA y un Holter comerciales de bajo costo (Tabla~\ref{tab:soluciones_comerciales}), podría permitir que un centro de atención primaria disponga de más unidades para el mismo presupuesto, acortando la espera, o que un hogar lo adquiera para el seguimiento de un familiar. Ese beneficio tiene un costo potencial: un equipo que alarma con frecuencia puede llevar al cuidador o al paciente a consultar en urgencias sin necesidad, o, al contrario, a ignorar las alarmas. Por eso los umbrales exigen condiciones sostenidas y valores alejados del rango habitual (Tabla~\ref{tab:alarmas_fisiologicas}), y su efecto real sobre la tasa de falsas alarmas no está medido.
+
+\subsection{Impacto ambiental}
+
+El equipo contiene dos celdas de ion-litio, cinco placas de circuito impreso con sus componentes, una caja de PLA, una bomba con motor de escobillas y, en cada sesión, tres electrodos desechables. En Chile, la Ley~20.920 de Responsabilidad Extendida del Productor define como productos prioritarios, entre otros, las pilas, las baterías y los aparatos eléctricos y electrónicos \cite{ley20920}, y el Decreto Supremo N.º~22 de 2025 del Ministerio del Medio Ambiente fija metas de recolección y valorización para pilas y aparatos eléctricos y electrónicos \cite{ds22_2025_rep}. Un fabricante que comercialice el equipo quedaría obligado a financiar la gestión de esos residuos.
+
+El diseño reduce el impacto de tres maneras: las celdas son del formato estándar 18650, reemplazables sin desoldar y recargables cientos de veces, a diferencia de los MAPA que usan pilas AA desechables; el equipo está dividido en placas separadas, de modo que una falla en la interfaz o en un actuador no obliga a descartar la placa principal, y la caja de PLA, aunque no se degrada en condiciones domésticas, se imprime sin moldes y en la cantidad justa. La energía de una carga diaria, del orden de \placeholder{X}\,Wh, es despreciable frente al consumo de un hogar.
+
+\subsection{Aspectos éticos}
+
+\textbf{Carácter no diagnóstico.} El riesgo ético principal es que el paciente o el cuidador interpreten un valor del equipo como un diagnóstico, o que una lectura normal los lleve a no consultar ante un síntoma. El panel del nodo cuidador incluye el aviso ``Dispositivo no diagnóstico. No reemplaza el criterio médico profesional'', \placeholder{confirmar que sigue en el panel final}, y el equipo no clasifica arritmias ni entrega interpretaciones. La exactitud de la presión no se validó con el protocolo clínico de ISO~81060-2, y así debe declararse a cualquier usuario.
+
+\textbf{Privacidad de los datos de salud.} El equipo registra 24\,h de ECG, presión y movimiento, que son datos personales sensibles. La Ley~21.719, que moderniza la protección de datos personales en Chile y la trata con exigencias reforzadas de consentimiento y seguridad, iba a entrar en vigencia el 1 de diciembre de 2026; la Ley~21.855, publicada el 23 de noviembre de 2026, postergó esa fecha al 15 de octubre de 2027 \cite{ley21719,ley21855}. La Ley~20.584 ya exige reserva sobre la información de la ficha clínica \cite{ley20584}. En el prototipo, la microSD no está cifrada y la red Wi-Fi del nodo y el enlace BLE \placeholder{indicar si usan contraseña, emparejamiento y cifrado}. Un producto debería cifrar el archivo de la sesión, emparejar el Holter con un solo nodo y proteger el panel con credenciales.
+
+\textbf{Pruebas sobre personas.} Todos los ensayos fisiológicos se hicieron sobre integrantes del grupo, voluntariamente, con el equipo alimentado por baterías y sin conexión a la red ni al cargador mientras los electrodos estaban puestos (PWR-4 y PWR-5). La presión de la manga se limitó a 280\,mmHg por \textit{software} y por \textit{hardware}, con la válvula como tercera barrera. \placeholder{Confirmar que así se hizo y declarar si se consultó al equipo docente.}
+
+\textbf{Responsabilidad ante una alarma.} Una alarma no emitida (falso negativo) o una alarma falsa tienen consecuencias distintas para quien cuida. El sistema confirma cada alarma con un ACK y reenvía las no confirmadas, pero no puede garantizar que alguien la atienda; el procedimiento de uso debe dejar claro que el nodo cuidador no reemplaza un sistema de emergencia.
+
+% ---------------------------------------------------------------------
+\input{sections/06b_ecma287}
+
+% ---------------------------------------------------------------------
+\subsection{Revisión de estándares aplicables}
+\label{sec:estandares}
+
+La Tabla~\ref{tab:estandares} resume los estándares que fijan especificaciones del proyecto. Se desarrollan a continuación los tres que más condicionan el diseño: IEC~60601-1 para la seguridad eléctrica del paciente, IEC~80601-2-30 junto con ISO~81060-2 para la medición de presión, e IEC~62133-2 para las celdas de ion-litio. Ninguno se aplicó como certificación: se usaron como referencia para fijar requerimientos y criterios de ensayo.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Estándares relacionados con el proyecto y especificaciones que se derivan de ellos}
+\label{tab:estandares}
+\begin{tabular}{@{}L{1.9cm}L{4.3cm}L{1.5cm}@{}}
+\toprule
+\textbf{Estándar} & \textbf{Especificación aplicable} & \textbf{Req. / ensayo} \\
+\midrule
+ECMA-287, cl.~3 \cite{ecma287} & Dos salvaguardas entre la red (ES3) y las partes accesibles del nodo & Nodo \\
+\addlinespace
+IEC~60601-1 \cite{IEC60601} & Corriente de fuga al paciente $\leq$ 10\,$\mu$A (normal) y $\leq$ 50\,$\mu$A (primera falla) & PWR-3, VT-18 \\
+\addlinespace
+IEC~60601-2-47 \cite{iec60601_2_47} & Respuesta plana del ECG ambulatorio de 0,67 a 40\,Hz & ECG-3, VT-01 \\
+\addlinespace
+ANSI/AAMI EC13 \cite{aami_ec13} & FC con error $\leq$ $\pm$10\,\% o $\pm$5\,LPM & ECG-4, VT-04 \\
+\addlinespace
+IEC~80601-2-30 \cite{iec80601_2_30} & Presión de manga $\pm$3\,mmHg; límites de presión y de tiempo bajo presión & PRS-3, PRS-4 \\
+\addlinespace
+ISO~81060-2 \cite{iso81060_2} & PAS/PAD con media $\leq$ $\pm$5\,mmHg y DE $\leq$ 8\,mmHg & PRS-3, VT-08 \\
+\addlinespace
+IEC~62133-2 \cite{iec62133_2} & Seguridad de celdas y baterías de ion-litio portátiles & Pack \\
+\addlinespace
+Bluetooth Core 6.3, Vol.~3 Parte~H \cite{bluetooth_core_6_3} & Emparejamiento y cifrado del enlace (\textit{Security Manager}) & MON-2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{IEC~60601-1: seguridad eléctrica del paciente}
+La norma general de equipos electromédicos limita la corriente que puede circular por el paciente a través de las partes aplicadas. Para la corriente continua de fuga al paciente fija 10\,$\mu$A en condición normal y 50\,$\mu$A en condición de primera falla \cite{IEC60601}. En el GSB3000 la única parte aplicada eléctrica son los tres electrodos; la manga es neumática. Las especificaciones que se derivan y su estado son:
+\begin{itemize}[leftmargin=*]
+  \item \textit{Limitación de corriente en cada electrodo.} 180\,k$\Omega$ en serie con RA y LA y 360\,k$\Omega$ en RL. Con el riel de 3,3\,V, una falla franca de un amplificador queda acotada a 18\,$\mu$A en las entradas y a 9,2\,$\mu$A en el RLD, por debajo del límite de primera falla. \placeholder{Medir con el circuito de medición de fuga de la norma (VT-18).}
+  \item \textit{Separación de la red durante el uso.} El equipo funciona solo con baterías; Q12 deja sin alimentación el AD8232 mientras haya tensión en el conector de carga y el procedimiento prohíbe cargarlo puesto. Con ello, el paciente nunca queda conectado a una fuente derivada de la red, sin agregar el volumen y la masa de un cargador aislado. \placeholder{Verificar el corte (VT-19).}
+  \item \textit{Pendiente.} La PCB v2 no incorpora diodos TVS en los electrodos ni en el USB, por lo que la protección ESD que exige PWR-3 no está implementada.
+\end{itemize}
+
+\subsubsection{IEC~80601-2-30 e ISO~81060-2: medición de presión}
+La norma particular de esfigmomanómetros automáticos fija el error estático de la presión de manga en $\pm$3\,mmHg y limita la presión y el tiempo que la manga puede mantenerse presurizada en un adulto \cite{iec80601_2_30}. ISO~81060-2 define el protocolo de validación clínica: la diferencia entre el equipo y la referencia debe tener una media de a lo sumo $\pm$5\,mmHg y una desviación estándar de a lo sumo 8\,mmHg, sobre una muestra de sujetos con una distribución definida de presiones y de circunferencias de brazo \cite{iso81060_2}. Para el GSB3000 eso se traduce en: corte de sobrepresión a 280\,mmHg por dos vías independientes; temporizador de 180\,s de manga presurizada; válvula que ventea al perder alimentación; calibración del sensor con el error de la Tabla~\ref{tab:res_vt08}; y, como límite declarado, que la comparación con un tensiómetro en integrantes del grupo no constituye una validación clínica. \placeholder{Completar con el error estático medido y el resultado de VT-08.}
+
+\subsubsection{IEC~62133-2: celdas de ion-litio}
+La norma establece los requisitos de seguridad de las celdas y baterías de ion-litio portátiles, entre ellos los ensayos de sobrecarga, cortocircuito externo y descarga forzada \cite{iec62133_2}. El diseño no certifica el pack, pero de la norma se derivan tres especificaciones: usar celdas cuyo fabricante declare conformidad con ella; mantener la tensión de carga en 4,2\,V por celda con un cargador CC/CV y un circuito de protección que corte la sobrecarga y la sobredescarga de cada celda, y limitar la corriente de cortocircuito. El pack usa el módulo HX-2S-JH20, que corta a 4,25--4,35\,V y a 2,4--2,6\,V por celda y balancea las celdas \cite{hx2sjh20_manual}, y los polifusibles de los rieles de actuadores limitan las corrientes de falla aguas abajo. \placeholder{Indicar el origen de las celdas y si declaran conformidad con IEC~62133-2.}

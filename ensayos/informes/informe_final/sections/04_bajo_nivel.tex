@@ -1,0 +1,142 @@
+% ---------------------------------------------------------------------
+% Diagrama de bloques de bajo nivel (rúbrica, 8 pts):
+%   - diagrama actualizado que describe completamente el proyecto (4)
+%   - bloques con especificaciones claras e interconexiones definidas (4)
+% Los datos de esta sección salen del esquemático y del netlist de
+% fabricación de la PCB v2 (hardware/kicad/holter v2/production/).
+% ---------------------------------------------------------------------
+
+La arquitectura se presenta en tres niveles. La Fig.~\ref{fig:bloques} muestra el sistema completo; la Fig.~\ref{fig:bloques_medio}, el nodo Holter por dominios de alimentación y tipos de señal, y la Fig.~\ref{fig:bajo_nivel}, el diagrama de bajo nivel del nodo Holter con cada componente, red y pin del microcontrolador. El nodo cuidador se describe en la Fig.~\ref{fig:bloques_nodo} y en la Sección~\ref{sec:impl_nodo}.
+
+\begin{figure*}[!tbp]
+\centering
+\figura{fig/block_diagram.png}{0.78\textwidth}{}{Diagrama de alto nivel}
+\caption{Diagrama de bloques a nivel de sistema: nodo Holter, nodo cuidador y procesamiento \textit{offline}. \placeholder{Revisar que no quede un bloque de ``nube'' que no se implementó.}}
+\label{fig:bloques}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\figura{fig/block_diagram_medio_v2.png}{0.85\textwidth}{}{Diagrama de nivel medio actualizado a la PCB v2: tres AP63201 (3,7\,V, 6\,V y 3\,V), MCP6004, LSM6DS3, sin botones ni buzzer activos. El de los informes de avance (fig/block\_diagram\_medio.png) aún muestra el TPS63070 y el LM2596.}
+\caption{Diagrama de bloques de nivel medio del nodo Holter, con los rieles de alimentación y los tipos de señal.}
+\label{fig:bloques_medio}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\figura{fig/bajo_nivel_v2.pdf}{0.95\textwidth}{}{Diagrama de bajo nivel de la PCB v2. Re-exportar el esquemático desde KiCad: el archivo ``holter v2.pdf'' del repositorio es una exportación antigua que todavía muestra el LM2596 y el TPS63070, que no existen en la placa fabricada. Incluir las placas de interfaz, baterías, bomba y válvula, y colorear cada zona según su estado de verificación en las tablas de cumplimiento.}
+\caption{Diagrama de bloques de bajo nivel del nodo Holter (esquemático jerárquico de la PCB v2.0 Rev.~A y placas auxiliares).}
+\label{fig:bajo_nivel}
+\end{figure*}
+
+\subsection{Especificación de los bloques}
+
+La Tabla~\ref{tab:bajo_nivel} especifica cada bloque de la placa principal y de las placas auxiliares. Los valores de los reguladores se obtienen de sus redes de realimentación con la tensión de referencia de 0,8\,V del AP63201, $V_{out} = 0{,}8\,(1 + R_{sup}/R_{inf})$.
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Bloques de bajo nivel del nodo Holter (PCB v2.0 Rev.~A y placas auxiliares)}
+\label{tab:bajo_nivel}
+\begin{tabular}{@{}L{2.2cm}L{4.9cm}L{6.6cm}L{2.1cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{Componentes} & \textbf{Especificación} & \textbf{Requer.} \\
+\midrule
+Pack y protección & 2 celdas 18650 en BT1 (placa de baterías); módulo HX-2S-JH20; módulo de carga 2S USB-C & Pack 2S de 2,5\,Ah medidos; operación de 6,0 a 8,4\,V; corte del BMS a 2,4--2,6\,V por celda; C25 de 470\,$\mu$F sobre \texttt{+BATT} & PWR-1, PWR-6 \\
+\addlinespace
+Riel de 3,7\,V & U8 AP63201 (buck síncrono, 2\,A), L1 10\,$\mu$H; realimentación R5/R6 & 3,66\,V medidos; entrada directa desde \texttt{+BATT} por JP5; alimenta la SuperMini (LDO a 3,3\,V digital) y el LDO analógico & PWR-1 \\
+\addlinespace
+Riel de 6\,V (bomba) & U9 AP63201, L2; R8 200\,k$\Omega$ / R7 30\,k$\Omega$; polifusible F1 & 6,13\,V nominales; entrada conmutada por Q4 (IRLML6401) comandado por Q3 desde P0.09 & PRS-4, PWR-1 \\
+\addlinespace
+Riel de 3\,V (válvula) & U10 AP63201, L3; R40 150\,k$\Omega$ / R21 56\,k$\Omega$; polifusible F2 & 2,94\,V nominales para la válvula 0520D de 3\,V; misma conmutación que el riel de 6\,V & PRS-4, PWR-1 \\
+\addlinespace
+Riel analógico & U1 MCP1700-3,3 desde 3,7\,V; Q10 hacia \texttt{+3,3VA\_PRS} (P0.09); Q12 hacia \texttt{+3,3VA\_ECG} & Q12 queda abierto mientras la red \texttt{CHG} indica tensión de carga, lo que deja al AD8232 sin alimentación (PWR-4) & PWR-1, PWR-4 \\
+\addlinespace
+Medición de batería & Divisor R13 200\,k$\Omega$ / R14 100\,k$\Omega$ conmutado por Q1/Q2 (P1.00); ADS1015 (U6) en I2C & Escala $V_{pack}/3$; AIN0 del ADS1015; 6\,mV de pack por LSB en el rango de $\pm$4,096\,V & PWR-2, PWR-6 \\
+\addlinespace
+ECG & AD8232 (U3), \textit{jack} SJ-43516 (J11); R29/R30 180\,k$\Omega$ en RA/LA; R28 360\,k$\Omega$ en RL & Pasa-altos de dos polos (10\,M$\Omega$, 330\,nF): 0,48\,Hz; pasa-bajos (1\,M$\Omega$, 10\,nF, 1,5\,nF): 41\,Hz; salida a P0.31, \textit{lead-off} a P1.13 y P1.15 & ECG-1 a ECG-5, PWR-3 \\
+\addlinespace
+Presión: ruta DC & Sensor 0--40\,kPa en J12 (alimentado por R42 de 10\,$\Omega$); R41 1\,k$\Omega$ y C5/C33 & Salida del sensor filtrada hacia P0.02; 80\,mV a 0\,mmHg y 1,42\,mV/mmHg (sensor montado) & PRS-1 a PRS-3 \\
+\addlinespace
+Presión: ruta AC & MCP6004 (U11): U11A genera la referencia \texttt{BIAS}; U11B y U11C son dos pasa-banda en cascada (113\,k$\Omega$ / 860\,k$\Omega$) & Ganancia simulada de 34,7\,dB entre 0,43 y 7,25\,Hz; salida a P0.29 (TP13) & PRS-2, PRS-5 \\
+\addlinespace
+Actuadores & Placas \texttt{control\_bomba} y \texttt{control\_valvula}: IRLML6244 + IRLML6401 \textit{high-side}, 1N4007 \textit{flyback}, pull-ups de 100\,k$\Omega$ & Lógica activa en bajo (GPIO a GND energiza la carga); estado seguro con la línea de control en 3,3\,V & PRS-4, COM-6 \\
+\addlinespace
+Procesamiento & SuperMini nRF52840 (J8/J9); DS3231MZ (U4) con respaldo por D1; LSM6DS3 (U5, INT a P1.07) & I2C en P0.06/P0.08 con \textit{pull-up} RN1 de 4,7\,k$\Omega$ (OLED, RTC, IMU, ADS1015); SPI a la microSD (J2, MSD-11-A) & EMB-1 a EMB-5 \\
+\addlinespace
+Interfaz & Placa de interfaz: OLED SSD1306 (J3), 2 LED, buzzer con 2N3904 y 1N4007, 2 pulsadores & Pulsadores (P1.01, P1.02) y buzzer (P1.04) inactivos en el firmware final & MON-1, ALM-4 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\placeholder{Confirmar con el equipo: los pines GPIO de la bomba y la válvula (conector J13), el modelo exacto del sensor de presión montado en J12 y del módulo de carga, y el sentido de la señal \texttt{CHG} sobre Q12.}
+
+\subsection{Interconexiones}
+
+La Tabla~\ref{tab:conexiones_bajo} define cada conexión entre bloques a nivel de red y pin, tal como queda en el \textit{netlist} de fabricación.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Interconexiones entre bloques del nodo Holter}
+\label{tab:conexiones_bajo}
+\begin{tabular}{@{}L{2.2cm}L{1.6cm}L{4.2cm}@{}}
+\toprule
+\textbf{Entre} & \textbf{Tipo} & \textbf{Red y pines} \\
+\midrule
+ECG $\rightarrow$ MCU & Analógica & \texttt{P031}: OUT del AD8232 a P0.31 (SAADC); \texttt{P113}/\texttt{P115}: LO$+$/LO$-$ \\
+Presión DC $\rightarrow$ MCU & Analógica & \texttt{P002}: sensor filtrado a P0.02 (SAADC) \\
+Presión AC $\rightarrow$ MCU & Analógica & \texttt{P029}: salida de U11C a P0.29 (SAADC) \\
+MCU $\rightarrow$ Energía & GPIO & \texttt{P009}: Q3 (rieles de actuadores) y Q9 (\texttt{+3,3VA\_PRS}); \texttt{P100}: divisor de batería \\
+MCU $\leftrightarrow$ periféricos & I2C & \texttt{P006}/\texttt{P008}: OLED, DS3231, LSM6DS3, ADS1015 \\
+MCU $\leftrightarrow$ microSD & SPI & CLK, MOSI, MISO, CS a J2 con \textit{pull-up} de 10\,k$\Omega$ \\
+MCU $\rightarrow$ Actuadores & GPIO & J13 hacia las placas de bomba y válvula \placeholder{pines} \\
+MCU $\leftrightarrow$ Interfaz & GPIO & J3/J10: P1.01, P1.02, P1.04, P1.06 \\
+Energía $\rightarrow$ todos & Potencia & \texttt{+BATT}, \texttt{+3,7V}, \texttt{+3,3V}, \texttt{+3,3VA}, \texttt{+3,3VA\_ECG}, \texttt{+3,3VA\_PRS}, \texttt{+6V}, \texttt{+3V}, \texttt{GND} común \\
+Holter $\leftrightarrow$ Nodo & BLE 5 & Perfil GATT propio (Anexo~\ref{anx:gatt}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La placa incluye 22 puntos de prueba y 20 \textit{jumpers} de aislación, uno por cada alimentación y cada señal entre bloques, de modo que cada bloque puede energizarse y ensayarse por separado (VAL-4). La serigrafía identifica el curso, el grupo, el bloque, la versión (PCB v2.0 Rev.~A), la fecha y los autores, como exige PCB-5.
+
+\subsection{Cambios respecto del diseño inicial}
+
+La Tabla~\ref{tab:cambios_diseno} reúne los cambios entre el diseño del informe de planificación y el prototipo final, con su justificación (VAL-7).
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Cambios de diseño hasta el prototipo final}
+\label{tab:cambios_diseno}
+\begin{tabular}{@{}L{2.5cm}L{5.5cm}@{}}
+\toprule
+\textbf{Cambio} & \textbf{Justificación} \\
+\midrule
+TPS63070 y LM2596 $\rightarrow$ tres AP63201 & \placeholder{justificar: tamaño (TSOT-23-6), soldabilidad frente al VQFN del TPS63070, un mismo regulador para tres rieles. Consecuencia: el riel de 6\,V deja de regular bajo $\approx$6,5\,V de pack (Sec.~\ref{sec:limitaciones}).} \\
+\addlinespace
+Riel propio de 3\,V para la válvula & La válvula comprada es de $\sim$3\,V; una resistencia serie desde 6\,V disiparía $\approx$0,54\,W \\
+\addlinespace
+Bomba y válvula en placas propias & \placeholder{justificar: separar la conmutación de corriente alta de la placa analógica, reparabilidad} \\
+\addlinespace
+MCP6002 $\rightarrow$ MCP6004 & Dos amplificadores forman los pasa-banda de la ruta AC y un tercero genera su referencia \texttt{BIAS}; el cuarto queda libre \placeholder{justificar el cambio} \\
+\addlinespace
+ADXL345 $\rightarrow$ LSM6DS3 & IMU de 6 ejes (acelerómetro y giroscopio) que exige el filtrado LMS \textit{offline} \\
+\addlinespace
+Módulos RTC y microSD $\rightarrow$ IC en la placa & DS3231MZ y zócalo MSD-11-A soldados en la PCB v2 (COM-2) \\
+\addlinespace
+Nodo cuidador alimentado desde la red & Equipo fijo que debe operar sin ventanas de recarga \\
+\addlinespace
+Botones, buzzer y alarma manual retirados del firmware & \placeholder{justificar: fallas por ruido en los pulsadores y el buzzer de la PCB v2 (9-12)} \\
+\addlinespace
+Intervalo diurno de 30 a 15\,min & \placeholder{justificar; sigue dentro de la recomendación ESH de 15 a 30\,min} \\
+\addlinespace
+Corte de sobrepresión de 300 a 280\,mmHg & Margen sobre el ruido y la deriva del cero del sensor de mayor rango \\
+\addlinespace
+PCB v1 $\rightarrow$ v1.5 $\rightarrow$ v2 & \placeholder{qué falló en cada iteración y qué se cambió} \\
+\bottomrule
+\end{tabular}
+\end{table}

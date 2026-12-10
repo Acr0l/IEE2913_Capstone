@@ -1,0 +1,175 @@
+% ---------------------------------------------------------------------
+% Prototipo final (rúbrica, 22 pts):
+%   - prototipo y descripción de cómo opera, pensado para el usuario (8)
+%   - análisis de cumplimiento de especificaciones (8)
+%   - BOM y análisis de costo (6)
+% ---------------------------------------------------------------------
+
+\subsection{El prototipo y su operación}
+\label{sec:operacion}
+
+La Fig.~\ref{fig:proto_persona} muestra el GSB3000 montado sobre la manga, y la Fig.~\ref{fig:proto_explotado}, su interior. La caja es una sola pieza curva impresa en 3D que se apoya sobre la manga de adulto: mide 98\,mm a lo largo del brazo, 119\,mm de ancho y 49\,mm de alto sobre la manga, y deja accesibles el conector USB-C de carga, el \textit{jack} de 3,5\,mm de los electrodos, la ranura de la microSD, la ventana de la pantalla OLED y dos LED. En su interior se apilan la placa principal (88$\times$48\,mm), la placa de interfaz (90$\times$28\,mm), el pack de dos celdas 18650 (87$\times$40\,mm), el módulo de carga, la bomba, la válvula y el sensor de presión, unidos a la manga por un conector neumático que atraviesa la pared de la caja.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/foto_prototipo_puesto.jpg}{\linewidth}{}{Fotografía real del prototipo puesto en un integrante, con los electrodos y la manga}
+\caption{GSB3000 sobre el brazo de un usuario. \placeholder{Reemplazar por una fotografía real; el render \texttt{fig/final\_persona.jpg} puede ir al lado, rotulado como render.}}
+\label{fig:proto_persona}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/interior_explotado.jpg}{\linewidth}{}{Vista explotada}
+\caption{Vista explotada del modelo CAD del prototipo con las placas reales: interfaz, sensor de presión, nRF52840, módulo de carga, pack 2S, placa principal, válvula, bomba y conector de aire. \placeholder{Agregar al lado una foto real de la unidad abierta.}}
+\label{fig:proto_explotado}
+\end{figure}
+
+\subsubsection{Uso del equipo, paso a paso}
+El equipo está pensado para que lo instale un profesional o un familiar instruido y para que el paciente lo lleve sin intervenir. La secuencia de uso es la siguiente:
+
+\begin{enumerate}[leftmargin=*]
+  \item \textbf{Carga previa.} Con el equipo fuera del paciente, se conecta un cargador USB-C de 5\,V hasta completar la carga del pack. Mientras hay tensión en el conector, un interruptor de \textit{hardware} mantiene sin alimentación todo el bloque de ECG (PWR-4). El equipo \textbf{nunca} se carga puesto (PWR-5).
+  \item \textbf{Instalación.} Se coloca la manga en el brazo no dominante con el equipo hacia afuera y los tres electrodos Ag/AgCl en el torso, en derivación II: bajo la clavícula derecha (RA), bajo la clavícula izquierda o en el costado (LA) y en el abdomen inferior (RL, referencia). El cable de electrodos se conecta al \textit{jack} de 3,5\,mm y corre bajo la ropa.
+  \item \textbf{Inicio de la sesión.} Desde el panel web del nodo cuidador (red \texttt{cuidador\_g2}, dirección \texttt{192.168.4.1}) se inicia el monitoreo. Al conectarse, el nodo programa el reloj del Holter con la hora local y envía la orden de inicio. Si el reloj no se deja programar o la batería no se puede leer, la sesión igual comienza y el equipo reintenta en segundo plano.
+  \item \textbf{Durante las 24\,h.} La pantalla muestra la frecuencia cardíaca, la última presión medida, la batería y los íconos de estado. Cada 15\,min de día y cada 60\,min de noche la manga se infla y se desinfla sola en menos de \placeholder{X}\,s; el paciente solo debe mantener el brazo quieto y relajado mientras dura la medición.
+  \item \textbf{Alarmas.} Si se cumple una condición de la Tabla~\ref{tab:alarmas_fisiologicas} o de la Tabla~\ref{tab:alarmas_tecnicas}, el código aparece en la pantalla del equipo y el nodo cuidador muestra una alerta en el navegador, donde el cuidador la confirma (ACK). Una alarma no confirmada se reenvía al restablecerse el enlace.
+  \item \textbf{Fin de la sesión.} Se detiene el monitoreo desde el panel, se retira el equipo y se extrae la microSD, cuyo archivo se procesa en el computador con los \textit{scripts} del Anexo~\ref{anx:firmware}.
+\end{enumerate}
+
+\placeholder{Agregar una captura del panel del nodo cuidador (dashboard y modo técnico) y una foto de la pantalla OLED en operación. Confirmar los tiempos reales de inflado y de ciclo.}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/panel_nodo_final.png}{\linewidth}{}{Captura del panel web del nodo cuidador con el Holter real conectado}
+\caption{Panel del nodo cuidador: trazado del ECG, frecuencia cardíaca, última presión, estados y alarmas con su botón de confirmación.}
+\label{fig:panel_nodo}
+\end{figure}
+
+% ---------------------------------------------------------------------
+\subsection{Análisis de cumplimiento de especificaciones}
+\label{sec:cumplimiento}
+
+Las Tablas~\ref{tab:cumplimiento_1} y~\ref{tab:cumplimiento_2} evalúan cada uno de los 43 requerimientos de la Sección~\ref{sec:problema} contra la evidencia obtenida sobre el prototipo final. Se usan cuatro estados: \cumple{} cuando un ensayo sobre el prototipo final satisface el criterio declarado; \parcial{} cuando el criterio se satisface solo en parte, solo por diseño o solo en una versión anterior del hardware; \nocumple{} cuando la evidencia contradice el criterio o la función se retiró del diseño final, y \pendiente{} cuando no hay ensayo. Un requerimiento verificado solo en simulación o sobre la protoboard no se declara cumplido en el prototipo final.
+
+\placeholder{Completar la columna de evidencia con los valores medidos y cerrar los estados marcados en rojo. Recalcular el resumen del final de esta subsección.}
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Cumplimiento de requerimientos del prototipo final (1/2): ECG, presión, MCU y procesamiento \textit{offline}}
+\label{tab:cumplimiento_1}
+\begin{tabular}{@{}L{1.0cm}L{4.6cm}L{8.6cm}L{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Criterio} & \textbf{Evidencia (ensayo, valor obtenido)} & \textbf{Estado} \\
+\midrule
+ECG-1 & R de 0,5--2,5\,mV sin saturar; SNR $\geq$ 20\,dB (reposo), $\geq$ 10\,dB (marcha) & Protoboard: SNR mediana 18,7\,dB en 39 latidos (Sec.~\ref{sec:res_ecg}). PCB v2: la salida satura y reporta \textit{lead-off} con electrodos puestos (9-12). \placeholder{repetir en PCB v2 tras la corrección} & \nocumple \\
+ECG-2 & CMRR $\geq$ 80\,dB a 50\,Hz & Solo por hoja de datos del AD8232 (80\,dB mín.) y RLD. \placeholder{VT-02} & \pendiente \\
+ECG-3 & Banda 0,5--40\,Hz; 250\,Hz sin pérdidas & Cortes calculados de 0,48 y 41\,Hz con los valores del esquemático. \placeholder{VT-01: Bode medido} & \parcial \\
+ECG-4 & Error FC $\leq$ 5\,\% o $\pm$3\,LPM (reposo) & Protoboard: error de 13,2\,LPM con movimiento intenso, sin referencia de FC conocida. \placeholder{VT-04 contra simulador u oxímetro} & \pendiente \\
+ECG-5 & \textit{Lead-off} en $<$ 2\,s; saturación $>$ 500\,ms marcada & Protoboard: eventos de \textit{lead-off} detectados a $\pm$2\,s del cronometraje manual. \placeholder{VT-05 en PCB v2} & \parcial \\
+\midrule
+PRS-1 & Oscilométrico; inflado a última PAS + 30\,mmHg; 0--300\,mmHg & Firmware v2.5: corte a 280\,mmHg. \placeholder{confirmar el inflado adaptativo}. Sensor de la PCB v2 medido: 80\,mV a 0\,mmHg y 350\,mV a 190\,mmHg. \placeholder{verificar rango hasta 280\,mmHg} & \parcial \\
+PRS-2 & Ruta DC $\leq$ 0,5\,mmHg; ruta AC $\geq$ 30\,dB & Ruta AC simulada: 34,7\,dB entre 0,43 y 7,25\,Hz (Sec.~\ref{sec:impl_presion}). \placeholder{resolución DC con 1,42\,mV/mmHg; ganancia AC medida} & \parcial \\
+PRS-3 & Manga $\pm$3\,mmHg; PAS/PAD media $\leq$ 5, DE $\leq$ 8\,mmHg & \placeholder{VT-06 y VT-08 con el medidor de referencia: error medio y DE} & \pendiente \\
+PRS-4 & Desinflado 2--3\,mmHg/s; ciclo $\leq$ 60\,s; apertura a 300\,mmHg o 180\,s & Corte a 280\,mmHg por software y comparador; temporizador de 180\,s. \placeholder{tasa y duración medidas (VT-07); fugas (VT-21)} & \parcial \\
+PRS-5 & PAM en el máximo; PAS 70\,\%, PAD 65\,\% & Implementado con razones configurables. En PC, contra un modelo de manga: PAS 120,3 y PAD 80,4 frente a 120/80\,mmHg. \placeholder{VT-08 real} & \parcial \\
+PRS-6 & 30/60\,min; $\geq$ 70\,\% válidas & Firmware final usa 15\,min de día (configurable de 5 a 60\,min), dentro del rango ESH. \placeholder{tasa de lecturas válidas en VT-17} & \pendiente \\
+\midrule
+EMB-1 & Deriva RTC $\leq$ 1\,s en 24\,h & DS3231 ($\pm$2\,ppm) en la placa. \placeholder{deriva medida en VT-17} & \pendiente \\
+EMB-2 & Tres sesiones de 24\,h en 1\,GB & $\approx$310\,MB por sesión por diseño. \placeholder{tamaño real del archivo de 24\,h} & \pendiente \\
+EMB-3 & Lectura con lector SD; tramas con CRC & Formato binario de 512\,B con CRC implementado. \placeholder{VT-11: tramas inválidas} & \pendiente \\
+EMB-4 & Detectar umbrales, saturación, ruido, batería y fallas de actuadores & Alarmas implementadas; por decisión del grupo se retiraron los detectores de falla de actuación durante el ciclo, y la falla de bomba o válvula se informa al terminar la medición (Sec.~\ref{sec:limitaciones}). & \parcial \\
+EMB-5 & Máquina de estados y \textit{watchdog} de 2\,s & Implementados en Zephyr. \placeholder{prueba de reinicio forzado} & \pendiente \\
+EMB-6 & Pulsador de eventos en $<$ 1\,s & Botones retirados en el firmware final. & \nocumple \\
+\midrule
+OFF-1 a OFF-6 & Procesamiento de la sesión de 24\,h & \placeholder{estado de los \textit{scripts} offline: filtrado, calidad, detección de R, envolvente y resumen día/noche} & \pendiente \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Cumplimiento de requerimientos del prototipo final (2/2): alarmas, energía, enlace y ergonomía}
+\label{tab:cumplimiento_2}
+\begin{tabular}{@{}L{1.0cm}L{4.6cm}L{8.6cm}L{1.6cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Criterio} & \textbf{Evidencia (ensayo, valor obtenido)} & \textbf{Estado} \\
+\midrule
+ALM-1 & Umbrales por BLE, validados y en Flash & Característica \textit{Threshold\_Setup} y NVS implementadas. \placeholder{prueba de persistencia tras reinicio} & \parcial \\
+ALM-2 & Alarmas fisiológicas sostenidas & Implementadas (Tabla~\ref{tab:alarmas_fisiologicas}). \placeholder{VT-14} & \pendiente \\
+ALM-3 & Alarmas técnicas & Implementadas (Tabla~\ref{tab:alarmas_tecnicas}). \placeholder{VT-14} & \pendiente \\
+ALM-4 & Latencia $\leq$ 10\,s a OLED y buzzer; ACK & Enlace BLE a WebSocket: 102,2\,ms de media (VT-LAT, Holter emulado). El buzzer se retiró en el firmware final. \placeholder{latencia extremo a extremo con el Holter real} & \parcial \\
+ALM-5 & Alarmas y ACK registrados en la SD & \placeholder{verificar en el archivo de VT-17} & \pendiente \\
+\midrule
+PWR-1 & 6\,V $\pm$5\,\% (actuadores), 3,3\,V $\pm$3\,\% & Riel de 3,7\,V medido en 3,66\,V tras la corrección del divisor. La válvula pasó a un riel propio de 3\,V. \placeholder{VT-22: rieles en todo el rango del pack} & \parcial \\
+PWR-2 & Error $\leq$ 50\,mV, solo sin bomba & Divisor conmutado y ADS1015 (6\,mV por LSB de pack). \placeholder{contraste con multímetro} & \pendiente \\
+PWR-3 & Fuga $\leq$ 10\,$\mu$A; ESD en electrodos y USB & 180\,k$\Omega$ por entrada y 360\,k$\Omega$ en RLD. La PCB v2 no incorpora TVS. \placeholder{VT-18} & \parcial \\
+PWR-4 & Corte por \textit{hardware} del ECG con USB conectado & Q12 corta \texttt{+3,3VA\_ECG} con la señal \texttt{CHG}. \placeholder{VT-19} & \parcial \\
+PWR-5 & No cargar puesto (procedimiento) & Instrucción de uso (Sec.~\ref{sec:operacion}). & \cumple \\
+PWR-6 & Apagado seguro a 6,0\,V & Implementado con 3 lecturas consecutivas. \placeholder{VT-10 con fuente variable} & \pendiente \\
+PWR-7 & $\geq$ 28,8\,h con 40 ciclos/día & Capacidad medida de 2,5\,Ah (18,5\,Wh). \placeholder{perfil con 15\,min y OLED encendida; VT-09/VT-17} & \pendiente \\
+\midrule
+MON-1 & OLED a 1\,Hz; telemetría 1\,Hz y ECG a 5\,Hz & Implementado. \placeholder{tasa medida} & \parcial \\
+MON-2 & Perfil GATT propio, serialización explícita & Perfil de 6 características, \textit{Little-Endian} byte a byte (Anexo~\ref{anx:gatt}). & \cumple \\
+MON-3 & $\geq$ 10\,m; pérdida $\leq$ 5\,\% & Pérdida de 3,83\,\% con Holter emulado. \placeholder{alcance a 10\,m con muros} & \parcial \\
+MON-4 & Reconexión $\leq$ 30\,s & \placeholder{VT-12} & \pendiente \\
+MON-5 & Reenvío de alarmas sin ACK & Búfer circular en RAM implementado. \placeholder{VT-13} & \pendiente \\
+MON-6 & Almacenamiento en hilo propio de menor prioridad & Hilo de almacenamiento separado del BLE. & \cumple \\
+\midrule
+ERG-1 & Masa $\leq$ 300\,g & \placeholder{VT-23: pesaje con manga, baterías, caja y cables} & \pendiente \\
+ERG-2 & Integrado a la manga; sin circuito neumático externo & Caja curva sobre la manga con conector neumático directo. \placeholder{prueba de uso durante el sueño} & \parcial \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Resumen.} Con la evidencia disponible a la fecha de redacción, \placeholder{n} de 43 requerimientos cumplen, \placeholder{n} cumplen en parte, \placeholder{n} no cumplen y \placeholder{n} siguen sin verificar. Los dos incumplimientos declarados (ECG-1 en la PCB v2 y EMB-6) se analizan en la Sección~\ref{sec:limitaciones}.
+
+% ---------------------------------------------------------------------
+\subsection{Lista de materiales y análisis de costo}
+\label{sec:bom}
+
+La Tabla~\ref{tab:bom} resume la lista de materiales de una unidad completa del sistema, agrupada por bloque. Los precios unitarios son los pagados por el grupo según las boletas de compra (\texttt{gestion/Compras\_e\_Inventario\_Capstone.xlsx}), con impuestos incluidos; los ítems sin boleta se valorizan con la cotización indicada. La lista completa por designador de la placa principal se genera desde KiCad (\texttt{hardware/kicad/holter v2/bom/ibom.html}) y se incluye en el Anexo~\ref{anx:esquematicos}.
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Lista de materiales por unidad y costo (CLP, IVA incluido)}
+\label{tab:bom}
+\begin{tabular}{@{}L{2.3cm}L{5.4cm}C{0.8cm}R{1.6cm}L{4.6cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{Ítem} & \textbf{Cant.} & \textbf{Costo [\$]} & \textbf{Fuente del precio} \\
+\midrule
+Procesamiento & Placa SuperMini nRF52840 & 1 & 3.030 & Boleta AliExpress (02-11) \\
+ & RTC DS3231MZ, ADC ADS1015, IMU LSM6DS3 (IC) & 1+1+1 & \placeholder{--} & \placeholder{cotizar IC sueltos} \\
+ & Zócalo microSD MSD-11-A y tarjeta de 1\,GB & 1+1 & \placeholder{--} & \placeholder{--} \\
+ECG & AD8232 (IC), \textit{jack} de 3,5\,mm, cable y 3 electrodos & 1 & \placeholder{--} & Electrodos: \$114 c/u (iVMedical) \\
+Presión & Sensor de presión 0--40\,kPa & 1 & 3.058 & Boleta AliExpress (02-11) \\
+ & Amplificador cuádruple MCP6004 & 1 & \placeholder{--} & \placeholder{--} \\
+ & Bomba de diafragma de 6\,V & 1 & 4.990 & Cotización Mechatronicstore \\
+ & Válvula solenoide 0520D de 3\,V & 1 & 3.997 & Boleta AliExpress (11-09) \\
+ & Manga de adulto y mangueras & 1 & \placeholder{--} & \placeholder{--} \\
+Energía & Celdas 18650 & 2 & \placeholder{--} & \placeholder{--} \\
+ & Portaceldas SMT 2S & 1 & 2.312 & Boleta AliExpress (11-09) \\
+ & Módulo de protección HX-2S-JH20 & 1 & 1.987 & Boleta AliExpress (11-09) \\
+ & Módulo de carga 2S USB-C & 1 & 4.292 & Boleta AliExpress (11-09) \\
+ & 3 reguladores AP63201, LDO MCP1700, inductores, MOSFET y polifusibles & 1 & \placeholder{--} & \placeholder{--} \\
+Interfaz & OLED SSD1306 0,96'' & 1 & 4.177 & Boleta AliExpress (11-09) \\
+ & LED, buzzer, 2N3904, pulsadores & 1 & \placeholder{--} & \placeholder{--} \\
+Placas & PCB principal (lote de 5, por unidad) & 1 & 1.938 & Boleta JLCPCB (02-11) \\
+ & PCB de interfaz, baterías, bomba y válvula & 4 & \placeholder{--} & \placeholder{--} \\
+ & Pasivos 0603 (prorrateo de kits) & 1 & \placeholder{--} & Kits de \$4.411, \$4.074 y \$3.676 \\
+Mecánica & Caja impresa (107\,cm$^3$ de PLA) y tornillería & 1 & \placeholder{--} & \placeholder{masa de filamento $\times$ \$/kg} \\
+Nodo cuidador & ESP32 DevKitC, HLK-PM01, protecciones, caja & 1 & \placeholder{--} & ESP32 del Fab-Lab \\
+\midrule
+\multicolumn{3}{@{}l}{\textbf{Total por unidad (Holter + nodo)}} & \textbf{\placeholder{--}} & \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Gasto efectivo del grupo.} Entre septiembre y noviembre el grupo registró 17 boletas por un total de \$69.398: \$48.428 en AliExpress, \$11.280 en Mechatronicstore y \$9.690 en JLCPCB. Ese total no equivale al costo de una unidad: incluye kits de pasivos de los que se usa una fracción, componentes comprados dos veces durante las iteraciones (tres sensores de presión distintos y un regulador LM2596 que no quedó en el diseño final) y el lote de cinco placas principales, mientras que excluye los componentes que aportó el Fab-Lab.
+
+\textbf{Costo frente a las soluciones comerciales.} \placeholder{Con el total por unidad de la Tabla~\ref{tab:bom}, comparar con los $\approx$USD 400 ($\approx$\$380.000) de la combinación Contec ABPM50 + Wellue ER1 de la Tabla~\ref{tab:soluciones_comerciales}. Aclarar que el costo de materiales excluye horas de diseño, ensamblaje, certificación y margen, y estimar el costo de materiales para un lote de 100 unidades (IC en volumen, una sola PCB con ensamblaje SMT, sin módulos).}

@@ -1,0 +1,171 @@
+% =====================================================================
+%  IEE2913 Diseño Eléctrico — Capstone, Grupo 2, 2026-2
+%  INFORME FINAL — Holter cardiovascular y de presión arterial (GSB3000)
+%
+%  Estructura según Rubrica_informe_final.xlsx (100 pts):
+%    Sec. 1  Descripción del proyecto ............................  4
+%    Sec. 2  Requerimientos y especificaciones ...................  4
+%    Sec. 3  Prototipo final (operación, cumplimiento, BOM) ...... 22
+%    Sec. 4  Diagrama de bloques de bajo nivel ...................  8
+%    Sec. 5  Implementación y resultados ......................... 30
+%    Sec. 6  Impacto, ECMA-287, estándares y referencias ......... 32
+%  y según programa.pdf X-C (limitaciones, análisis crítico y trabajo
+%  individual de cada integrante: Secs. 7 y 8).
+%
+%  Compilar: latexmk -pdf InformeFinal.tex   (o subir la carpeta a Overleaf)
+%  Pendientes: buscar "placeholder{" y "figuraPendiente" en sections/.
+% =====================================================================
+\documentclass[conference]{IEEEtran}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-noquoting]{babel}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usepackage{cite}
+\usepackage[hidelinks,colorlinks=true,linkcolor=azulPUC,citecolor=azulPUC,urlcolor=azulPUC]{hyperref}
+
+\renewcommand{\abstractname}{Resumen}
+\renewcommand{\IEEEkeywordsname}{Palabras clave}
+
+% ---------------------------------------------------------------------
+% Marcas de contenido pendiente (mismo criterio que los informes de avance)
+% ---------------------------------------------------------------------
+\definecolor{azulPUC}{RGB}{23,70,120}
+\definecolor{rojoTodo}{RGB}{190,30,45}
+\definecolor{verdeOK}{RGB}{30,120,60}
+\definecolor{ambarParc}{RGB}{190,120,0}
+
+% \placeholder{texto}: instrucción en rojo de lo que falta.
+\newcommand{\placeholder}[1]{\textcolor{rojoTodo}{\textit{[#1]}}}
+
+% \figuraPendiente{ancho}{alto}{texto}: caja punteada para una figura
+% que todavía no existe como archivo.
+\newcommand{\figuraPendiente}[3]{%
+  \begin{tikzpicture}
+    \node[draw=rojoTodo, dashed, thick, minimum width=#1, minimum height=#2,
+          align=center, font=\small\itshape, text=rojoTodo, text width=#1-4mm] {#3};
+  \end{tikzpicture}%
+}
+
+% \figura{archivo}{ancho}{opciones includegraphics}{texto si falta}
+% Incluye la figura si el archivo existe; si no, dibuja la caja roja.
+\newcommand{\figura}[4]{%
+  \IfFileExists{#1}{\includegraphics[width=#2,#3]{#1}}%
+  {\figuraPendiente{#2}{3.5cm}{#4\\\texttt{\detokenize{#1}}}}%
+}
+
+% Estados de cumplimiento
+\newcommand{\cumple}{\textcolor{verdeOK}{\textbf{Cumple}}}
+\newcommand{\parcial}{\textcolor{ambarParc}{\textbf{Parcial}}}
+\newcommand{\nocumple}{\textcolor{rojoTodo}{\textbf{No cumple}}}
+\newcommand{\pendiente}{\textcolor{gray}{\textbf{Sin verificar}}}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+\setcounter{topnumber}{3}
+\setcounter{totalnumber}{5}
+\renewcommand{\topfraction}{0.95}
+\renewcommand{\textfraction}{0.05}
+\renewcommand{\floatpagefraction}{0.75}
+\sisetup{detect-all,per-mode=symbol,output-decimal-marker={,}}
+\DeclareSIUnit{\mmHg}{mmHg}
+
+\begin{document}
+
+\title{Informe Final\\ GSB3000: Holter cardiovascular y monitor ambulatorio de presión arterial no diagnóstico}
+
+\author{
+  \IEEEauthorblockN{Germán Hoffman, Benjamín Landeta y Sebastián Lorca}
+  \IEEEauthorblockA{Escuela de Ingeniería, Pontificia Universidad Católica de Chile\\
+  IEE2913 --- Diseño Eléctrico, Grupo 2, Semestre 2026-2\\
+  Email: ghoffmann@uc.cl, bilandeta@uc.cl, sdlorca@uc.cl}
+}
+
+\maketitle
+
+\begin{abstract}
+Este informe documenta el prototipo final GSB3000, un equipo portátil de bajo costo y no diagnóstico que registra durante 24\,h el electrocardiograma (ECG) de una derivación y la presión arterial por el método oscilométrico, y que avisa a un cuidador por Bluetooth Low Energy cuando detecta una condición de alarma. El equipo se construyó sobre tres placas de diseño propio montadas en una caja impresa que se fija a la manga de presión: una placa principal con el \textit{front-end} AD8232, el acondicionamiento de presión en rutas DC y AC, el microcontrolador nRF52840 con Zephyr, la microSD, el RTC, la IMU y tres reguladores conmutados; una placa de interfaz, y una placa del pack 2S de celdas 18650. Un nodo cuidador basado en ESP32 y alimentado desde la red sirve un panel web con la telemetría y las alarmas. Se presentan el diseño de bajo nivel, la implementación de cada bloque, los ensayos realizados y el análisis de cumplimiento de los 43 requerimientos, junto con el costo de materiales, el análisis de riesgo eléctrico según ECMA-287 y la revisión de los estándares que fijan las especificaciones del proyecto.
+\placeholder{Agregar 2 frases con los resultados cuantitativos principales: n.º de requerimientos que cumplen, error de FC, error de presión tras calibrar, autonomía medida, latencia de alarma (102\,ms en VT-LAT) y costo unitario.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+Holter, MAPA, ECG, presión oscilométrica, nRF52840, Zephyr, BLE, PCB, ECMA-287
+\end{IEEEkeywords}
+
+% =====================================================================
+\section{Descripción del proyecto}
+\label{sec:descripcion}
+% =====================================================================
+\input{sections/00_resumen_proyecto}
+\input{sections/01_descripcion}
+
+% =====================================================================
+\section{Requerimientos y especificaciones}
+\label{sec:problema}
+% =====================================================================
+\input{sections/02_requerimientos}
+
+% =====================================================================
+\section{Prototipo final}
+\label{sec:prototipo}
+% =====================================================================
+\input{sections/03_prototipo}
+
+% =====================================================================
+\section{Diagrama de bloques de bajo nivel}
+\label{sec:bajo_nivel}
+% =====================================================================
+\input{sections/04_bajo_nivel}
+
+% =====================================================================
+\section{Implementación y resultados}
+\label{sec:implementacion}
+% =====================================================================
+\input{sections/05_implementacion}
+
+% =====================================================================
+\section{Análisis de impacto, riesgo eléctrico y estándares}
+\label{sec:impacto}
+% =====================================================================
+\input{sections/06_impacto_normas}
+
+% =====================================================================
+\section{Limitaciones y análisis crítico}
+\label{sec:limitaciones}
+% =====================================================================
+\input{sections/07_limitaciones}
+
+% =====================================================================
+\section{Trabajo individual}
+\label{sec:trabajo}
+% =====================================================================
+\input{sections/08_trabajo_individual}
+
+% =====================================================================
+\section{Conclusiones}
+\label{sec:conclusiones}
+% =====================================================================
+\input{sections/09_conclusiones}
+
+\clearpage
+\bibliographystyle{IEEEtran}
+\bibliography{bib/referencias}
+
+% =====================================================================
+\appendices
+\input{sections/A_anexos}
+
+\end{document}

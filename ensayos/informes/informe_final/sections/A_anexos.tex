@@ -1,0 +1,107 @@
+% ---------------------------------------------------------------------
+% Anexos: evidencia para reconstruir técnicamente el diseño
+% (programa.pdf X-C) y código (rúbrica, Implementación: "incluye anexos
+% en caso de código").
+% ---------------------------------------------------------------------
+
+\section{Alarmas y modo técnico}
+\label{anx:alarmas}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Alarmas fisiológicas experimentales (umbrales por defecto, configurables)}
+\label{tab:alarmas_fisiologicas}
+\begin{tabular}{@{}cL{3.2cm}L{3.2cm}@{}}
+\toprule
+\textbf{Código} & \textbf{Alarma} & \textbf{Condición} \\
+\midrule
+0x01 & Taquicardia sostenida & FC $> 120$\,LPM durante $\geq 30$\,s \\
+0x02 & Bradicardia sostenida & FC $< 40$\,LPM durante $\geq 10$\,s \\
+0x03 & PAS en hipertensión grado 3 & PAS $\geq 180$\,mmHg \\
+0x04 & PAD en hipertensión grado 3 & PAD $\geq 110$\,mmHg \\
+0x05 & Hipotensión & PAS $\leq 90$\,mmHg \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption{Alarmas técnicas en el firmware final}
+\label{tab:alarmas_tecnicas}
+\begin{tabular}{@{}cL{3.2cm}L{3.2cm}@{}}
+\toprule
+\textbf{Código} & \textbf{Alarma} & \textbf{Condición} \\
+\midrule
+0x10 & Desconexión de electrodos & LO$\pm$ del AD8232 por $>$ 2\,s \\
+0x11 & Batería baja & $\leq$ 15\,\% de carga \\
+0x12 & Mala calidad de señal & Ruido o saturación por 5\,s \\
+0x13 & Presión excesiva en la manga & $\geq 280$\,mmHg \\
+0x14 & Falla de bomba o válvula & Al terminar el ciclo, presión máxima $<$ 20\,mmHg \\
+0x15 & Pérdida de comunicación & 10\,s sin telemetría (nodo) \\
+0x16 & Manga presurizada por tiempo excesivo & $>$ 180\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Verificar los códigos y condiciones contra \texttt{alarm\_manager.c} del firmware v2.5.0 (la 0x06, alarma manual, se eliminó).}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\caption{Parámetros del modo técnico (característica \textit{Threshold\_Setup}, guardados en Flash)}
+\label{tab:modo_tecnico}
+\begin{tabular}{@{}cL{3.2cm}L{2.2cm}c@{}}
+\toprule
+\textbf{Código} & \textbf{Parámetro} & \textbf{Rango} & \textbf{Defecto} \\
+\midrule
+0x40 & Polaridad del pin de la válvula & 0 normal / 1 invertida & 1 \\
+0x41 & Razón sistólica & 30--95\,\% & 70 \\
+0x42 & Razón diastólica & 30--95\,\% & 65 \\
+0x43 & Tensión del sensor a 0\,mmHg & 0--3000\,mV & 80 \\
+0x44 & Tensión del punto alto & 20--3300\,mV & 350 \\
+0x45 & Presión del punto alto & 50--300\,mmHg & 190 \\
+0x46 & Intervalo diurno de presión & 5 a 60\,min & 15 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Perfil GATT}
+\label{anx:gatt}
+
+El enlace usa un servicio GATT propio con seis características, serializadas byte a byte en \textit{Little-Endian} para no depender del relleno que el compilador agrega a las estructuras de C \cite{cert_c_struct_representation}:
+\begin{itemize}[leftmargin=*]
+  \item \textit{Slow\_Telemetry} (notificación, 1\,Hz): batería, FC, banderas de electrodos, bomba, válvula y fallas, y la última PAS, PAD y PAM.
+  \item \textit{Fast\_Telemetry} (notificación, 5\,Hz): 50 muestras de ECG.
+  \item \textit{Alarms} y \textit{Alarm\_ACK}: alarma con código y marca de tiempo, y su confirmación desde el nodo.
+  \item \textit{Threshold\_Setup} (escritura): umbrales y parámetros del modo técnico.
+  \item \textit{Session\_Control} y \textit{Time\_Sync}: inicio y fin del monitoreo, y hora local (7\,B) para el RTC.
+\end{itemize}
+\placeholder{Agregar la tabla byte a byte de cada característica (UUID, longitud, offset y tipo de cada campo) desde \texttt{ble\_gatt.c} y \texttt{telemetry.c}.}
+
+\section{Firmware y código}
+\label{anx:firmware}
+
+El firmware del Holter (Zephyr, nRF Connect SDK v3.4.3, placa \texttt{promicro\_nrf52840/nrf52840/uf2}) se organiza en módulos: \texttt{main.c} y \texttt{state\_machine.c} (arranque y estados), \texttt{saadc\_stream.c} (adquisición por PPI y \textit{EasyDMA}), \texttt{filters.c} y \texttt{ecg\_analysis.c} (filtros y detección de R), \texttt{lead\_off.c}, \texttt{nibp\_control.c} (ciclo de presión), \texttt{imu.c}, \texttt{battery\_monitor.c}, \texttt{rtc\_time.c}, \texttt{storage\_sd.c} y \texttt{crc16.c} (registro), \texttt{ble\_gatt.c} y \texttt{telemetry.c} (enlace), \texttt{alarm\_manager.c} y \texttt{nvs\_thresholds.c} (alarmas y parámetros), \texttt{ui\_oled.c} y \texttt{watchdog.c}. El firmware del nodo cuidador (PlatformIO, Arduino sobre FreeRTOS) se divide en \texttt{main.cpp}, \texttt{ble\_client.cpp}, \texttt{web\_server.cpp}, \texttt{heartbeat.cpp} y \texttt{shared\_state.cpp}.
+
+\placeholder{Subir al repositorio la versión entregada (v2.5.0) de ambos firmwares y de los \textit{scripts} de procesamiento \textit{offline} y de ensayos, e indicar aquí la ruta y el \textit{commit}. Hoy el repositorio solo tiene \texttt{firmware/nodo\_holter/MCU.zip} y \texttt{firmware/nodo\_cuidador/Nodo.zip}, sin fecha de versión. Incluir extractos comentados de las funciones clave: ciclo de presión, detector de R y escritura de tramas.}
+
+\section{Fichas de ensayo}
+\label{anx:fichas}
+
+Cada ficha contiene: objetivo, requerimientos cubiertos, montaje e instrumentos, procedimiento reproducible, variable medida, criterio de aceptación numérico declarado antes del ensayo, evidencia, ejecutor y fecha, resultado y observaciones.
+\placeholder{Incluir las fichas completas de los ensayos ejecutados (VT-06, VT-07, VT-08, VT-17, VT-20, VT-22, VT-LAT, capacidad de celdas) con su resultado.}
+
+\section{Esquemáticos}
+\label{anx:esquematicos}
+
+\placeholder{Incluir en páginas completas los esquemáticos re-exportados de la PCB v2 (principal), interfaz, pack de baterías, control de bomba, control de válvula y nodo cuidador, más el \textit{layout} de cada placa y la BOM por designador.}
+
+\begin{figure*}[!tbp]
+\centering
+\figura{fig/sch_nodo_v0.1.pdf}{0.9\textwidth}{}{Esquemático del nodo cuidador}
+\caption{Esquemático del nodo cuidador: alimentación desde la red con sus protecciones y conexiones de la DevBoard ESP32.}
+\label{fig:sch_nodo}
+\end{figure*}
