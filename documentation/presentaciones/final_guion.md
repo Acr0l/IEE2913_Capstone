@@ -15,8 +15,8 @@ Todo lo que se diga o se muestre tiene que empujar una de esas tres cosas: *24 h
 Es el mismo recurso del iPhone 2007 ("un iPod, un teléfono, un comunicador… no son tres equipos, es uno") y da el
 remate del acto 1.
 
-El homenaje al Macintosh de 1984 es el momento en que Jobs lo saca del bolso y **la máquina se presenta sola**.
-Aquí: se levanta la manta y el equipo enciende, pita y escribe "Hola" en su pantalla antes de que nadie hable.
+El homenaje al Macintosh de 1984 es el momento en que Jobs lo saca del bolso. Aquí: se levanta la manta y se dice
+el nombre. El equipo está apagado; no enciende solo ni saluda. Se enciende después, en la demo.
 
 ---
 
@@ -62,7 +62,7 @@ El arco funciona. Lo que falta o hay que mover:
 8. **Fallas e iteraciones** (VAL-7): ocultarlas descuenta; contarlas bien es además la parte más humana del relato.
 9. **Las placas** (parte del 25 %): en tu esquema el equipo aparece solo cerrado. Hay que mostrar la electrónica.
 10. **Pasar el único prototipo al jurado antes de la demo** es arriesgar el 45 %. Se pasa una maqueta.
-11. **Tiempo de preguntas y plan B** no están. El atraso descuenta.
+11. **El plan B** no está. El atraso descuenta.
 
 ---
 
@@ -86,19 +86,17 @@ calce con los bloques de cada uno, porque las preguntas van a ir ahí.
 
 | Min | Bloque | Quién | En escena | En pantalla | Pauta que cubre |
 |---|---|---|---|---|---|
-| 0:00–0:30 | **Apertura en negro** | — | Sala a oscuras. El equipo bajo una manta negra, sobre un pedestal con una luz cenital. Sonido de un latido. | Línea de ECG blanca sobre negro, sin texto. | — |
-| 0:30–2:30 | **1.1 El problema** | Presentador + médico | Entra el presentador. Tres láminas, tres cifras. El médico entra para la tercera: qué es un Holter, qué es un MAPA, por qué hoy son dos exámenes. | "27 %" (muertes por enfermedad cardiovascular en Chile) → "24 h" → "2 exámenes, 2 equipos". | Contexto breve (PRE-3) |
-| 2:30–3:30 | **1.1b El espacio** | Presentador | Una sola lámina de mercado: hospitalario, registro puntual, bajo costo por separado. | Cuatro productos, tres columnas (ECG continuo · presión ambulatoria · aviso al cuidador). Ninguno marca las tres. | Explica el trabajo |
-| 3:30–4:30 | **1.2 El camino** | Los tres, una frase cada uno | Línea de tiempo rápida. Cada uno cuenta **una** cosa que falló y qué cambió. Termina: "Todo eso cabe aquí", mirando la manta. | Fotos reales: protoboard → PCB v1 → v1.5 → v2. Contadores: commits, placas, ensayos, horas de bitácora. | VAL-7, todos participan |
-| 4:30–7:00 | **1.3 La revelación** | Presentador | Silencio. Levanta la manta. El equipo enciende solo y saluda. Recién ahí dice el nombre y la frase. Entrega al jurado **la maqueta** (caja impresa con peso real), no el prototipo. | Video del producto (el render: vuelta a la electrónica, cierre de la caja) y, al final, la frase de las tres cosas. | Prototipo profesional |
+| 0:00–2:00 | **1.1 El problema** | Presentador + médico | Sala con luz normal; el equipo ya está bajo la manta negra, sobre un pedestal. El presentador parte hablando. Tres láminas, tres cifras. El médico toma la tercera: qué es un Holter, qué es un MAPA, por qué hoy son dos exámenes. | "27 %" (muertes por enfermedad cardiovascular en Chile) → "24 h" → "2 exámenes, 2 equipos". | Contexto breve (PRE-3) |
+| 2:00–3:00 | **1.1b El espacio** | Médico | Una sola lámina de mercado: hospitalario, registro puntual, bajo costo por separado. | Cuatro productos. Ninguno une ECG continuo, presión ambulatoria y aviso al cuidador. | Explica el trabajo |
+| 3:00–4:30 | **1.2 El camino** | Los tres, una frase cada uno | Línea de tiempo rápida. Cada uno cuenta **una** cosa que falló y qué cambió. | Protoboard → PCB v1 → v1.5 → v2. Contadores: commits, placas, ensayos, horas de bitácora. | VAL-7, todos participan |
+| 4:30–7:00 | **1.3 La revelación** | Presentador | "Todo eso cabe aquí." Levanta la manta y dice el nombre y la frase. El equipo está apagado. Entrega al jurado **la maqueta** (caja impresa con peso real), no el prototipo. | El equipo en estudio, la frase de las tres cosas y el video del producto (vuelta a la electrónica, cierre de la caja). | Prototipo profesional |
 | 7:00–10:00 | **2.1 Por dentro** | Cada uno su bloque | Abren la segunda unidad (o la misma, sin tapa) sobre la mesa, con cámara cenital si hay. Un minuto por persona. | Vista explotada con etiquetas → cada placa a pantalla completa con su serigrafía real → diagrama de bloques. | Electrónica y placas (25 %) |
 | 10:00–16:00 | **2.2 Lo que cumple** | Rotando por bloque | Una cifra por lámina. Formato fijo: requisito · valor medido · criterio · ensayo. Seis a ocho cifras, dos por persona. | Número grande; abajo, en gris, "ECG-4 · VT-04 · criterio ≤ 5 %". Gráfico del ensayo al costado. | **Funcionamiento (45 %)**, VAL-3 |
-| 16:00–17:00 | **2.3 El marcador** | Presentador | Lámina única y honesta. | "N de 58 requisitos verificados" + lo parcial y lo pendiente, con nombre. Normas de referencia. Costo de materiales frente al comercial. | Funcionamiento, VAL-7 |
-| 17:00–26:00 | **3 La demo** | Médico conduce; paciente y presentador ejecutan | Ver sección 6. | Dashboard en vivo a pantalla completa + lista de 8 puntos que se van marcando. | Set-up experimental, demo mínima, PRE-3 |
-| 26:00–27:30 | **Cierre** | Presentador | Vuelve la cifra del inicio. "Una cosa más": el registro de las últimas 24 horas del paciente. | Un día entero de ECG y presión: la noche, el trayecto, los nervios de hoy. Luego la frase y el nombre. | 24 h de registro y autonomía |
-| 27:30–30:00 | **Preguntas** | Los tres | Láminas de respaldo listas por bloque. | — | Conocimientos |
+| 16:00–17:00 | **2.3 El marcador** | Médico | Lámina única y honesta. | "N de 58 requisitos verificados" + lo parcial y lo pendiente, con nombre. Normas de referencia. Costo de materiales frente al comercial. | Funcionamiento, VAL-7 |
+| 17:00–30:00 | **3 La demo** | Médico conduce; paciente y presentador ejecutan | Ver sección 6. El último paso es "Una cosa más": el registro de las últimas 24 horas del paciente, que es la evidencia del punto de almacenamiento. Los 20 s finales son la frase y el nombre. | Panel del nodo cuidador en vivo dentro de la lámina + lista de 8 puntos que se van marcando. | Set-up experimental, demo mínima, PRE-3, 24 h de registro |
 
-Si las preguntas van fuera de los 30 minutos, esos 2:30 se reparten entre 2.2 y la demo.
+Las preguntas no están en la escaleta: son tiempo aparte del equipo evaluador. El detalle lámina por lámina está en
+`final_timings.md`.
 
 ---
 
@@ -116,8 +114,22 @@ En pantalla, una lista de ocho puntos que se marcan de a uno: al jurado le queda
 | 7a | Alarma técnica con ACK | El médico desconecta un electrodo. Suena el nodo cuidador en manos del presentador, que confirma. | Latencia < 10 s; el ACK queda registrado | VT-05, VT-LAT |
 | 7b | Alarma fisiológica experimental con ACK | El paciente sube la FC (sentadillas) o se baja el umbral a la vista. Alarma y confirmación. | Dispara al cruzar el umbral declarado | ALM |
 | 6 | Comunicación con el nodo cuidador, pérdida y descarga por cercanía | El presentador sale de la sala con el nodo; vuelve; reconecta y se descargan los pendientes. | Reconexión automática y reenvío sin pérdida | MON |
-| 2 | Batería de 7,4 V, 24 h de almacenamiento y autonomía | No se puede esperar un día: se muestra el nivel en vivo y la curva del ensayo. Se retoma en el cierre con el registro de 24 h. | Autonomía medida ≥ 24 h | VT-09, VT-17 |
 | 8 | Prototipo en PCB | Ya mostrado en 2.1; se levanta la tapa un segundo. | — | COM-1 |
+| 2 | Batería de 7,4 V, 24 h de almacenamiento y autonomía | No se puede esperar un día: se muestra el nivel en vivo y la curva del ensayo. Cierra la demo con "Una cosa más": el registro de 24 h del paciente. | Autonomía medida ≥ 24 h | VT-09, VT-17 |
+
+**El panel dentro de la lámina.** El nodo cuidador sirve su panel como página web en su propia red
+(`http://192.168.4.1`, red `cuidador_g2`). Si la presentación corre en el navegador, como las láminas HTML de
+`final/html/`, una lámina puede incrustar esa dirección y el panel queda vivo y operable ahí mismo. Condiciones:
+
+- El computador que proyecta tiene que estar conectado a la red del nodo, así que queda sin internet: todo lo demás
+  de la presentación debe ser local (tipografía, imágenes y videos ya lo son).
+- Lo copiado desde la microSD vive en el almacenamiento del navegador, y un panel incrustado guarda aparte de uno
+  abierto en su propia pestaña. El registro de 24 h hay que bajarlo el día anterior desde la misma presentación, en
+  el mismo computador y navegador.
+- Una vez que se hace clic dentro del panel, el teclado deja de pasar láminas: la lámina necesita un botón visible
+  para avanzar.
+- PowerPoint, Keynote y Canva no incrustan una página local viva; ahí la alternativa es un enlace que abre el
+  navegador y volver con Alt+Tab.
 
 **Plan B.** Un video de cada paso grabado el día anterior, en la misma presentación, una tecla más allá. Una frase
 acordada para saltar a él ("lo vemos en el registro de ayer") y un responsable de decidirlo. La demo se ensaya con
@@ -141,13 +153,13 @@ serigrafía reales.
 
 | Material | Para qué lámina | Cómo |
 |---|---|---|
-| Silueta del equipo a contraluz | Apertura y momento previo a la revelación | Render nuevo, mismo modelo |
+| Silueta del equipo a contraluz | Momento previo a la revelación | Render nuevo, mismo modelo |
 | Explotado con etiquetas por bloque | 2.1 | Render existente + rótulos |
 | Cada placa sola, cenital | 2.1 | Render nuevo |
 | Fotos reales del proceso | 1.2 | Las que ya tengan; si no, las bitácoras |
 | Video de uso real, 3 planos de 5 s | 1.3 | Teléfono: ponerse el brazalete, caminar, la pantalla en la manga |
 | Gráfico de cada ensayo | 2.2 | Salen de `ensayos/` |
-| Registro de 24 h del paciente | Cierre | Es el ensayo VT-17, hecho el día anterior |
+| Registro de 24 h del paciente | Último paso de la demo | Es el ensayo VT-17, hecho el día anterior |
 | Captura del dashboard | Plan B | Grabación de pantalla |
 
 ---
@@ -163,7 +175,6 @@ Nada de esto lo puedo inventar; sin estos números el bloque 2.2 no existe.
   informe estima ≈ 52 h; falta medirla), tramas perdidas, masa (el límite es 300 g).
 - **Costo de materiales por unidad** y el precio de los cuatro equipos comerciales, con fuente.
 - **Fuente de la cifra de apertura.** El documento cita ≈ 27 % de las muertes anuales en Chile.
-- **Nombre del producto.**
 
 ---
 
@@ -183,8 +194,9 @@ Nada de esto lo puedo inventar; sin estos números el bloque 2.2 no existe.
 
 ## 10. Decisiones abiertas
 
-1. ¿Las preguntas van dentro de los 30 minutos?
-2. ¿Hay segunda unidad funcional, o solo una?
-3. ¿Quién toma cada rol?
-4. ¿Se puede oscurecer la sala y poner audio?
-5. ¿Hay ensayo de 24 h hecho o agendado?
+1. ¿Hay segunda unidad funcional, o solo una?
+2. ¿Quién toma cada rol?
+3. ¿Hay ensayo de 24 h hecho o agendado?
+
+Resuelto: el producto se llama **GSB3000** (Germán, Seba y Benja); las preguntas van fuera de los 30 minutos; la
+sala no se oscurece.

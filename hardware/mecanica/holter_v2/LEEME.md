@@ -61,8 +61,14 @@ Hombro y flanco se buscan automáticamente: la sección más chica que deja 1 mm
 
 Tornillería: 1× M3×8 + golilla Ø9 (placa principal), 2× M3×8 (interfaz), 2× M2×5 (cargador), 1× M3×8 (tapa).
 
-Impresión (`caja/imprimir/`): base de pie con soportes bajo la silla; tapa con la cubierta plana sobre la cama y
-soportes bajo el lomo.
+Impresión (`caja/imprimir/`): base acostada sobre sus dos franjas de apoyo, con soportes bajo la silla; tapa con la
+cubierta plana sobre la cama y soportes bajo el lomo.
+
+Apoyo de la base: los dos filos de la silla eran cantos vivos a distinta altura, así que un plano único los trunca
+(4,7 mm de un lado y 3,1 mm del otro) y deja dos franjas planas de 91 × 4,5 mm (791 mm² sobre la cama), con chaflán de
+0,8 mm en todo su contorno y 2,5 mm de plástico encima. Ese plano queda a 1,74° del plano de unión con la tapa, por lo
+que el borde superior de la base se imprime con esa leve inclinación. Se ajusta con `LAND` en `perfil_caja.py` (ancho
+de la franja) y `FOOT` / `CHAF` en `caja_curva.py`.
 
 ## Verificado
 

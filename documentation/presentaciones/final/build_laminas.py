@@ -3,7 +3,8 @@
 Uso:  python build_laminas.py            (necesita Edge o Chrome; renderiza en modo headless)
 Salida: laminas/NN_nombre.png  +  laminas/cuaderno.png (todas en una hoja)
 
-El hilo y los tiempos están en ../final_guion.md; el sistema visual en ../design-system/final/MASTER.md.
+El hilo está en ../final_guion.md, los tiempos por lámina en ../final_timings.md y el sistema visual en
+../design-system/final/MASTER.md.  La lámina 01 es la pantalla de espera: el reloj parte con la 02.
 Los valores que el proyecto todavía no midió se escriben "por medir": aquí no se inventa ninguna cifra.
 """
 import math
@@ -17,7 +18,7 @@ OUT = os.path.join(HERE, "laminas")
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
-PRODUCTO = "Holter V2"
+PRODUCTO = "GSB3000"           # Germán, Seba y Benja
 EQUIPO = "Sebastián Lorca · Benjamín Landeta · Germán Hoffman"
 
 
@@ -276,8 +277,11 @@ slide("demo_paso", """
                    ("Métrica", "Desinflado de 2 a 3 mmHg/s y error frente a una referencia"),
                    ("Evidencia", "Curva de presión y valores en pantalla")], cols="0.5fr 1.6fr", tight=True))
 
-# ============================================================ cierre
-HORAS = "".join('<span style="position:absolute;left:%.1f%%;top:100%%;margin-top:16px;transform:translateX(-50%%);white-space:nowrap">%s</span>'
+# ============================================================ final de la demo (no hay cierre aparte ni preguntas)
+slide("una_cosa_mas", """
+<main class="slide center"><h1 class="xl">Una cosa más.</h1></main>""")
+
+HORAS ="".join('<span style="position:absolute;left:%.1f%%;top:100%%;margin-top:16px;transform:translateX(-50%%);white-space:nowrap">%s</span>'
                 % (p, t) for p, t in ((0, "00"), (25, "06"), (50, "12"), (75, "18"), (100, "24 h")))
 slide("cierre_24h", """
 <main class="slide left gap-64">
@@ -288,9 +292,6 @@ slide("cierre_24h", """
   </div>
 </main>""" % HORAS)
 
-slide("una_cosa_mas", """
-<main class="slide center"><h1 class="xl">Una cosa más.</h1></main>""")
-
 slide("cierre_frase", """
 <main class="slide bleed">
   %s
@@ -299,14 +300,6 @@ slide("cierre_frase", """
   </div>
   <div class="foot"><span>%s</span><span>IEE2913 · 2026-2</span></div>
 </main>""" % (img("caja_frente.jpg", "El equipo visto de frente, en tres cuartos", dx=420), EQUIPO))
-
-slide("preguntas", """
-<main class="slide left gap-64">
-  <h1>Preguntas</h1>
-  %s
-</main>""" % rows([("Sebastián Lorca", "ECG e interfaz"),
-                   ("Benjamín Landeta", "Presión y alimentación"),
-                   ("Germán Hoffman", "Microcontrolador y nodo cuidador")], cols="1fr 1.4fr"))
 
 
 PAGE = """<!doctype html>

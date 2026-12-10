@@ -225,6 +225,67 @@ OUTER = round_ends(pod(0.0).cut(ellipse_x(GAP_ADH, X0 - 5, X1 + 5)), R_END, "ext
 CAVITY = inset(WALL, "cavidad")
 P_CAV = CAVITY
 SHELL = OUTER.cut(CAVITY)
+
+# ----------------------------------------------------------------------------- apoyo de impresion de la base
+# Los dos filos de la silla son cantos vivos y uno queda 4 mm mas alto que el otro: sin esto la base no tiene donde
+# pegarse a la cama.  Un solo plano (perfil.json -> "apoyo") trunca ambos filos y deja dos franjas planas; la pieza se
+# imprime acostada sobre ese plano.  Sobre cada franja queda al menos FOOT de plastico, y sus bordes van achaflanados.
+AP = PF["apoyo"]
+FOOT = 2.5
+CHAF = 0.8
+
+
+def prism_yz(pts, x0, x1):
+    """Extrusion a lo largo de X de un poligono dado en (y, z)."""
+    w = Part.makePolygon([V(x0, y, z) for y, z in pts] + [V(x0, pts[0][0], pts[0][1])])
+    return Part.Face(w).extrude(V(x1 - x0, 0, 0))
+
+
+def below_support(shift=0.0):
+    """Semiespacio bajo el plano de apoyo, corrido `shift` mm hacia arriba."""
+    (ya, za), (yb, zb) = AP["a"], AP["b"]
+    length = math.hypot(yb - ya, zb - za)
+    uy, uz = (yb - ya) / length, (zb - za) / length
+    ny, nz = -uz, uy
+    p0 = (ya - 300 * uy + shift * ny, za - 300 * uz + shift * nz)
+    p1 = (yb + 300 * uy + shift * ny, zb + 300 * uz + shift * nz)
+    pts = [p0, p1, (p1[0], p1[1] - 400), (p0[0], p0[1] - 400)]
+    s = prism_yz(pts, X0 - 5, X1 + 5)
+    return s if s.Volume > 0 else prism_yz(pts[::-1], X0 - 5, X1 + 5)
+
+
+def chamfer_lands(solid):
+    """Chaflan en el contorno de las franjas de apoyo (evita el canto vivo y la 'pata de elefante')."""
+    (ya, za), (yb, zb) = AP["a"], AP["b"]
+    n = V(0, -(zb - za), yb - ya)
+    n.normalize()
+    p0 = V(0, ya, za)
+    faces = [f for f in solid.Faces if f.Surface.__class__.__name__ == "Plane"
+             and abs(abs(f.normalAt(0, 0).dot(n)) - 1) < 1e-6 and abs((f.CenterOfMass - p0).dot(n)) < 1e-4]
+    assert len(faces) == 2, "se esperaban 2 franjas de apoyo, hay %d" % len(faces)
+    edges, seen = [], set()
+    for f in faces:
+        for e in f.Edges:
+            if e.hashCode() not in seen:
+                seen.add(e.hashCode())
+                edges.append(e)
+    largos = [e for e in edges if e.Curve.__class__.__name__ == "Line" and e.Length > 20]
+    for subset, what in ((edges, "contorno completo"), (largos, "solo los bordes largos")):
+        try:
+            c = solid.makeChamfer(CHAF, subset)
+            if (not c.isNull()) and c.isValid() and 0.9 * solid.Volume < c.Volume < solid.Volume:
+                print("   apoyo: 2 franjas de %.1f mm2 en total, chaflan de %.1f mm (%s)" % (
+                    sum(f.Area for f in faces), CHAF, what))
+                return c
+        except Exception:      # noqa: BLE001
+            pass
+    raise RuntimeError("no se pudo achaflanar las franjas de apoyo")
+
+
+BASE_OUTER = chamfer_lands(OUTER.cut(below_support(0.0)))
+BASE_CAVITY = CAVITY.cut(below_support(FOOT))
+with open(os.path.join(OUT, "base_apoyo.json"), "w") as fh:
+    json.dump(dict(tilt_deg=AP["tilt_deg"], land_mm=AP["land"], corte_mm=AP["corte"], chaflan_mm=CHAF), fh)
 print("piel: exterior %.1f cm3, cavidad %.1f cm3, cascara %.1f cm3" % (OUTER.Volume / 1e3, CAVITY.Volume / 1e3, SHELL.Volume / 1e3))
 BIG = 400.0
 Z_BASE = box(-BIG, BIG, -BIG, BIG, -BIG, ZS)
@@ -237,7 +298,7 @@ print("exterior x[%.2f, %.2f] (%.1f mm) ; cavidad x[%.2f, %.2f]" % (X0, X1, X1 -
 
 # ----------------------------------------------------------------------------- BASE
 def make_base():
-    base = SHELL.common(Z_BASE)
+    base = BASE_OUTER.cut(BASE_CAVITY).common(Z_BASE)
     add = []
     # --- placa principal: apoyos en zonas sin componentes por debajo (parche local, columna vertical al piso)
     for x0, x1, y0, y1 in ((10, 15, 0.6, 4.0), (55, 61, 0.6, 4.0), (82, 87.4, 20, 26),
@@ -267,7 +328,7 @@ def make_base():
         add.append(stop.common(tf(box(-300, 300, -300, 300, -300, BAT_ZB - 0.3), M_BAT)))
     for x0, x1 in ((-1.3, 0.0), (88.0, 89.3)):
         add.append(column(M_BAT, x0, x1, 10.5, 21.0, BAT_Y1 + 1.6, plane="y"))
-    base = fuse(base, add).common(OUTER).common(Z_BASE)
+    base = fuse(base, add).common(BASE_OUTER).common(Z_BASE)
 
     sub = []
     for cx, cy, edge in CLAMPS:                                          # pilotos M3 autorroscante

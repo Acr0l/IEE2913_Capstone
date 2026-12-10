@@ -271,10 +271,51 @@ def chain_poly(segs):
 dif = body.symmetric_difference(chain_poly(chains["0.00"]).difference(ellipse(GAP_ADH))).area     # visible part only
 assert dif < 0.5, "cadena y poligono no coinciden (%.2f mm2)" % dif
 assert need.difference(chain_poly(chains["%.2f" % WALL])).area < 0.05, "la cadena de la cavidad no contiene el contenido"
+# ---- print feet: both saddle tips are knife edges, and one sits 4 mm higher than the other.  One plane truncates
+# both, leaving a flat strip LAND mm wide under each tip; the part is printed lying on that plane. ----------------
+LAND = 6.0
+from shapely.geometry import LineString  # noqa: E402
+
+body_exact = chain_poly(chains["0.00"]).difference(ellipse(GAP_ADH))
+tips = [p for p in body_exact.exterior.coords if p[1] < CZ + CB - 12]
+tip_l = min((p for p in tips if p[0] < CY), key=lambda p: p[1])
+tip_r = min((p for p in tips if p[0] > CY), key=lambda p: p[1])
+
+
+def lands(h_l, h_r):
+    a, b = np.array([tip_l[0], tip_l[1] + h_l]), np.array([tip_r[0], tip_r[1] + h_r])
+    u = (b - a) / np.linalg.norm(b - a)
+    cut = LineString([a - 80 * u, b + 80 * u]).intersection(body_exact)
+    segs = list(getattr(cut, "geoms", [cut]))
+    w_l = sum(s.length for s in segs if s.centroid.x < CY)
+    w_r = sum(s.length for s in segs if s.centroid.x > CY)
+    return w_l, w_r, a, b
+
+
+def solve(side, other_h):
+    lo, hi = 0.2, 14.0
+    for _ in range(40):
+        mid = (lo + hi) / 2
+        w = lands(mid, other_h)[0] if side == 0 else lands(other_h, mid)[1]
+        lo, hi = (mid, hi) if w < LAND else (lo, mid)
+    return (lo + hi) / 2
+
+
+h_l = h_r = 4.0
+for _ in range(8):
+    h_l = solve(0, h_r)
+    h_r = solve(1, h_l)
+w_l, w_r, pa, pb = lands(h_l, h_r)
+tilt = math.degrees(math.atan2(pb[1] - pa[1], pb[0] - pa[0]))
+print("apoyo de impresion: franjas de %.2f y %.2f mm ; corta %.2f y %.2f mm de cada filo ; plano inclinado %.2f grados"
+      % (w_l, w_r, h_l, h_r, tilt))
+
 json.dump(dict(chains=chains, wall=WALL, clear=CLEAR, floor=FLOOR, gap=GAP_ADH,
                cuff=dict(y=CY, z=CZ, a=CA, b=CB), x_content=[round(v, 3) for v in xs], if_ceil=IF_CEIL,
                pump=[float(pump[0]), float(pump[1])], r_lobe=r_lobe, r_back=R_back, deck_dist=d_deck,
-               deck_flat=[foot_local_y + cf_t, y_l], shoulder=[ra, phi], flank=rb),
+               deck_flat=[foot_local_y + cf_t, y_l], shoulder=[ra, phi], flank=rb,
+               apoyo=dict(a=[float(pa[0]), float(pa[1])], b=[float(pb[0]), float(pb[1])], tilt_deg=tilt,
+                          land=[w_l, w_r], corte=[h_l, h_r])),
           open(os.path.join(outdir, "perfil.json"), "w"), indent=1)
 
 fig, ax = plt.subplots(figsize=(15, 12))
