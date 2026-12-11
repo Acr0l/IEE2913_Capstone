@@ -1,7 +1,8 @@
 """Cuaderno de bocetos de la presentación final: una lámina = un HTML = un PNG de 1920 x 1080.
 
 Uso:  python build_laminas.py            (necesita Edge o Chrome; renderiza en modo headless)
-Salida: laminas/NN_nombre.png  +  laminas/cuaderno.png (todas en una hoja)
+Salida: laminas/NN_nombre.png  +  laminas/cuaderno.png (todas en una hoja)  +  GSB3000_presentacion_final.pdf
+Las figuras del procesamiento offline salen de figuras_offline.py (necesita numpy y scipy).
 
 El hilo está en ../final_guion.md, los tiempos por lámina en ../final_timings.md y el sistema visual en
 ../design-system/final/MASTER.md.  La lámina 01 es la pantalla de espera: el reloj parte con la 02.
@@ -12,9 +13,12 @@ import os
 import subprocess
 import sys
 
+import figuras_offline as fo
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML = os.path.join(HERE, "html")
 OUT = os.path.join(HERE, "laminas")
+PDF = os.path.join(HERE, "GSB3000_presentacion_final.pdf")
 BROWSERS = [r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Microsoft\Edge\Application\msedge.exe",
             r"C:\Program Files\Google\Chrome\Application\chrome.exe"]
@@ -30,7 +34,8 @@ def ecg_points(width, height, beats, amp=0.34, baseline=0.5):
         x = i * width / n
         t = (i / n * beats) % 1.0
         y = (0.10 * math.exp(-((t - 0.20) / 0.035) ** 2) - 0.12 * math.exp(-((t - 0.365) / 0.010) ** 2)
-             + 1.00 * math.exp(-((t - 0.40) / 0.012) ** 2) - 0.24 * math.exp(-((t - 0.435) / 0.011) ** 2)
+             + 1.00 * math.exp(-((t - 0.40) / 0.012) ** 2) -
+             0.24 * math.exp(-((t - 0.435) / 0.011) ** 2)
              + 0.22 * math.exp(-((t - 0.66) / 0.055) ** 2))
         pts.append("%.1f,%.1f" % (x, height * baseline - y * height * amp))
     return " ".join(pts)
@@ -39,14 +44,16 @@ def ecg_points(width, height, beats, amp=0.34, baseline=0.5):
 def img(name, alt, cls="bg", dx=0):
     """Imagen a sangre. dx la corre a la derecha: el fondo de los renders es negro, asi que no se nota el borde."""
     fade = "linear-gradient(to right, transparent 0, #000 24%)"       # disuelve el borde izquierdo de la foto corrida
-    style = ' style="left:%dpx;right:auto;-webkit-mask-image:%s;mask-image:%s"' % (dx, fade, fade) if dx else ""
+    style = ' style="left:%dpx;right:auto;-webkit-mask-image:%s;mask-image:%s"' % (
+        dx, fade, fade) if dx else ""
     return '<img class="%s" src="../assets/img/%s" alt="%s"%s>' % (cls, name, alt, style)
 
 
 def rows(items, cols=None, tight=False):
     style = ' style="--cols:%s"' % cols if cols else ""
     cls = "row tight" if tight else "row"
-    body = "".join('<div class="%s"%s><div class="k">%s</div><div>%s</div></div>' % (cls, style, a, b) for a, b in items)
+    body = "".join('<div class="%s"%s><div class="k">%s</div><div>%s</div></div>' %
+                   (cls, style, a, b) for a, b in items)
     return '<div class="rows">%s</div>' % body
 
 
@@ -59,6 +66,26 @@ def cifra(rotulo, pre, valor, unidad, bajada, requisito, ensayo, medido, hecho=F
   <p class="sub">%s</p>
   <div class="foot"><span>Requisito %s · Ensayo %s</span><span>Valor medido: %s</span></div>
 </main>""" % (rotulo, ('<span class="pre">%s</span>' % pre) if pre else "", valor, unidad, bajada, requisito, ensayo, estado)
+
+
+PASOS = [("Leer", "tramas verificadas"), ("Filtrar", "0,5 a 40 Hz, fase cero"), ("Calificar", "ventanas de 10 s"),
+         ("Detectar", "latidos y frecuencia"), ("Graficar", "crudo y procesado"), ("Resumir", "métricas de la sesión")]
+
+
+def paso(n, titulo, filas, figura, pie="Ilustración con señales sintéticas", nota=""):
+    """Un paso del procesamiento offline: texto a la izquierda, la figura a la derecha."""
+    return """
+<main class="slide">
+  <div class="split">
+    <div class="gap-40">
+      <p class="label">Paso %d de %d</p>
+      <h1 class="s">%s</h1>
+      %s
+    </div>
+    %s
+  </div>
+  <div class="foot"><span>%s</span><span>%s</span></div>
+</main>""" % (n, len(PASOS), titulo, rows(filas, cols="0.6fr 1.6fr", tight=True), figura, pie, nota)
 
 
 SLIDES = []
@@ -121,18 +148,9 @@ slide("camino_linea", """
   <div class="counters">
     <div>61<span>commits desde el 15 de agosto</span></div>
     <div>3<span>revisiones de la placa principal</span></div>
-    <div class="dim">n<span>ensayos · por contar</span></div>
-    <div class="dim">n<span>horas de bitácora · por contar</span></div>
+    <div>490<span>horas de trabajo</span></div>
   </div>
 </main>""")
-
-slide("camino_fallas", """
-<main class="slide left gap-64">
-  <h1 class="s">Lo que no funcionó</h1>
-  %s
-</main>""" % rows([("Ganancia de 1100 en el AD8232", "Saturaba con ondas R sobre 1,4 mV. Bajó a ≈ 500."),
-                   ("Regulador LM2596", "Deja de regular bajo 7,2 V. Lo reemplazó el TPS63070."),
-                   ("Front-end ADS1292", "Sin stock en Chile. El diseño siguió con el AD8232.")], cols="1fr 1.5fr"))
 
 slide("manta", """
 <main class="slide bleed silhouette">
@@ -165,11 +183,6 @@ slide("es_uno", """
 slide("video", """
 <main class="slide bleed">
   %s
-  <svg class="over" style="left:880px;top:460px" width="160" height="160" viewBox="0 0 160 160" role="img" aria-label="Reproducir video">
-    <circle cx="80" cy="80" r="78" fill="none" stroke="#F5F5F7" stroke-width="3"/>
-    <path d="M64 48 L116 80 L64 112 Z" fill="#F5F5F7"/>
-  </svg>
-  <div class="foot"><span>Video del producto · 0:14</span><span></span></div>
 </main>""" % img("caja_abierta.jpg", "La tapa suspendida sobre la base con la electrónica a la vista"))
 
 slide("en_persona", """
@@ -180,7 +193,8 @@ slide("en_persona", """
   </div>
 </main>""" % img("final_persona.jpg", "El equipo montado en el brazo izquierdo, sobre el codo"))
 
-DOTS = [(1080, 205), (929, 400), (948, 528), (1345, 455), (1150, 500), (1100, 700), (735, 600), (790, 800), (425, 690)]
+DOTS = [(1080, 205), (929, 400), (948, 528), (1345, 455),
+        (1150, 500), (1100, 700), (735, 600), (790, 800), (425, 690)]
 NOMBRES = ["Interfaz", "Sensor de presión", "nRF52840", "Cargador", "Pack 2S", "Placa principal", "Válvula", "Bomba",
            "Conector de aire"]
 slide("por_dentro", """
@@ -192,7 +206,8 @@ slide("por_dentro", """
   </div>
   %s
 </main>""" % (img("interior_explotado.jpg", "Vista explotada de la electrónica"),
-              "".join("<div><b>%d</b>%s</div>" % (i + 1, n) for i, n in enumerate(NOMBRES)),
+              "".join("<div><b>%d</b>%s</div>" % (i + 1, n)
+                      for i, n in enumerate(NOMBRES)),
               "".join('<div class="dot" style="left:%dpx;top:%dpx">%d</div>' % (x, y, i + 1) for i, (x, y) in enumerate(DOTS))))
 
 slide("placa_principal", """
@@ -210,32 +225,89 @@ slide("placas_interfaz_baterias", """
 </main>""")
 
 slide("cumple_fc", cifra("Frecuencia cardíaca", "≤", "5", "%", "de error, entre 30 y 200 latidos por minuto.",
-                         "ECG-4", "VT-04", "por medir"))
-slide("cumple_presion", cifra("Presión arterial", "±", "3", "mmHg", "de error después de calibrar el sensor.",
-                              "PRS-3", "VT-06", "por medir"))
-slide("cumple_alarma", cifra("Alarma al cuidador", "", "102", "ms", "de latencia media. El criterio es menos de 10 s.",
+                         "ECG-4", "VT-04", "4 a 80 latidos por minuto, en reposo (5 %)", hecho=True))
+slide("cumple_ciclo", cifra("Ciclo de presión", "", "50", "s", "por medición: 20&nbsp;s de inflado y 30&nbsp;s de desinflado. Criterio: ≤&nbsp;60&nbsp;s.",
+                            "PRS-4", "VT-07", "50 s, desinflado a 3 ± 0,5 mmHg/s", hecho=True))
+slide("cumple_alarma", cifra("Alarma al cuidador", "", "102", "ms", "de latencia media. Criterio: < 10s.",
                              "ALM-4", "VT-LAT", "102 ms, 3,83 % de pérdida", hecho=True))
-slide("cumple_autonomia", cifra("Autonomía", "≈", "52", "h", "estimadas con el presupuesto de energía. El criterio es 24 h.",
-                                "de la demostración mínima, punto 2", "VT-09 y VT-17", "por medir"))
+slide("cumple_autonomia", cifra("Autonomía", "≈", "15", "días", "estimados con consumos medidos: 1,1 Wh al día. Criterio: 24 h.",
+                                "PWR-7", "VT-09", "3,6 mA en ECG, celdas de 2,5 Ah"))
 
 slide("caracteristicas", """
 <main class="slide left gap-40">
   <h1 class="s">%s en cifras</h1>
   %s
 </main>""" % (PRODUCTO, rows([("ECG", "1 derivación · 250 Hz · banda de 0,5 a 40 Hz"),
-                             ("Presión", "Oscilométrica · 0 a 40 kPa · ciclo típico bajo 60 s"),
+                             ("Presión", "Oscilométrica · 0 a 40 kPa · ciclo medido de 50 s"),
                              ("Seguridad", "Corte a 300 mmHg en tres capas: mecánica, hardware y firmware"),
-                             ("Movimiento", "IMU de 6 ejes, muestreada junto al ECG"),
                              ("Registro", "microSD · ≈ 310 MB por cada 24 h · tramas con CRC"),
-                             ("Enlace", "BLE hacia el nodo cuidador, con reconexión y reenvío"),
-                             ("Energía", "Pack 2S de 7,4 V · 2 celdas 18650"),
-                             ("Masa", "Límite de 300 g")], cols="0.5fr 2fr", tight=True)))
+                             ("Enlace", "BLE hacia el nodo cuidador · 102 ms de latencia · 3,83 % de pérdida"),
+                             ("Energía", "Pack 2S de 7,4 V · 2 celdas 18650 de 2,5 Ah medidos"),
+                             ("Portabilidad", "Compacto. Todo el dispositivo en un brazo.")], cols="0.5fr 2fr", tight=True)))
+
+# ------------------------------------------------------------ procesamiento offline (MCU/python/offline)
+slide("offline_cadena", """
+<main class="slide left gap-64">
+  <div class="gap-24">
+    <h1 class="s">Después del registro</h1>
+    <p class="sub">La sesión completa se analiza en el computador, en seis pasos.</p>
+  </div>
+  <div class="timeline" style="grid-template-columns:repeat(6,1fr)">%s</div>
+  <div class="foot"><span>Mismo archivo para la microSD y para la copia que exporta el panel</span><span>Una sesión de 24 h se procesa en unos 2 minutos</span></div>
+</main>""" % "".join('<div class="stop">%s<span>%s</span></div>' % p for p in PASOS))
+
+slide("offline_leer", paso(1, "Leer el registro",
+                           [("Origen", "La microSD, o la copia que exporta el panel"),
+                            ("Tramas", "Llevan código de verificación; la que falla se descarta"),
+                            ("Tiempo", "Grilla continua de 250&nbsp;Hz; lo perdido queda como hueco"),
+                            ("Presión", "Cada ciclo se separa y toma su propio cero")], fo.fig_leer()))
+
+slide("offline_filtrar", paso(2, "Limpiar la señal",
+                              [("Filtro", "Pasa-banda Butterworth de 5.º&nbsp;orden, de 0,5 a 40&nbsp;Hz"),
+                               ("Fase cero", "Ida y vuelta: el latido no se deforma ni se corre"),
+                               ("Atenúa", "Deriva de la línea base, red de 50&nbsp;Hz y ruido muscular"),
+                               ("Huecos", "Por tramos: un corte no contamina lo que lo rodea")], fo.fig_filtrar()))
+
+slide("offline_calidad", paso(3, "Calificar la señal",
+                              [("Ventanas", "De 10&nbsp;s, con ocho indicadores de forma, energía y ruido"),
+                               ("Descarte", "Más de 2&nbsp;s con electrodo suelto, saturación o sin dato"),
+                               ("Modelo", "Isolation Forest de 2000 árboles: buena, aceptable o inaceptable"),
+                               ("Uso", "Lo inaceptable sale del cálculo y queda con su motivo")], fo.fig_calidad(),
+                              nota="Umbrales entre grados: provisorios hasta calibrar con ventanas etiquetadas"))
+
+slide("offline_latidos", paso(4, "Contar los latidos",
+                              [("Detector", "Pan-Tompkins, solo en ventanas buenas o aceptables"),
+                               ("Frecuencia", "60 dividido por el intervalo entre dos latidos seguidos"),
+                               ("Filtro", "Entre 25 y 220 por minuto, y cerca de sus vecinos"),
+                               ("Contraste", "Contra los latidos que marcó el equipo, a ±50&nbsp;ms")], fo.fig_latidos(),
+                              nota="Red neuronal convolucional lista para entrenar con registros del equipo"))
+
+slide("offline_graficos", paso(5, "Crudo y procesado",
+                               [("Presión", "Manga cruda, oscilaciones filtradas y envolvente"),
+                                ("Lectura", "Media en el máximo; sistólica al 50&nbsp;% y diastólica al 70&nbsp;%"),
+                                ("Señal", "Un ejemplo por grado de calidad, con sus latidos"),
+                                ("Sesión", "Frecuencia, calidad y presión de todo el registro")], fo.fig_presion(),
+                               pie="Ilustración: ciclo sintético con envolvente conocida"))
+
+slide("offline_resumen", """
+<main class="slide left gap-40">
+  <p class="label">Paso 6 de 6</p>
+  <h1 class="s">Resumir la sesión</h1>
+  %s
+  <div class="foot"><span>Resumen no diagnóstico: apoya la lectura del médico, no la reemplaza</span><span></span></div>
+</main>""" % rows([("Frecuencia media", "Promedio de todos los latidos válidos de la sesión"),
+                   ("Máxima y mínima", "Sobre medianas de 1 minuto, con la hora en que ocurrieron"),
+                   ("Descartado", "Tiempo inaceptable y su motivo: electrodo suelto, sin señal o saturación"),
+                   ("Concordancia", "Latidos que coinciden con los del equipo, y los que vio uno solo"),
+                   ("Presión", "Sistólica, media y diastólica de cada ciclo, junto al valor del equipo"),
+                   ("Entrega", "Un informe de un solo archivo, más tablas por ventana, por latido y por ciclo")],
+                  cols="0.6fr 2fr", tight=True))
 
 slide("marcador", """
 <main class="slide center gap-40">
-  <p class="num"><span class="dim">n</span><span class="u">/ 58</span></p>
-  <p class="sub">requisitos verificados con su ensayo.</p>
-  <div class="foot"><span>Cumple · Parcial · Pendiente, cada uno con su nombre</span><span>n: por completar con la matriz de trazabilidad</span></div>
+  <p class="num">20<span class="u">/ 62</span></p>
+  <p class="sub">requisitos cumplidos. 27 parciales, 14 pendientes y uno que no cumple: la masa.</p>
+  <div class="foot"><span>Cumple 20 · Parcial 27 · Pendiente 14 · No cumple 1</span><span>Masa sobre 300 g con las baterías: se trabaja en bajarla</span></div>
 </main>""")
 
 slide("normas", """
@@ -248,8 +320,16 @@ slide("normas", """
                    ("ANSI/AAMI EC13", "Exactitud de la frecuencia cardíaca"),
                    ("Guía ESH", "Programa de mediciones de presión ambulatoria")], cols="0.8fr 1.8fr"))
 
+slide("costo", """
+<main class="slide left gap-40">
+  <p class="label">Costo</p>
+  <p class="num m"><span class="pre">$</span>60<span class="u">mil</span></p>
+  <p class="sub">en materiales por equipo. Un Holter y un monitor de presión comerciales de bajo costo suman cerca de $368 mil.</p>
+  <div class="foot"><span>Desarrollo completo: $110.000</span><span>Wellue ER1 y Contec ABPM50, precios citados en el Informe 4</span></div>
+</main>""")
+
 # ============================================================ ACTO 3 — demuéstralo
-PUNTOS = ["Señal cardíaca con electrónica propia y frecuencia", "Batería de 7,4 V, 24 h de registro y autonomía",
+PUNTOS = ["Señal cardíaca con electrónica propia y frecuencia", "Batería de 7,4 V y autonomía estimada",
           "Filtrado analógico y digital", "Presión: calibración, bomba y válvula",
           "Registro con marca temporal y dashboard", "Nodo cuidador, pérdida de enlace y descarga",
           "Dos alarmas con confirmación", "Prototipo montado en PCB"]
@@ -264,33 +344,21 @@ slide("demo_lista", """
                            % (i + 1, PUNTOS[i]) for i in rng) for rng in (range(0, 4), range(4, 8))))
 
 slide("demo_paso", """
-<main class="slide">
-  <div class="split">
+<main class="slide left gap-64">
+  <div style="display:grid;grid-template-columns:1fr 1fr;column-gap:96px;align-items:start;width:100%%">
     <div class="gap-40">
       <p class="label">Punto 4 de 8</p>
       <h1 class="s">Presión arterial</h1>
-      %s
     </div>
-    <div class="frame" style="height:680px">Dashboard en vivo<br>falta la captura</div>
+    %s
   </div>
+  <img class="board" src="../assets/img/panel_presion.jpg" width="1600" height="278" alt="Panel del cuidador: presión de manga durante un ciclo de inflado y desinflado">
+  <div class="foot"><span>Captura real del panel del cuidador, 10 de diciembre</span><span>El equipo marcó ese ciclo como inválido</span></div>
 </main>""" % rows([("Qué", "Una medición completa: inflado, desinflado y estimación"),
                    ("Métrica", "Desinflado de 2 a 3 mmHg/s y error frente a una referencia"),
                    ("Evidencia", "Curva de presión y valores en pantalla")], cols="0.5fr 1.6fr", tight=True))
 
 # ============================================================ final de la demo (no hay cierre aparte ni preguntas)
-slide("una_cosa_mas", """
-<main class="slide center"><h1 class="xl">Una cosa más.</h1></main>""")
-
-HORAS ="".join('<span style="position:absolute;left:%.1f%%;top:100%%;margin-top:16px;transform:translateX(-50%%);white-space:nowrap">%s</span>'
-                % (p, t) for p, t in ((0, "00"), (25, "06"), (50, "12"), (75, "18"), (100, "24 h")))
-slide("cierre_24h", """
-<main class="slide left gap-64">
-  <h1 class="s">Las últimas 24 horas</h1>
-  <div style="position:relative;width:100%%">
-    <div class="frame" style="height:420px">Registro real de ECG y presión<br>falta: ensayo VT-17</div>
-    <div class="note" style="position:absolute;left:0;right:0;top:100%%;height:0">%s</div>
-  </div>
-</main>""" % HORAS)
 
 slide("cierre_frase", """
 <main class="slide bleed">
@@ -313,6 +381,14 @@ PAGE = """<!doctype html>
 </body>
 </html>
 """
+
+# todas las láminas en un solo documento, una por página de 1920 x 1080, para imprimirlo a PDF con texto vectorial
+IMPRESION = """
+<style>
+@page { size: 1920px 1080px; margin: 0; }
+html, body { height: auto; overflow: visible; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+main.slide + main.slide { break-before: page; }
+</style>"""
 
 
 def main():
@@ -337,17 +413,27 @@ def main():
     from PIL import Image, ImageDraw, ImageFont
     cols, tw, th, pad, cap = 5, 480, 270, 16, 34
     rows_n = math.ceil(len(pngs) / cols)
-    sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows_n * (th + cap) + pad), (22, 22, 24))
+    sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad,
+                      rows_n * (th + cap) + pad), (22, 22, 24))
     draw = ImageDraw.Draw(sheet)
-    font = ImageFont.truetype(os.path.join(HERE, "assets", "fonts", "InterTight.ttf"), 17)
+    font = ImageFont.truetype(os.path.join(
+        HERE, "assets", "fonts", "InterTight.ttf"), 17)
     for k, p in enumerate(pngs):
         im = Image.open(p).convert("RGB")
         assert im.size == (1920, 1080), (p, im.size)
         x, y = pad + (k % cols) * (tw + pad), pad + (k // cols) * (th + cap)
         sheet.paste(im.resize((tw, th), Image.LANCZOS), (x, y))
-        draw.text((x + 2, y + th + 6), os.path.basename(p)[:-4], font=font, fill=(160, 160, 166))
+        draw.text((x + 2, y + th + 6), os.path.basename(p)
+                  [:-4], font=font, fill=(160, 160, 166))
     sheet.save(os.path.join(OUT, "cuaderno.png"))
     print(len(pngs), "laminas ->", OUT)
+    todas = os.path.join(HTML, "presentacion.html")
+    with open(todas, "w", encoding="utf-8", newline="\n") as f:
+        f.write(PAGE % (PRODUCTO, IMPRESION + "".join(body for _, body in SLIDES)))
+    subprocess.run([browser, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--print-to-pdf-no-header",
+                    "--virtual-time-budget=8000", "--print-to-pdf=" + PDF, "file:///" + todas.replace("\\", "/")],
+                   check=True, capture_output=True, timeout=300)
+    print("PDF ->", PDF)
 
 
 if __name__ == "__main__":
