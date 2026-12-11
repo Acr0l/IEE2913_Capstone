@@ -1,0 +1,351 @@
+/*
+ * holter_common.dtsi - Holter IEE2913 - Grupo 2
+ *
+ * Devicetree COMÚN a los dos build targets (promicro_nrf52840.overlay y
+ * nrf52840dk_nrf52840.overlay, que lo incluyen): mismo SoC nRF52840, mismos nodos
+ * &adc/&pwm0/&pwm1/&pwm2/&i2c0/&spi1/&pinctrl y mismos GPIO. Lo propio de cada board (periféricos del
+ * board que comparten pines con el proyecto) está en su overlay.
+ *
+ * ---- MAPA DE PINES -------------------------------------------------------------
+ *   P0.02  ADC presión DC (AIN0)            P0.29  ADC presión AC (AIN5)
+ *   P0.31  ADC ECG, AD8232 OUT (AIN7)
+ *   P0.06  I2C SDA (OLED+DS3231+ADS1115)    P0.08  I2C SCL
+ *   P0.09  Habilita el riel de actuadores, lo maneja nibp_hw.c. En la PCB conecta +BATT (Q4) al boost
+ *          de 6 V de la bomba y, en paralelo, al buck de 3 V de la válvula, y además alimenta el sensor
+ *          de presión y su amplificador AC (Q10)
+ *          (pin NFC1: se libera con nfct-pins-as-gpios en &uicr, igual que P0.10)
+ *   P0.10  PWM válvula (PWM2, pin NFC2)     P1.11  PWM bomba   (PWM0, sección de presión)
+ *   P0.13  VCC conmutado (EXT_VCC, activo alto): alimenta OLED, DS3231, ADS1115, microSD y el LED azul
+ *          de la interfaz (vcc.h). El AD8232 NO: va siempre alimentado desde +3.3VA_ECG
+ *   P0.17/20/22/24  SPI SCK/MOSI/MISO/CS (microSD, dominio VCC). Módulo: GND, MISO, CLK, MOSI, CS, 3V3
+ *   P1.00  Habilita el divisor de batería (y el VDD del ADS1115 si la placa lo conmuta); en alto
+ *          SOLO al medir batería
+ *   P1.04  Buzzer PASIVO, PWM1 canal 0: SIN USO en producción (salida fija en BAJO, unused_pins.c); el nodo
+ *          buzzer queda solo para el firmware de banco
+ *   P1.13  Lead-off 1 (AD8232 LO+)          P1.15  Lead-off 2 (AD8232 LO−)
+ *   Placa de interfaz (conector J3):
+ *   P1.01  SW1 (pulsador a GND): SIN USO en producción. Desconectado por unused_pins.c; el nodo user_button
+ *          queda solo para el firmware de banco. (No hay pulsación larga ni alarma manual.)
+ *   P1.02  SW2: SIN USO en producción (la línea queda en ~1,2 V en la interfaz). Desconectado por
+ *          unused_pins.c; el nodo patient_button queda solo para el firmware de banco.
+ *   P1.06  LED rojo (GPIO -> 220 Ω -> LED -> GND, activo alto): SIN USO en producción (salida fija en BAJO,
+ *          unused_pins.c); el nodo alarm_led queda solo para el firmware de banco. El LED azul de la
+ *          interfaz cuelga de VCC (1 kΩ): no lo maneja el firmware.
+ *   P0.11, P1.07 y P1.10: SIN USO (no llegan a ningún componente en la PCB v1.5). NO se leen ni se
+ *          manejan. El firmware los deja DESCONECTADOS (unused_pins.c).
+ *   RESET (P0.18): solo SW3 a GND, sin pull-up externo (usa el interno; gpio-as-nreset en &uicr).
+ *   I2C: los pull-ups son los de los módulos (RTC, OLED, ADS1115); la placa no lleva resistencias.
+ *
+ * IMU de 6 ejes: nodo "imu0" (alias holterimu) con status = "disabled" a propósito: no hay
+ * hardware IMU integrado (ver imu.h/imu.c).
+ */
+
+#include <zephyr/dt-bindings/pwm/pwm.h>
+#include <zephyr/dt-bindings/gpio/nordic-nrf-gpio.h>
+
+&pinctrl {
+	/* Sección de presión: bomba P1.11 en PWM0 (canal 0) y válvula P0.10 en PWM2 (canal 0; normalmente
+	 * abierta: se energiza para sellar). Periféricos separados para que cada una tenga su portadora
+	 * (NIBP_PUMP_PWM_HZ, NIBP_VALVE_PWM_HZ). Los pines deben coincidir con NIBP_PUMP_PIN_* y
+	 * NIBP_VALVE_PIN_* de app_config.h. En "sleep" quedan desconectados (low-power-enable). */
+	pwm0_default: pwm0_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 11)>; /* Bomba   (P1.11) */
+		};
+	};
+
+	pwm0_sleep: pwm0_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 11)>;
+			low-power-enable;
+		};
+	};
+
+	pwm2_default: pwm2_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 10)>; /* Válvula (P0.10) */
+		};
+	};
+
+	pwm2_sleep: pwm2_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 0, 10)>;
+			low-power-enable;
+		};
+	};
+
+	/* Buzzer pasivo (P1.04) -> PWM1 canal 0. PWM0 (bomba) y PWM2 (válvula) son del NIBP. */
+	pwm1_default: pwm1_default {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 4)>;
+		};
+	};
+
+	pwm1_sleep: pwm1_sleep {
+		group1 {
+			psels = <NRF_PSEL(PWM_OUT0, 1, 4)>;
+			low-power-enable;
+		};
+	};
+
+	i2c0_default: i2c0_default {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 6)>,
+				<NRF_PSEL(TWIM_SCL, 0, 8)>;
+		};
+	};
+
+	i2c0_sleep: i2c0_sleep {
+		group1 {
+			psels = <NRF_PSEL(TWIM_SDA, 0, 6)>,
+				<NRF_PSEL(TWIM_SCL, 0, 8)>;
+			low-power-enable;
+		};
+	};
+
+	/* microSD (P0.17 SCK, P0.20 MOSI, P0.22 MISO). En Reposo VCC está apagado: storage_sd.c suspende
+	 * &spi1 por PM de dispositivo y el estado "sleep" (low-power-enable) deja los pines
+	 * DESCONECTADOS, para no alimentar la tarjeta por los diodos ESD. El CS (P0.24) lo desconecta
+	 * storage_sd.c por GPIO. */
+	spi1_default: spi1_default {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 17)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 20)>,
+				<NRF_PSEL(SPIM_MISO, 0, 22)>;
+		};
+	};
+
+	spi1_sleep: spi1_sleep {
+		group1 {
+			psels = <NRF_PSEL(SPIM_SCK, 0, 17)>,
+				<NRF_PSEL(SPIM_MOSI, 0, 20)>,
+				<NRF_PSEL(SPIM_MISO, 0, 22)>;
+			low-power-enable;
+		};
+	};
+};
+
+/* El SAADC NO se usa a través del subsistema ADC de Zephyr: lo maneja
+ * saadc_stream.c directamente por registros (TIMER3 -> PPI -> SAADC -> EasyDMA).
+ * Se deshabilita el nodo para que el driver de Zephyr no reclame el periférico
+ * ni su IRQ. Entradas: ECG P0.31 (AIN7), NIBP AC P0.29 (AIN5), NIBP DC P0.02 (AIN0);
+ * ver SAADC_AIN_* en app_config.h. */
+&adc {
+	status = "disabled";
+};
+
+/* PWM0: bomba (P1.11) de la sección de presión. Lo maneja SOLO nibp_hw.c. El buzzer usa &pwm1 y la
+ * válvula &pwm2: no hay conflicto de periférico ni de pin. */
+&pwm0 {
+	status = "okay";
+	pinctrl-0 = <&pwm0_default>;
+	pinctrl-1 = <&pwm0_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* PWM2: válvula (P0.10) de la sección de presión. Lo maneja SOLO nibp_hw.c. */
+&pwm2 {
+	status = "okay";
+	pinctrl-0 = <&pwm2_default>;
+	pinctrl-1 = <&pwm2_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+/* PWM1: buzzer pasivo en P1.04 (canal 0). Siempre activo; independiente del PWM0 de NIBP. */
+&pwm1 {
+	status = "okay";
+	pinctrl-0 = <&pwm1_default>;
+	pinctrl-1 = <&pwm1_sleep>;
+	pinctrl-names = "default", "sleep";
+};
+
+&i2c0 {
+	status = "okay";
+	compatible = "nordic,nrf-twim";
+	pinctrl-0 = <&i2c0_default>;
+	pinctrl-1 = <&i2c0_sleep>;
+	pinctrl-names = "default", "sleep";
+	/* El SSD1306 envía cada página como 1 byte de control + 1024 bytes de framebuffer en una
+	 * sola transferencia; el driver TWIM los concatena en un buffer interno cuyo tamaño por
+	 * defecto es 16 B (falla con "1 + 1024 > 16"). 1 + 1024 = 1025 B mínimo. */
+	zephyr,concat-buf-size = <1040>;
+	clock-frequency = <I2C_BITRATE_FAST>; /* 400 kHz: OLED/DS3231 lo soportan; a 100 kHz cada refresco del OLED tardaba ~100 ms */
+
+	ssd1306: ssd1306@3c {
+		compatible = "solomon,ssd1306";
+		reg = <0x3c>;
+		width = <128>;
+		height = <64>;
+		segment-offset = <0>;
+		page-offset = <0>;
+		display-offset = <0>;
+		multiplex-ratio = <63>;
+		segment-remap;
+		com-invdir;
+		prechargep = <0x22>;
+	};
+
+	/* Otros dispositivos del bus i2c0 SIN nodo de devicetree (acceso I2C directo
+	 * a través del árbitro i2c_bus.c; direcciones en app_config.h):
+	 *   0x68  RTC DS3231   (RTC_I2C_ADDR)  -> solo SDA/SCL, INT/SQW sin conectar
+	 *   0x48  ADC externo TI ADS1115 (BATTERY_ADC_I2C_ADDR, pin ADDR a GND) -> batería
+	 * Se evita el driver Zephyr del DS3231 porque exige isw-gpios (INT/SQW). */
+
+	/* IMU de 6 ejes: deshabilitado a propósito (sin hardware ni modelo definido; ver
+	 * imu.h/imu.c). Solo deja documentado el pinout: bus i2c0 compartido con OLED/RTC,
+	 * dirección placeholder 0x69. No afecta la compilación ni el consumo. */
+	imu0: imu@69 {
+		compatible = "invensense,mpu6050"; /* TODO-CONFIRM: modelo real */
+		reg = <0x69>;
+		status = "disabled";
+	};
+};
+
+/* SPI (microSD, dominio VCC). El formato de archivo y el ciclo de vida están en sd_format.h y
+ * storage_sd.h. Con CONFIG_HOLTER_ENABLE_SD=n este nodo sigue declarado pero nadie lo usa y
+ * unused_pins.c deja sus pines DESCONECTADOS. */
+&spi1 {
+	status = "okay";
+	compatible = "nordic,nrf-spim";
+	pinctrl-0 = <&spi1_default>;
+	pinctrl-1 = <&spi1_sleep>;
+	pinctrl-names = "default", "sleep";
+	cs-gpios = <&gpio0 24 GPIO_ACTIVE_LOW>;
+
+	sdhc0: sdhc@0 {
+		compatible = "zephyr,sdhc-spi-slot";
+		reg = <0>;
+		/* 4 MHz: margen de integridad de señal con cableado de prototipo (la tarjeta se inicializa a 400 kHz y
+		 * después sube a este valor). 4 MHz son ~400 KB/s: sobran para 0,5 KB/s de grabación más la lectura
+		 * del histórico. Volver a 8 MHz (máximo de SPIM0-2) solo con la PCB final validada. */
+		spi-max-frequency = <4000000>;
+		mmc {
+			compatible = "zephyr,sdmmc-disk";
+			disk-name = "SD";
+		};
+	};
+};
+
+/ {
+	holter_gpios {
+		compatible = "gpio-keys";
+
+		/* Lead-off 1 = LO+ del AD8232 y lead-off 2 = LO−, según el ruteo de la PCB. */
+		lead_off_1: lead_off_1 {
+			gpios = <&gpio1 13 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+			label = "LEAD_OFF_1";
+		};
+
+		lead_off_2: lead_off_2 {
+			gpios = <&gpio1 15 (GPIO_ACTIVE_HIGH | GPIO_PULL_DOWN)>;
+			label = "LEAD_OFF_2";
+		};
+
+		/* SW1 de la interfaz: P1.01, activo en bajo (pulsador a GND + pull-up interno). Producción NO lo
+		 * usa (sin botones: el OLED no depende de él y no hay alarma manual) y lo deja desconectado
+		 * (UNUSED_PINS_LIST). El nodo queda solo para el firmware de banco (banco_io.c). */
+		user_button: user_button {
+			gpios = <&gpio1 1 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "USER_BUTTON";
+		};
+
+		/* SW2 de la interfaz (P1.02). Producción NO lo usa y lo deja desconectado (UNUSED_PINS_LIST). El
+		 * nodo queda solo para el firmware de banco (banco_io.c), que lo lee para diagnosticar la línea. */
+		patient_button: patient_button {
+			gpios = <&gpio1 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+			label = "PATIENT_BUTTON";
+		};
+	};
+
+	holter_outputs {
+		compatible = "gpio-leds";
+
+		/* P1.00: alimentación (VDD) del ADC externo ADS1115 y habilitación del divisor
+		 * de batería. Solo se pone en alto durante la ventana breve de medición
+		 * (battery_monitor.c) y vuelve a bajo apenas termina (PWR-2 / PWR-7). Si la placa
+		 * alimenta el ADS1115 directo desde VCC, P1.00 solo conmuta el divisor. */
+		batt_meas_en: batt_meas_en {
+			gpios = <&gpio1 0 GPIO_ACTIVE_HIGH>;
+			label = "BATT_MEAS_EN";
+		};
+
+		/* LED rojo de la interfaz: P1.06, activo en alto (GPIO -> 220 Ω -> LED -> GND, ~6 mA). Alta
+		 * corriente (H0H1) para que el pin la entregue sin caer. Producción NO lo usa (no hay alarma
+		 * manual): unused_pins.c lo deja como salida fija en BAJO. El nodo queda para el firmware de banco. */
+		alarm_led: alarm_led {
+			gpios = <&gpio1 6 (GPIO_ACTIVE_HIGH | NRF_GPIO_DRIVE_H0H1)>;
+			label = "ALARM_LED";
+		};
+
+		/* VCC conmutado: P0.13 (EXT_VCC de la SuperMini), activo en alto. Alimenta el OLED,
+		 * el DS3231, el AD8232 y la microSD. En Reposo está en bajo; solo session.c lo enciende
+		 * (vcc.c). TODO-CONFIRM con una medición: estado del pin tras un reset y corriente con VCC
+		 * apagado. En la nRF52840 DK, P0.13 es el LED1 (activo bajo): no corta nada real. */
+		vcc_en: vcc_en {
+			gpios = <&gpio0 13 GPIO_ACTIVE_HIGH>;
+			label = "VCC_EN";
+		};
+
+	};
+
+	nibp_outputs {
+		compatible = "gpio-leds";
+
+		/* Habilitación del riel de actuadores: P0.09, activo en alto. Alimenta el boost de 6 V
+		 * (bomba) y, en paralelo, el buck de 3 V (válvula), los dos desde +BATT, y el sensor de presión con su amplificador. Lo
+		 * maneja SOLO nibp_hw.c: BAJO en el arranque (nibp_hw_safe_init), ON desde el auto-cero de
+		 * cada ciclo hasta verificar el vaciado y OFF al terminar o ante cualquier abort / parada /
+		 * Apagado Seguro. Con
+		 * CONFIG_HOLTER_ENABLE_NIBP=n (solo bring-up) P0.09 queda DESCONECTADO (unused_pins.c). */
+		nibp_rail_en: nibp_rail_en {
+			gpios = <&gpio0 9 GPIO_ACTIVE_HIGH>;
+			label = "NIBP_RAIL_EN";
+		};
+	};
+
+	/* Buzzer PASIVO: P1.04 por PWM1 canal 0 (transistor de conmutación + flyback). Producción NO lo
+	 * usa (no hay pitido de alarma): nadie arranca el PWM1 y unused_pins.c deja P1.04 como salida fija
+	 * en BAJO (transistor cortado). El nodo queda para el firmware de banco (banco_ui.c), que le
+	 * entrega una onda cuadrada. Polaridad normal: reposo en nivel bajo. */
+	holter_buzzer {
+		compatible = "pwm-leds";
+
+		buzzer: buzzer {
+			pwms = <&pwm1 0 PWM_HZ(1200) PWM_POLARITY_NORMAL>;
+			label = "BUZZER";
+		};
+	};
+
+	/* P1.06 y P1.10: SIN nodo de devicetree a propósito (sin uso). unused_pins.c los desconecta. */
+
+	aliases {
+		leadoff1 = &lead_off_1;
+		leadoff2 = &lead_off_2;
+		battmeas = &batt_meas_en;
+		buzzer0 = &buzzer;
+		vccen = &vcc_en;
+		nibp-rail-en = &nibp_rail_en;
+		sddisk = &sdhc0;
+		userbutton = &user_button;
+		patientbutton = &patient_button;
+		alarmled = &alarm_led;
+		oled0 = &ssd1306;
+		holterimu = &imu0;   /* IMU: INACTIVO (no se usa por ahora) */
+	};
+};
+
+/* nfct-pins-as-gpios: libera P0.09 (NFC1, riel de actuadores) y P0.10 (NFC2, válvula) de su
+ * función NFC dedicada (la propiedad libera AMBOS pines a la vez).
+ * gpio-as-nreset: P0.18 queda como pin de RESET, con su pull-up interno de 13 k. La PCB no lleva
+ * pull-up externo en RESET (solo SW3 a GND).
+ * En Zephyr 4.x ambas se declaran por devicetree; SystemInit (nrfx) escribe el UICR en el
+ * arranque si hace falta y reinicia una vez, también con el firmware cargado por UF2. */
+&uicr {
+	nfct-pins-as-gpios;
+	gpio-as-nreset;
+};
+/* SPIM1 y TWIM1 comparten bloque: el proyecto usa i2c0 (OLED/RTC/ADS1115) y spi1 (microSD); i2c1
+ * queda deshabilitado aunque el board lo habilite. */
+&i2c1 {
+	status = "disabled";
+};

@@ -12,10 +12,10 @@ Son los que evalúan. Todo lo que no aparece aquí quedó cerrado como cumplido 
 | Estado | ID | Qué falta | Quién |
 |---|---|---|---|
 | [ ] | ALM-2 | Confirmar que se probó una alarma fisiológica (FC > 120 LPM por ≥ 30 s o FC < 40 LPM por ≥ 10 s). La pide la demo mínima (punto 7). | Compañeros |
-| [ ] | OFF-3 | Confirmar si el procesamiento *offline* detecta pulsos y estima la FC. | Compañeros |
-| [ ] | OFF-4 | Confirmar si marca segmentos de mala calidad (saturación, ruido, desconexión). | Compañeros |
-| [ ] | OFF-5 | Gráfico que compare la señal cruda con la procesada. | Compañeros |
-| [ ] | OFF-6 | Resumen de FC media, mínima, máxima y segmentos descartados. | Compañeros |
+| [ ] | OFF-3 | `firmware/nodo_holter/MCU/python/offline/` implementa OFF-1 a OFF-6 (Pan-Tompkins o CNN, FC, calidad, figuras, resumen). Falta: correrlo sobre una sesión real y guardar el `informe.html`. Los modelos (Isolation Forest y CNN) no vienen entrenados. | Compañeros |
+| [ ] | OFF-4 | Implementado en `calidad.py` (ventanas de 10 s); falta la corrida real. | Compañeros |
+| [ ] | OFF-5 | Implementado en `informe.py` (figuras); falta la corrida real. | Compañeros |
+| [ ] | OFF-6 | Implementado (`resumen.json`); falta la corrida real. | Compañeros |
 | [ ] | EMB-4 | Decidir cómo se presenta la "falla de sensor": el firmware final no llama a `nibp_health.c`; solo detecta, al terminar el ciclo, que la presión no subió 20 mmHg (alarma 0x14). Declararlo así o confirmar que corrió otro firmware. | Ben |
 | [ ] | ADV-3 | Métricas de HRV (bonificación; no suma mientras R-ECG esté incompleta). | Compañeros |
 
@@ -85,6 +85,12 @@ Requisitos propios que **no se cumplen** y quedan declarados en el informe (no f
 | [ ] | OLED | `OLED_ALWAYS_ON = 1` (siempre encendida) | Solo se enciende con alarmas | Los 3 mA se midieron sin OLED. Aun con ~15 mA extra la autonomía estimada baja de ~280 h a ~150 h: PWR-7 se mantiene. Confirmar qué `.uf2` se flasheó. |
 | [ ] | Falla de sensor | `nibp_health.c` no se usa en producción | Detecta falla de sensor | Ver EMB-4 en la sección 1. |
 
+### Contradicción adicional
+
+| Estado | Tema | Detalle |
+|---|---|---|
+| [ ] | IMU | El README del procesamiento offline dice que "el IMU no existe en el hardware", pero la PCB v2 tiene un LSM6DS3 (U5). Confirmar si se montó; afecta ADV-4 y la descripción del bloque. |
+
 ## 5. Cerrado (para el registro)
 
 | ID | Decisión o dato |
@@ -100,6 +106,7 @@ Requisitos propios que **no se cumplen** y quedan declarados en el informe (no f
 | ALM-1, 3, 4, 5 | Probadas y funcionando. |
 | ADV-1, 2, 4, 5 | No implementados (bonificación). |
 | Botones y buzzer | Retirados por decisión de diseño: el paciente no puede alterar el examen. |
+| Firmware en el repo | v2.5.0 copiado a `firmware/nodo_holter/MCU/` (+ `.uf2`) y `firmware/nodo_cuidador/Nodo/` el 11-12. Falta hacer commit y push desde VS Code. |
 
 ## 6. Pasar al informe (Claude)
 

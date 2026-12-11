@@ -1,0 +1,28 @@
+/*
+ * nrf52840dk_nrf52840.overlay - Holter IEE2913 - Grupo 2
+ *
+ * Overlay del build target nrf52840dk/nrf52840 (kit de desarrollo, con programador J-Link
+ * integrado). Mismo SoC que la placa real: remapea los periféricos a los pines del proyecto. Este
+ * target NO usa el bootloader UF2; la placa real se compila con promicro_nrf52840.overlay.
+ *
+ * Todo lo común (periféricos, pines y GPIO del proyecto; mapa de pines) está en
+ * holter_common.dtsi. Este archivo solo agrega lo propio de este board.
+ */
+
+#include "holter_common.dtsi"
+#include <../boards/common/usb/cdc_acm_serial.dtsi>
+
+/* El proyecto usa P0.06 / P0.08 para el I2C (SDA / SCL), que en la DK son TX / RX de &uart0
+ * (consola por defecto, conectada al VCOM del J-Link). Para no compartir esos pines, &uart0 se
+ * deshabilita y la consola y los logs salen por USB CDC-ACM (cable "nRF USB" de la DK), con el
+ * nodo board_cdc_acm_uart de cdc_acm_serial.dtsi y la pila USB de nrf52840dk_nrf52840.conf.
+ * Los logs por SEGGER RTT siguen disponibles por el J-Link. */
+&uart0 {
+	status = "disabled";
+};
+
+/* &qspi (flash externa de la DK) usa P0.17 / P0.19..P0.23, que son los pines de la microSD
+ * (P0.17 / P0.20 / P0.22 / P0.24, ver holter_common.dtsi) que maneja &spi1. */
+&qspi {
+	status = "disabled";
+};

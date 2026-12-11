@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Banco de pruebas — Holter IEE2913</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/banco.css">
+</head>
+<body>
+
+<header class="top">
+    <div class="brand">
+        <h1>Holter · Banco de pruebas</h1>
+        <p class="sub">Pruebas de hardware por etapas. No es el monitor del paciente: las fallas solo se marcan y todo se maneja a mano.</p>
+    </div>
+    <div class="links">
+        <span id="b-nodo" class="badge off">Nodo: sin conexión</span>
+        <span id="b-holter" class="badge off">Holter: sin enlace</span>
+    </div>
+    <button id="paro" type="button" class="paro" title="Bomba 0, válvula abierta y riel apagado tras el vaciado">PARO</button>
+</header>
+<p id="aviso" class="aviso hidden" role="alert"></p>
+
+<main class="grid">
+
+    <!-- Dominios de alimentación -->
+    <section class="card" id="c-alim" aria-labelledby="h-alim">
+        <h2 id="h-alim">Dominios de alimentación <span id="alim-est" class="badge est">--</span></h2>
+        <div class="dom">
+            <span class="name">VCC conmutado (P0.13)</span>
+            <span class="what">OLED, DS3231, ADS1015, IMU, microSD y LED azul. Al encenderlo se reanuda el bus I2C; al cortarlo se suspenden I2C y SPI antes.</span>
+            <span class="when" id="vcc-when"></span>
+            <button id="sw-vcc" type="button" class="sw" data-op="VCC">--</button>
+        </div>
+        <div class="dom">
+            <span class="name">Divisor de batería (P1.00)</span>
+            <span class="what">Q2/Q1 conectan el pack al divisor R13/R14 (÷3) hacia AIN0 del ADS y TP2. Queda encendido hasta apagarlo.</span>
+            <span class="when" id="div-when"></span>
+            <button id="sw-div" type="button" class="sw" data-op="BATT_DIV">--</button>
+        </div>
+        <div class="dom">
+            <span class="name">Riel de actuadores (P0.09)</span>
+            <span class="what">+BATT por Q4: buck 6 V (bomba), buck 3 V (válvula) y, por Q10, el sensor de presión y su amplificador.</span>
+            <span class="when" id="rail-when"></span>
+            <button id="sw-rail" type="button" class="sw" data-op="RAIL">--</button>
+        </div>
+        <div id="alim-ind" class="chips"></div>
+    </section>
+
+    <!-- Holter: sistema y enlace -->
+    <section class="card" id="c-sys" aria-labelledby="h-sys">
+        <h2 id="h-sys">Holter y enlace</h2>
+        <dl class="kv">
+            <dt>Firmware</dt><dd id="sys-fw">--</dd>
+            <dt>Último reinicio</dt><dd id="sys-reset">--</dd>
+            <dt>Encendido hace</dt><dd id="sys-up">--</dd>
+            <dt>Keepalive</dt><dd id="sys-ka">--</dd>
+            <dt>Pérdidas de enlace</dt><dd id="sys-loss">--</dd>
+            <dt>Última pérdida</dt><dd id="sys-last">--</dd>
+        </dl>
+        <div id="sys-ind" class="chips"></div>
+        <h3>Ajustes</h3>
+        <div class="params" data-grupo="1"></div>
+    </section>
+
+    <!-- Actuadores -->
+    <section class="card wide" id="c-act" aria-labelledby="h-act">
+        <h2 id="h-act">Actuadores de presión (manual) <span id="act-est" class="badge est">--</span></h2>
+        <p class="note">Cada orden se aplica tal cual, con o sin riel encendido. Mover un control cancela un vaciado en curso.</p>
+        <div id="act-ind" class="chips"></div>
+        <div class="act">
+            <div>
+                <h3>Bomba (PWM0, P1.11)</h3>
+                <div class="slider">
+                    <input id="pump-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Duty de la bomba">
+                    <input id="pump-num" type="number" min="0" max="100" step="0.1" value="0" aria-label="Duty de la bomba (%)"> %
+                </div>
+                <div class="quick" data-target="pump">
+                    <button type="button" data-v="0">0 %</button><button type="button" data-v="30">30 %</button>
+                    <button type="button" data-v="65">65 %</button><button type="button" data-v="100">100 %</button>
+                </div>
+                <div>Duty aplicado: <span id="pump-now" class="big">--</span></div>
+            </div>
+            <div>
+                <h3>Válvula (PWM2, P0.10)</h3>
+                <div class="row">
+                    <label>Mando
+                        <select id="valve-mode">
+                            <option value="0" selected>% sellado (según lógica NA/NC)</option>
+                            <option value="1">duty eléctrico crudo</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="slider">
+                    <input id="valve-range" type="range" min="0" max="100" step="0.1" value="0" aria-label="Válvula">
+                    <input id="valve-num" type="number" min="0" max="100" step="0.1" value="0" aria-label="Válvula (%)"> %
+                </div>
+                <div class="quick" data-target="valve">
+                    <button type="button" data-v="0">0 %</button><button type="button" data-v="50">50 %</button>
+                    <button type="button" data-v="100">100 %</button>
+                </div>
+                <div>Sellado: <span id="valve-seal" class="big">--</span> &nbsp; duty eléctrico: <span id="valve-duty" class="big">--</span></div>
+                <div class="note" id="valve-cfg"></div>
+            </div>
+            <div>
+                <h3>Configuración de los actuadores</h3>
+                <div class="params" data-grupo="2"></div>
+                <div class="row" style="margin-top:10px">
+                    <button id="act-zero" type="button">Bomba 0 y válvula abierta</button>
+                    <button id="act-vent" type="button">Apagar y vaciar</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interfaz: botones, LED rojo y buzzer -->
+    <section class="card" id="c-io" aria-labelledby="h-io">
+        <h2 id="h-io">Interfaz <span id="ui-est" class="badge est">--</span></h2>
+        <p>
+            <span class="btn-pressed"><span id="sw1-dot" class="dot"></span> SW1 (P1.01) · <span id="sw1-n">--</span> pulsaciones</span>
+            <span class="btn-pressed"><span id="sw2-dot" class="dot"></span> SW2 (P1.02) · <span id="sw2-n">--</span> pulsaciones</span>
+        </p>
+        <p class="note">Con «PARO con SW1 o SW2 mantenido» en Sí, mantener cualquiera de los dos hace un PARO local.</p>
+        <div class="dom">
+            <span class="name">LED rojo (P1.06)</span>
+            <span class="what">GPIO → 220 Ω → LED. El LED azul cuelga de VCC: se prueba con el interruptor de VCC.</span>
+            <span class="when"></span>
+            <button id="sw-led" type="button" class="sw">--</button>
+        </div>
+        <h3>Buzzer pasivo (P1.04, PWM1)</h3>
+        <div class="row">
+            <label>Frecuencia <input id="bz-hz" type="number" min="20" max="20000" step="1" value="1200" aria-label="Frecuencia del buzzer"> Hz</label>
+            <label>Duración <input id="bz-ms" type="number" min="0" max="60000" step="100" value="2000" aria-label="Duración del buzzer"> ms</label>
+        </div>
+        <div class="row" style="margin-top:6px">
+            <button id="bz-on" type="button">Sonar</button>
+            <button id="bz-off" type="button">Silencio</button>
+            <span class="quick" data-target="bz"><button type="button" data-v="1200">1200 Hz</button><button type="button" data-v="2400">2400 Hz</button><button type="button" data-v="4000">4000 Hz</button></span>
+        </div>
+        <p class="note">Duración 0 = suena hasta «Silencio» o PARO. Producción usa 1200 Hz al 50 % durante 2 s.</p>
+        <div>Estado: <span id="bz-now" class="big">--</span></div>
+        <div id="ui-ind" class="chips"></div>
+    </section>
+
+    <!-- Bus I2C -->
+    <section class="card" id="c-i2c" aria-labelledby="h-i2c">
+        <h2 id="h-i2c">Bus I2C (P0.06 / P0.08) <span id="i2c-est" class="badge est">--</span></h2>
+        <p class="note">Todo cuelga de VCC: enciéndelo primero. Las direcciones esperadas son 0x3C (OLED), 0x48 (ADS), 0x68 (RTC) y 0x6A/0x6B (IMU).</p>
+        <div class="row">
+            <button id="i2c-scan" type="button">Escanear</button>
+            <button id="i2c-recover" type="button">Recuperar el bus</button>
+        </div>
+        <h3>Líneas SDA / SCL</h3>
+        <div class="row">
+            <button id="lin-medir" type="button">Medir líneas</button>
+            <button id="lin-soltar" type="button">Soltar pines del nRF y medir</button>
+            <button id="lin-reconectar" type="button">Reconectar al TWIM</button>
+        </div>
+        <p id="lin-out" class="mono">--</p>
+        <p class="note">El nRF lee SDA y SCL unos 200 ms como entradas: % del tiempo en alto y cuántos cambios vio. Sin nadie usando el bus deben dar 100 % y 0 cambios.
+            «Soltar» saca al nRF del bus (sin escaneo ni lecturas hasta «Reconectar» o un ciclo de VCC): si con los pines sueltos las líneas siguen mal, la carga está en la placa y no en el nRF.</p>
+        <div id="i2c-found" class="chips"></div>
+        <div id="i2c-ind" class="chips"></div>
+
+        <h3>Batería (ADS1015, AIN0)</h3>
+        <div class="row">
+            <button id="batt-read" type="button">Leer</button>
+            <label><input id="batt-auto" type="checkbox"> cada 2 s</label>
+        </div>
+        <p id="batt-out" class="mono">--</p>
+        <p class="note">Requiere el divisor (P1.00) encendido. Pack = pin × la relación del divisor (parámetro de Sensores).</p>
+
+        <h3>RTC (DS3231)</h3>
+        <div class="row">
+            <button id="rtc-read" type="button">Leer hora</button>
+            <button id="rtc-set" type="button">Programar con la hora de este equipo</button>
+        </div>
+        <p id="rtc-out" class="mono">--</p>
+
+        <h3>IMU (LSM6DS3)</h3>
+        <div class="row"><button id="imu-read" type="button">Leer</button></div>
+        <p id="imu-out" class="mono">--</p>
+
+        <h3>OLED (SSD1306)</h3>
+        <div class="row">
+            <button id="oled-test" type="button">Pantalla de prueba</button>
+            <button id="oled-fill" type="button">Todos los píxeles</button>
+            <button id="oled-off" type="button">Apagar</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+            <input id="oled-txt" type="text" maxlength="60" placeholder="Texto (| = nueva línea)" aria-label="Texto para el OLED">
+            <button id="oled-show" type="button">Mostrar</button>
+        </div>
+    </section>
+
+    <!-- microSD -->
+    <section class="card" id="c-sd" aria-labelledby="h-sd">
+        <h2 id="h-sd">microSD (SPI1) <span id="sd-est" class="badge est">--</span></h2>
+        <p class="note">Con VCC encendido. Cada prueba inicializa, monta, trabaja, desmonta y suspende el SPI: entre pruebas se puede cortar VCC o sacar la tarjeta.</p>
+        <div class="row">
+            <button id="sd-info" type="button">Información</button>
+            <button id="sd-list" type="button">Listar</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+            <label>Escribir y releer <input id="sd-kb" type="number" min="1" max="4096" step="1" value="256" aria-label="KiB de la prueba"> KiB</label>
+            <button id="sd-test" type="button">Probar</button>
+        </div>
+        <div class="row" style="margin-top:6px">
+            <label>.BIN real de <input id="sd-secs" type="number" min="1" max="600" step="1" value="10" aria-label="Segundos del .BIN"> s</label>
+            <button id="sd-bin" type="button">Grabar .BIN</button>
+        </div>
+        <p class="note">El .BIN usa el formato de producción (sd_format.h) con las señales del SAADC a 250 Hz: se abre con python/read_holter.py.</p>
+        <p id="sd-out" class="mono">--</p>
+        <table class="files"><tbody id="sd-files"></tbody></table>
+        <div id="sd-ind" class="chips"></div>
+    </section>
+
+    <!-- Señales analógicas -->
+    <section class="card wide" id="c-sen" aria-labelledby="h-sen">
+        <h2 id="h-sen">Señales analógicas (SAADC) <span id="sen-est" class="badge est">--</span></h2>
+        <div class="row">
+            <label><input id="sen-ecg" type="checkbox" checked> ECG (AIN7, P0.31)</label>
+            <label><input id="sen-pdc" type="checkbox" checked> Presión DC (AIN0, P0.02)</label>
+            <label><input id="sen-pac" type="checkbox" checked> Presión AC (AIN5, P0.29)</label>
+            <label>Muestreo
+                <select id="sen-fs">
+                    <option value="50">50 Hz</option><option value="100">100 Hz</option>
+                    <option value="250" selected>250 Hz</option><option value="500">500 Hz</option>
+                </select>
+            </label>
+            <button id="sen-start" type="button">Iniciar</button>
+            <button id="sen-stop" type="button">Detener</button>
+            <button id="sen-csv" type="button">Descargar CSV</button>
+        </div>
+        <div class="leads">
+            <span class="btn-pressed"><span id="lo-mas" class="dot"></span> LO+ (P1.13)</span>
+            <span class="btn-pressed"><span id="lo-menos" class="dot"></span> LO− (P1.15)</span>
+            <span>ECG <b id="sen-ecg-mv" class="big">--</b></span>
+            <span>DC <b id="sen-pdc-mv" class="big">--</b> → <b id="sen-mmhg" class="big">--</b></span>
+            <span>AC <b id="sen-pac-mv" class="big">--</b></span>
+            <button id="prs-cero" type="button" title="El cero de presión pasa a ser la media DC actual (manguito abierto, a presión atmosférica)">Cero de presión</button>
+        </div>
+        <div id="sen-ind" class="chips"></div>
+        <div class="plots">
+            <div><div class="plot-t">ECG (mV en el pin)</div><canvas id="plot-ecg" width="900" height="140"></canvas></div>
+            <div><div class="plot-t">Presión DC (mmHg)</div><canvas id="plot-pdc" width="900" height="110"></canvas></div>
+            <div><div class="plot-t">Presión AC (mV)</div><canvas id="plot-pac" width="900" height="110"></canvas></div>
+        </div>
+        <h3>Sensores</h3>
+        <div class="params" data-grupo="3"></div>
+    </section>
+
+    <!-- ECG: cadena de filtros y detector de onda R de producción -->
+    <section class="card wide" id="c-ecg" aria-labelledby="h-ecg">
+        <h2 id="h-ecg">ECG (análisis de producción) <span id="ecg-est" class="badge est">--</span></h2>
+        <p class="note">Corre en el Holter, sobre el ECG muestreado a 250 Hz, con los mismos filtros y el mismo detector de onda R que el firmware de monitoreo
+            (misma onda R en la misma muestra y misma FC que <code>ecg_analysis.c</code>). El gráfico es la rama de telemetría (0,5–40 Hz) con las ondas R marcadas.</p>
+        <div class="row">
+            <button id="ecg-start" type="button">Iniciar ECG (250 Hz)</button>
+            <button id="ecg-stop" type="button">Detener</button>
+        </div>
+        <div class="leads">
+            <span class="btn-pressed"><span id="ecg-lo-mas" class="dot"></span> LO+</span>
+            <span class="btn-pressed"><span id="ecg-lo-menos" class="dot"></span> LO−</span>
+            <span>FC <b id="ecg-fc" class="big">--</b></span>
+            <span>Latidos <b id="ecg-lat" class="big">--</b></span>
+            <span>R-R <b id="ecg-rr" class="big">--</b></span>
+            <span>QRS/ruido <b id="ecg-snr" class="big">--</b></span>
+            <span>Amplitud <b id="ecg-amp" class="big">--</b></span>
+        </div>
+        <div id="ecg-ind" class="chips"></div>
+        <div class="plots">
+            <div><div class="plot-t">ECG filtrado 0,5–40 Hz (mV en el pin; ondas R en rojo)</div><canvas id="plot-ecgf" width="900" height="170"></canvas></div>
+        </div>
+    </section>
+
+    <!-- Parámetros: presets -->
+    <section class="card" id="c-params" aria-labelledby="h-params">
+        <h2 id="h-params">Parámetros</h2>
+        <p class="note">Viven en la RAM del Holter: al reiniciarlo vuelven a los valores de producción. Los presets se guardan en este equipo.</p>
+        <div class="row">
+            <button id="p-defaults" type="button">Valores de producción</button>
+            <button id="p-save" type="button">Guardar preset…</button>
+            <label class="row"><button id="p-load-btn" type="button">Cargar preset…</button>
+                <input id="p-load" type="file" accept="application/json,.json" class="hidden"></label>
+            <button id="p-reload" type="button">Releer del Holter</button>
+        </div>
+        <h3>Para llevar a producción (app_config.h)</h3>
+        <textarea id="p-cfg" class="cfg" readonly aria-label="Bloque para app_config.h"></textarea>
+    </section>
+
+    <!-- Etapas siguientes -->
+    <section class="card" id="c-next" aria-labelledby="h-next">
+        <h2 id="h-next">Etapas de las fases siguientes</h2>
+        <ul class="phases">
+            <li>Presión: lazos (PI de producción y PID), ciclo guiado, COMP (corte por hardware) e indicadores de falla</li>
+        </ul>
+        <div id="unknown" class="chips"></div>
+    </section>
+
+    <!-- Consola -->
+    <section class="card wide" id="c-log" aria-labelledby="h-log">
+        <h2 id="h-log">Consola</h2>
+        <div class="log-tools">
+            <label>Mostrar
+                <select id="log-level">
+                    <option value="4">todo</option>
+                    <option value="3" selected>info y más</option>
+                    <option value="2">avisos y errores</option>
+                    <option value="1">solo errores</option>
+                </select>
+            </label>
+            <label><input id="log-follow" type="checkbox" checked> Seguir el final</label>
+            <button id="log-clear" type="button">Limpiar</button>
+            <button id="log-save" type="button">Descargar .txt</button>
+        </div>
+        <div id="log" class="log" role="log" aria-live="off"></div>
+    </section>
+</main>
+
+<script src="/banco_proto.js"></script>
+<script src="/banco.js"></script>
+</body>
+</html>

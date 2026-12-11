@@ -1,0 +1,19 @@
+/*
+ * usb_console.overlay - Holter IEE2913 - Grupo 2
+ *
+ * Consola/logs por USB nativo (CDC-ACM), mismo cable que alimenta la placa.
+ *
+ * En Zephyr 4.x el board promicro_nrf52840 ya define board_cdc_acm_uart
+ * (boards/common/usb/cdc_acm_serial.dtsi) como zephyr,console y
+ * zephyr,shell-uart, y su Kconfig activa la pila USB (USB_DEVICE_STACK_NEXT)
+ * con inicializacion en el arranque. Por eso NO se define un segundo nodo
+ * cdc-acm ni se usa la pila legacy (USB_DEVICE_STACK): tener ambas provoca
+ * "multiple definition of __device_dts_ord_*" al enlazar.
+ *
+ * Solo para el board promicro_nrf52840. Con nrf52840dk_nrf52840 no hace falta: su overlay
+ * define el nodo cdc-acm y la consola sale por USB igual.
+ */
+
+&usbd {
+	status = "okay";
+};

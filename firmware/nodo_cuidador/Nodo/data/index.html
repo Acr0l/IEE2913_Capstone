@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monitor del Cuidador — Holter IEE2913</title>
+<script>try { var t = localStorage.getItem('holter-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="app">
+
+    <!-- Barra superior: equipo, sesión, hora, enlace -->
+    <header class="topbar">
+        <div class="brand">
+            <svg class="brand-mark" viewBox="0 0 26 26" aria-hidden="true"><rect x="0.5" y="0.5" width="25" height="25" rx="6" fill="#0b131a" stroke="#2a3e4e"/><polyline points="3,15 9,15 11,11 13,20 15,5 17,15 23,15" fill="none" stroke="#3ee87f" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+            <div>
+                <h1>Holter · Monitor del cuidador</h1>
+                <p id="hdr-session" class="hdr-session">Sin monitoreo en curso</p>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <span id="hdr-clock" class="hdr-clock" aria-label="Hora de este equipo">--:--:--</span>
+            <span id="conn-badge" class="badge badge-off">Sin conexión</span>
+            <button id="theme-btn" type="button" class="btn-secondary btn-small theme-btn" title="Tema: automático, día o noche" aria-label="Cambiar tema">Auto</button>
+            <button id="tech-open-btn" type="button" class="btn-secondary btn-small">Modo técnico</button>
+        </div>
+    </header>
+
+    <!-- Barra de alarmas: roja = fisiológica, ámbar = técnica -->
+    <div class="alarm-zone">
+        <div id="alarm-banner" class="alarm-banner hidden" role="alert">
+            <span class="alarm-tag" id="alarm-tag">ALARMA</span>
+            <span id="alarm-text" class="alarm-text"></span>
+            <button id="alarm-ack-btn" type="button">Confirmar</button>
+        </div>
+        <p id="ack-status" class="status hidden" aria-live="polite"></p>
+        <p id="alarm-confirmed" class="alarm-confirmed hidden" role="status" aria-live="polite"></p>
+    </div>
+
+    <!-- ===================== Monitor en vivo ===================== -->
+    <main class="monitor" aria-label="Monitor en vivo">
+
+        <section class="wave-panel" aria-label="ECG en vivo">
+            <div class="wave-head">
+                <span class="wave-label">ECG</span>
+                <span class="wave-sub">en vivo · 0,5–40 Hz (filtro del Holter) · amplitud automática</span>
+            </div>
+            <div class="chart-wrap">
+                <canvas id="ecg-canvas"></canvas>
+                <p id="chart-msg" class="chart-msg hidden" aria-live="polite"></p>
+            </div>
+        </section>
+
+        <aside class="params">
+            <!-- FC -->
+            <section class="tile tile-hr" aria-label="Frecuencia cardíaca">
+                <div class="tile-head"><span class="tile-name">FC</span><span class="tile-unit">lpm</span></div>
+                <div class="tile-body">
+                    <span id="v-hr" class="big">--</span>
+                    <span id="hr-limits" class="limits" title="Límites de alarma (último enviado)"></span>
+                </div>
+            </section>
+
+            <!-- PANI -->
+            <section class="tile tile-bp" aria-label="Presión arterial no invasiva">
+                <div class="tile-head"><span class="tile-name">PANI</span><span class="tile-unit">mmHg</span></div>
+                <div class="tile-body">
+                    <span class="bp-main"><span id="v-sbp" class="big">--</span><span class="slash">/</span><span id="v-dbp" class="big">--</span></span>
+                    <span class="bp-map">(<span id="v-map">--</span>)</span>
+                    <span id="bp-limits" class="limits" title="Límites de alarma (último enviado)"></span>
+                </div>
+                <p id="nibp-note" class="vitals-note hidden" role="status" aria-live="polite"></p>
+            </section>
+
+            <!-- Equipo -->
+            <section class="tile tile-dev" aria-label="Estado del equipo">
+                <div class="tile-head"><span class="tile-name">Equipo</span>
+                    <span class="batt"><span class="batt-shell"><span id="batt-bar" class="batt-bar"></span></span><span id="v-batt">--</span> %</span>
+                </div>
+                <div class="status-icons">
+                    <span id="ic-electrode" class="icon na">Electrodos</span>
+                    <span id="ic-pump" class="icon na">Bomba</span>
+                    <span id="ic-valve" class="icon na">Válvula</span>
+                    <span id="ic-fault" class="icon na">Falla</span>
+                    <span id="ic-sd" class="icon na">SD</span>
+                </div>
+            </section>
+
+            <!-- Control de sesión -->
+            <section class="tile tile-session" aria-label="Monitoreo">
+                <div class="session-row">
+                    <button id="session-start-btn" type="button">Iniciar monitoreo</button>
+                    <button id="session-stop-btn" type="button" class="btn-secondary">Detener</button>
+                </div>
+                <p id="session-status" class="status hidden" role="status" aria-live="polite"></p>
+                <p id="interrupted-notice" class="notice hidden" role="alert">
+                    El Holter se reinició y detuvo el monitoreo. Inícielo de nuevo.
+                    <span id="interrupted-cause" class="notice-cause"></span>
+                </p>
+                <p id="hist-status" class="hist-status" role="status" aria-live="polite"></p>
+            </section>
+        </aside>
+    </main>
+
+    <!-- ===================== Registro completo de la sesión (data/record.js) ===================== -->
+    <section id="registro" class="registro" aria-labelledby="reg-title">
+        <header class="reg-top">
+            <h2 id="reg-title">Registro de la sesión</h2>
+            <select id="hist-session" aria-label="Sesión"></select>
+            <div class="reg-sync">
+                <span class="sync-chip" title="Presión y eventos: se copian primero">
+                    <span class="chip-name">Presión</span>
+                    <span class="meter"><span id="sync-prs-bar" class="meter-bar prs"></span></span>
+                    <span id="sync-prs-txt" class="chip-val">--</span>
+                </span>
+                <span class="sync-chip" title="ECG crudo: se copia en orden, de la primera trama que falte hacia adelante">
+                    <span class="chip-name">ECG</span>
+                    <span class="meter"><span id="sync-ecg-bar" class="meter-bar ecg"></span></span>
+                    <span id="sync-ecg-txt" class="chip-val">--</span>
+                </span>
+                <span id="hist-sync" class="hist-sync"></span>
+            </div>
+            <div class="reg-actions">
+                <button id="hist-export-btn" type="button" class="btn-secondary btn-small">Exportar .BIN</button>
+                <button id="hist-delete-btn" type="button" class="btn-secondary btn-small">Borrar de este equipo</button>
+            </div>
+        </header>
+        <p id="hist-empty" class="reg-empty hidden"></p>
+
+        <!-- Presión completa -->
+        <section class="panel">
+            <div class="panel-head">
+                <h3>Presión de manga — todos los ciclos</h3>
+                <span id="prs-range" class="range-lbl"></span>
+            </div>
+            <div class="cv-wrap" style="height:44px"><canvas id="reg-prs-strip" aria-label="Ubicación de los ciclos en la sesión"></canvas></div>
+            <div class="toolbar" role="toolbar" aria-label="Navegación de la presión">
+                <button id="prs-prev" type="button" class="btn-secondary btn-small" title="Ciclo anterior">◀ Ciclo</button>
+                <button id="prs-next" type="button" class="btn-secondary btn-small" title="Ciclo siguiente">Ciclo ▶</button>
+                <span class="sep"></span>
+                <button id="prs-zoom-out" type="button" class="btn-secondary btn-small" title="Alejar">−</button>
+                <button id="prs-zoom-in" type="button" class="btn-secondary btn-small" title="Acercar">+</button>
+                <button id="prs-fit" type="button" class="btn-secondary btn-small">Todos</button>
+                <button id="prs-last" type="button" class="btn-secondary btn-small">Último</button>
+                <label class="chk"><input type="checkbox" id="prs-osc" checked> Oscilaciones</label>
+                <span class="tb-hint">Arrastre para moverse · Ctrl + rueda: zoom · ← →</span>
+            </div>
+            <div class="cv-wrap" style="height:280px"><canvas id="reg-prs" tabindex="0" aria-label="Presión de manga de todos los ciclos, con los tiempos entre ciclos comprimidos"></canvas></div>
+            <div class="rate-head">
+                <span class="rate-title">Pendiente de la presión (mmHg/s)</span>
+                <span class="legend"><span class="lg lg-infl">inflado</span><span class="lg lg-defl">desinflado</span><span class="lg lg-target">meta 3 ± 0,5</span></span>
+                <span class="tb-hint">regresión de 2 s, igual que el control del Holter</span>
+            </div>
+            <div class="cv-wrap" style="height:170px"><canvas id="reg-prs-rate" aria-label="Pendiente de la presión de manga: tasa de inflado y de desinflado de cada ciclo"></canvas></div>
+            <div class="cycle-info-row">
+                <p id="hist-cycle-info" class="hist-cycle-info"></p>
+                <button id="prs-to-ecg" type="button" class="btn-secondary btn-small hidden">Ver ECG de este ciclo</button>
+            </div>
+            <div class="table-wrap">
+                <table id="hist-nibp-table">
+                    <thead><tr><th>Hora</th><th>Holter PAS/PAD (PAM)</th><th>Local</th><th>Máx.</th><th>Desinflado</th><th>Inflado</th><th>Estabilidad del desinflado</th><th></th></tr></thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- ECG completo -->
+        <section class="panel">
+            <div class="panel-head">
+                <h3>ECG — registro completo</h3>
+                <span id="hist-ecg-time" class="range-lbl"></span>
+            </div>
+            <div class="cv-wrap" style="height:64px"><canvas id="reg-ecg-nav" aria-label="Navegador de la sesión: arrastre para elegir el tramo del ECG"></canvas></div>
+            <div class="toolbar" role="toolbar" aria-label="Navegación del ECG">
+                <button id="ecg-first" type="button" class="btn-secondary btn-small" title="Inicio del registro">⏮</button>
+                <button id="ecg-back-big" type="button" class="btn-secondary btn-small" title="1 min antes">−1 min</button>
+                <button id="hist-ecg-prev" type="button" class="btn-secondary btn-small" title="Una ventana antes">◀</button>
+                <button id="hist-ecg-next" type="button" class="btn-secondary btn-small" title="Una ventana después">▶</button>
+                <button id="ecg-fwd-big" type="button" class="btn-secondary btn-small" title="1 min después">+1 min</button>
+                <button id="ecg-last" type="button" class="btn-secondary btn-small" title="Lo último copiado">⏭</button>
+                <span class="sep"></span>
+                <button id="ecg-prev-ev" type="button" class="btn-secondary btn-small" title="Evento anterior (alarma o ciclo de presión)">◀ Evento</button>
+                <button id="ecg-next-ev" type="button" class="btn-secondary btn-small" title="Evento siguiente">Evento ▶</button>
+                <span class="sep"></span>
+                <label class="sel">Ventana
+                    <select id="ecg-win">
+                        <option value="5">5 s</option>
+                        <option value="10" selected>10 s</option>
+                        <option value="30">30 s</option>
+                        <option value="60">1 min</option>
+                        <option value="120">2 min</option>
+                        <option value="300">5 min</option>
+                    </select>
+                </label>
+                <label class="sel">Amplitud
+                    <select id="ecg-gain">
+                        <option value="0.5">½×</option>
+                        <option value="1" selected>1×</option>
+                        <option value="2">2×</option>
+                    </select>
+                </label>
+                <label class="sel">Señal
+                    <select id="ecg-mode" title="Filtro de visualización (no cambia la detección de latidos)">
+                        <option value="filt" selected>0,5–40 Hz + notch 50 Hz</option>
+                        <option value="bp">0,5–40 Hz sin notch</option>
+                        <option value="raw">Cruda</option>
+                    </select>
+                </label>
+                <label class="sel">Ir a <input id="ecg-goto" type="time" step="1"></label>
+            </div>
+            <div id="ecg-wrap" class="cv-wrap" style="height:180px"><canvas id="hist-ecg-canvas" tabindex="0" aria-label="ECG del tramo elegido. Arrastre para moverse en el tiempo."></canvas></div>
+            <p class="hint-line"><span>Arrastre el trazo o el navegador para moverse · ← → una ventana · Re Pág / Av Pág 1 min · la ventana es el zoom (5 s a 5 min) · </span><span id="ecg-hint">filtro 0,5–40 Hz + notch de 50 Hz, de fase cero. ● latidos detectados aquí (navegador) · ▼ latidos del detector del Holter (réplica exacta; naranjo si no coincide con su marca en la SD).</span></p>
+        </section>
+
+        <!-- Eventos -->
+        <section class="panel">
+            <div class="panel-head"><h3>Eventos registrados</h3></div>
+            <ul id="hist-events" class="events-list"></ul>
+        </section>
+    </section>
+
+    <footer class="legal">Nodo Cuidador — IEE2913. Uso educativo, no reemplaza monitoreo clínico certificado.</footer>
+</div>
+
+<!-- Confirmación de "Detener" -->
+<dialog id="stop-dialog" aria-labelledby="stop-title">
+    <h3 id="stop-title">¿Detener el monitoreo?</h3>
+    <p class="dialog-text">Se cerrará el registro y el Holter pasará a reposo.</p>
+    <p id="stop-hist-warn" class="notice hidden"></p>
+    <div id="stop-pin-row" class="field hidden">
+        <label for="stop-pin">PIN de acceso</label>
+        <input type="password" id="stop-pin" placeholder="PIN" inputmode="numeric" autocomplete="off">
+        <p id="stop-error" class="error hidden" role="alert"></p>
+    </div>
+    <div class="dialog-actions">
+        <button id="stop-cancel-btn" type="button" class="btn-secondary">Cancelar</button>
+        <button id="stop-confirm-btn" type="button" class="btn-danger">Detener</button>
+    </div>
+</dialog>
+
+<!-- Modo Técnico: primero el PIN; los umbrales de alarma y los parámetros de presión solo aparecen tras validarlo -->
+<dialog id="tech-dialog" aria-labelledby="tech-title">
+    <div class="dialog-head">
+        <h3 id="tech-title">Modo técnico</h3>
+        <button id="tech-close-btn" type="button" class="btn-secondary btn-small" aria-label="Cerrar">✕</button>
+    </div>
+
+    <form id="tech-pin-form" autocomplete="off">
+        <label for="tech-pin">PIN de acceso</label>
+        <div class="row">
+            <input type="password" id="tech-pin" placeholder="PIN" inputmode="numeric" autocomplete="off">
+            <button id="tech-unlock-btn" type="submit">Desbloquear</button>
+        </div>
+        <p id="tech-error" class="error hidden" role="alert"></p>
+    </form>
+
+    <div id="tech-panel" class="hidden">
+        <div class="field">
+            <label id="alarm-label">Alarma o parámetro</label>
+            <div class="select">
+                <button id="alarm-btn" type="button" class="select-btn" aria-haspopup="listbox"
+                        aria-expanded="false" aria-labelledby="alarm-label alarm-btn">Seleccionar alarma o parámetro</button>
+                <ul id="alarm-list" class="select-list hidden" role="listbox" tabindex="-1"
+                    aria-labelledby="alarm-label"></ul>
+            </div>
+        </div>
+
+        <div class="field">
+            <label for="thr-value" id="thr-label">Valor</label>
+            <div class="row">
+                <input type="text" id="thr-value" inputmode="numeric" autocomplete="off" disabled
+                       aria-describedby="thr-hint thr-error">
+                <span id="thr-hint" class="hint">Seleccione una alarma o un parámetro</span>
+            </div>
+            <p id="thr-error" class="error hidden" role="alert"></p>
+        </div>
+
+        <button id="thr-submit-btn" type="button" disabled>Guardar</button>
+        <p id="thr-status" class="status hidden" aria-live="polite"></p>
+
+        <div class="field sd-erase">
+            <label>MicroSD del Holter</label>
+            <p class="hint">Borra todos los registros (.BIN) de la tarjeta para dejarla libre antes de monitorear.
+               Solo con el monitoreo detenido. No se puede deshacer; lo ya copiado a este equipo no se borra.</p>
+            <button id="sd-erase-btn" type="button" class="btn-danger">Borrar registros de la microSD</button>
+            <p id="sd-erase-status" class="status hidden" role="status" aria-live="polite"></p>
+        </div>
+    </div>
+</dialog>
+
+<script src="/holter_db.js"></script>
+<script src="/app.js"></script>
+<script src="/record.js"></script>
+</body>
+</html>

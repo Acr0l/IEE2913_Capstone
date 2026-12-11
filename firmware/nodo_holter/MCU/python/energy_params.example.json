@@ -1,0 +1,13 @@
+{
+  "_nota": "Plantilla. Reemplazar los null por valores MEDIDOS. Solo la valvula viene del plan (3,09 V, 126 mA); verificar igual.",
+  "ciclos_dia": 40,
+  "ciclo_s": 60,
+  "bateria_wh": null,
+  "bloques": [
+    {"nombre": "Valvula (3,09 V, presurizada)", "v": 3.09, "i_a": 0.126, "t_s": "ciclo", "eventos_dia": "ciclos"},
+    {"nombre": "Bomba (con manga conectada)", "v": 6.0, "i_a": null, "t_s": null, "eventos_dia": "ciclos"},
+    {"nombre": "Sensor de presion + acondicionamiento (siempre energizado)", "v": 3.3, "i_a": null, "permanente": true},
+    {"nombre": "MCU + BLE + ECG (dominio VCC)", "v": 3.3, "i_a": null, "permanente": true},
+    {"nombre": "microSD (escritura)", "v": 3.3, "i_a": null, "permanente": true}
+  ]
+}

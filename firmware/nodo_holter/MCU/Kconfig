@@ -1,0 +1,101 @@
+mainmenu "Holter IEE2913 - Configuración"
+
+config HOLTER_ENABLE_NIBP
+	bool "Habilitar la sección de PRESIÓN (NIBP: bomba, válvula, riel de actuadores)"
+	default y
+	help
+	  ACTIVA por defecto (producción). El devicetree (holter_common.dtsi) ya declara &pwm0
+	  (bomba P1.11), &pwm2 (válvula P0.10) y el nodo nibp_rail_en (P0.09); no hace falta ningún overlay
+	  ni fragmento extra.
+	  Con "y": nibp_hw.c lleva el riel de actuadores, la bomba y la válvula a BAJO al inicio de
+	  main() y maneja el riel (ON antes de inflar, OFF al terminar o ante un abort); se crea el
+	  hilo NIBP, el SAADC agrega los canales de presión durante cada ciclo y el watchdog exige el
+	  checkpoint NIBP.
+	  Con "n" (SOLO para bring-up sin el hardware de presión; poner CONFIG_HOLTER_ENABLE_NIBP=n):
+	    - nibp_control.c y nibp_hw.c compilan solo un stub: NO se crea el hilo NIBP.
+	    - P1.11, P0.10 y P0.09 quedan DESCONECTADOS por unused_pins.c.
+	    - El SAADC muestrea solo ECG y el watchdog NO exige el checkpoint NIBP.
+
+config HOLTER_ENABLE_SD
+	bool "Habilitar el almacenamiento en microSD (SPI + FAT)"
+	default y
+	help
+	  ACTIVO por defecto (producción): un archivo por sesión (YYMMDDnn.BIN, formato en sd_format.h) en
+	  una tarjeta FAT12/16/32 ya formateada (el firmware no formatea). La SD cuelga del VCC conmutado:
+	  se monta al iniciar el monitoreo y se desmonta al detenerlo. El SPI (&spi1) y la partición de
+	  disco ya están en holter_common.dtsi y prj.conf; tampoco hace falta ningún overlay extra.
+	  Con "n" (SOLO para bring-up sin tarjeta):
+	    - storage_sd.c compila solo un stub: NO se crea el hilo de almacenamiento, NO se monta ni
+	      se toca el sistema de archivos.
+	    - Los productores (ECG, NIBP, alarmas) llaman a storage_put_*(), que descartan el ítem y
+	      devuelven 0.
+	    - P0.17 / P0.20 / P0.22 / P0.24 quedan DESCONECTADOS por unused_pins.c.
+	    - El watchdog NO exige el checkpoint del hilo de almacenamiento.
+
+config HOLTER_DIAG
+	bool "Diagnóstico por puerto serial (diag.c) para pruebas de señal, memoria, CPU y BLE"
+	default n
+	help
+	  Herramienta de PRUEBA, no para sesiones reales. Con "y" vuelca por printk (USB CDC / UART de
+	  la consola) líneas CSV: ECG crudo (D) y filtrado (F), estadística por segundo (S, con el nivel
+	  de 50 y 100 Hz), picos R (B), detector (P), hora (T), tiempos y cuellos de botella (C), enlace
+	  BLE (L, X), memoria (M, Q), hilos (K), estado (G) y eventos (E, incluido todo LOG_*).
+	  Ver diag.h. Con "n" no se compila nada y los ganchos son macros vacías.
+	  Activar con el fragmento diag.conf (fija CONFIG_LOG_PRINTK=n y desactiva el log por UART).
+
+config HOLTER_TEST_BATT_FIXED_100
+	bool "PRUEBA: batería fija en 100 % (no lee el ADS1115)"
+	default n
+	help
+	  Herramienta de PRUEBA para el banco (fuente sin divisor, ADS1115 ausente o sin pack): cada
+	  lectura de batería devuelve BATTERY_FULL_PACK_V (8.4 V, 100 %) sin encender P1.00 ni tocar el
+	  bus I2C del ADS1115. El resto (telemetría, SD, alarma 0x11, Apagado Seguro, chequeo antes de
+	  inflar) funciona igual con ese valor, así que NUNCA hay alarma de batería ni Apagado Seguro.
+	  NO usar en un equipo con paciente. Activar con el fragmento test_batt100.conf.
+
+config HOLTER_TEST
+	bool "BUILD DE PRUEBA: instrumentación para la validación cuantitativa (NO para pacientes)"
+	default n
+	help
+	  Solo para la sesión de validación de PROTOCOLO_VALIDACION.md. Se activa con el fragmento
+	  holter_test.conf (que además enciende THREAD_MONITOR, THREAD_STACK_INFO, INIT_STACKS y
+	  SYS_HEAP_RUNTIME_STATS, que la medición de RAM necesita). Con "y":
+	    - test_instr.c graba en el .BIN, cada 10 s, la latencia de escritura de la SD y la RAM
+	      ocupada (evento SDF_EVT_TEST, sd_format.h), y la marca de build de prueba;
+	    - el planificador de presión usa un periodo fijo de HOLTER_TEST_NIBP_PERIOD_S (330 s) desde
+	      el inicio (mediciones a los 1:00, 5:30 y 11:00), no reintenta lecturas inválidas y reintenta
+	      una vez, a los 30 s, un ciclo omitido por una falla pasajera;
+	    - el OLED muestra "MODO PRUEBA".
+	  Con "n" (producción) no queda nada de esto en el firmware.
+
+config HOLTER_BANCO
+	bool "FIRMWARE DE BANCO: pruebas de hardware por etapas desde el dashboard del Nodo (NO para pacientes)"
+	default n
+	help
+	  Firmware distinto del de monitoreo, para probar el hardware etapa por etapa (banco/BANCO.md). Se activa
+	  con el fragmento banco.conf y se compila en su propia carpeta (build_banco). Con "y" CMakeLists.txt
+	  compila MCU/banco/ más la capa de hardware reutilizable (vcc.c, i2c_bus.c, unused_pins.c...) y NADA de
+	  la sesión, alarmas, planificador ni Apagado Seguro. Se anuncia como "Holter-BANCO" con su propio
+	  servicio BLE y su propia dirección: el Nodo de producción no lo ve. Cada dominio de alimentación y
+	  cada etapa se enciende a mano; una falla detectada es solo un indicador.
+	  Con "n" (producción) no se compila nada de MCU/banco/.
+
+if HOLTER_DIAG
+
+config HOLTER_DIAG_ECG_FILTERED
+	bool "Incluir la señal filtrada por el firmware (líneas F)"
+	default y
+	help
+	  Agrega ~2 KB/s de líneas F para comparar el filtro del firmware con el de Python.
+
+config HOLTER_DIAG_ISR_STACK
+	bool "Medir la pila de interrupciones libre (requiere CONFIG_INIT_STACKS)"
+	default y
+
+config HOLTER_DIAG_BT_POOLS
+	bool "Informar los pools de net_buf del BLE (requiere CONFIG_NET_BUF_POOL_USAGE)"
+	default y
+
+endif # HOLTER_DIAG
+
+source "Kconfig.zephyr"

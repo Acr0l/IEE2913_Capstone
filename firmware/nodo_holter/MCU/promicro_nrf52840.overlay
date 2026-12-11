@@ -1,0 +1,28 @@
+/*
+ * promicro_nrf52840.overlay - Holter IEE2913 - Grupo 2
+ *
+ * Overlay del build target promicro_nrf52840/nrf52840/uf2 ("Pro Micro nRF52840" / "SuperMini
+ * nRF52840", clon de Nice!Nano). Es el target para el hardware real: reconoce el bootloader UF2
+ * de Adafruit preinstalado y reserva su región de flash, así que se flashea por USB + RST
+ * (arrastrar y soltar) SIN programador SWD. Ver README_PROGRAMACION.md.
+ *
+ * Todo lo común (periféricos, pines y GPIO del proyecto; mapa de pines) está en
+ * holter_common.dtsi. Este archivo solo agrega lo propio de este board.
+ */
+
+#include "holter_common.dtsi"
+
+/* El board deja habilitados dos periféricos cuyos pines el proyecto usa para otra cosa; se
+ * deshabilitan para que sus drivers no reclamen los pines desde el arranque:
+ *   - &uart0 usa P0.09 / P0.10, que son la habilitación del riel de actuadores y la válvula
+ *     (sección de presión, ver holter_common.dtsi). La consola y los logs salen por el USB
+ *     CDC-ACM del board (board_cdc_acm_uart, ver usb_console.overlay), no por uart0.
+ *   - &spi2 usa P1.01 / P1.02 / P1.07: en la PCB, P1.01 y P1.02 son SW1 y SW2 de la interfaz
+ *     (ui_oled.c, aux_io.c) y P1.07 queda sin uso (unused_pins.c). */
+&uart0 {
+	status = "disabled";
+};
+
+&spi2 {
+	status = "disabled";
+};
