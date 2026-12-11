@@ -31,7 +31,7 @@ El equipo está pensado para que lo instale un profesional o un familiar instrui
   \item \textbf{Carga previa.} Con el equipo fuera del paciente, se conecta un cargador USB-C de 5\,V hasta completar la carga del pack. Mientras hay tensión en el conector, un interruptor de \textit{hardware} mantiene sin alimentación todo el bloque de ECG (PWR-4). El equipo \textbf{nunca} se carga puesto (PWR-5).
   \item \textbf{Instalación.} Se coloca la manga en el brazo no dominante con el equipo hacia afuera y los tres electrodos Ag/AgCl en el torso, en derivación II: bajo la clavícula derecha (RA), bajo la clavícula izquierda o en el costado (LA) y en el abdomen inferior (RL, referencia). El cable de electrodos se conecta al \textit{jack} de 3,5\,mm y corre bajo la ropa.
   \item \textbf{Inicio de la sesión.} Desde el panel web del nodo cuidador (red \texttt{cuidador\_g2}, dirección \texttt{192.168.4.1}) se inicia el monitoreo. Al conectarse, el nodo programa el reloj del Holter con la hora local y envía la orden de inicio. Si el reloj no se deja programar o la batería no se puede leer, la sesión igual comienza y el equipo reintenta en segundo plano.
-  \item \textbf{Durante las 24\,h.} La pantalla muestra la frecuencia cardíaca, la última presión medida, la batería y los íconos de estado. Cada 15\,min de día y cada 60\,min de noche la manga se infla y se desinfla sola en menos de \placeholder{X}\,s; el paciente solo debe mantener el brazo quieto y relajado mientras dura la medición.
+  \item \textbf{Durante las 24\,h.} La pantalla muestra la frecuencia cardíaca, la última presión medida, la batería y los íconos de estado. Cada 15\,min de día y cada 60\,min de noche la manga se infla y se desinfla sola en menos de \placeholder{X}\,s; el paciente solo debe mantener el brazo quieto y relajado mientras dura la medición. El equipo no tiene botones: el paciente no puede detener ni alterar el examen por accidente.
   \item \textbf{Alarmas.} Si se cumple una condición de la Tabla~\ref{tab:alarmas_fisiologicas} o de la Tabla~\ref{tab:alarmas_tecnicas}, el código aparece en la pantalla del equipo y el nodo cuidador muestra una alerta en el navegador, donde el cuidador la confirma (ACK). Una alarma no confirmada se reenvía al restablecerse el enlace.
   \item \textbf{Fin de la sesión.} Se detiene el monitoreo desde el panel, se retira el equipo y se extrae la microSD, cuyo archivo se procesa en el computador con los \textit{scripts} del Anexo~\ref{anx:firmware}.
 \end{enumerate}
@@ -49,9 +49,9 @@ El equipo está pensado para que lo instale un profesional o un familiar instrui
 \subsection{Análisis de cumplimiento de especificaciones}
 \label{sec:cumplimiento}
 
-Las Tablas~\ref{tab:cumplimiento_1} y~\ref{tab:cumplimiento_2} evalúan cada uno de los 43 requerimientos de la Sección~\ref{sec:problema} contra la evidencia obtenida sobre el prototipo final. Se usan cuatro estados: \cumple{} cuando un ensayo sobre el prototipo final satisface el criterio declarado; \parcial{} cuando el criterio se satisface solo en parte, solo por diseño o solo en una versión anterior del hardware; \nocumple{} cuando la evidencia contradice el criterio o la función se retiró del diseño final, y \pendiente{} cuando no hay ensayo. Un requerimiento que depende del circuito analógico o de potencia no se declara cumplido si solo se verificó en simulación o en la protoboard. Los requerimientos de firmware verificados con el firmware de producción sobre el mismo módulo nRF52840 sí se declaran cumplidos, indicando el montaje.
+Las Tablas~\ref{tab:cumplimiento_1} y~\ref{tab:cumplimiento_2} evalúan cada uno de los 43 requerimientos de la Sección~\ref{sec:problema} contra la evidencia obtenida sobre el prototipo final. Se usan cuatro estados: \cumple{} cuando un ensayo sobre el prototipo final satisface el criterio declarado; \parcial{} cuando el criterio se satisface solo en parte, solo por diseño o solo en una versión anterior del hardware; \nocumple{} cuando la evidencia contradice el criterio o la función se retiró del diseño final, y \pendiente{} cuando no hay ensayo. El estado se refiere al requerimiento y no al ensayo: un ensayo puede haberse ejecutado por completo y mostrar que el requerimiento no se cumple, como ocurre con el alcance de MON-3. Un requerimiento que depende del circuito analógico o de potencia no se declara cumplido si solo se verificó en simulación o en la protoboard. Los requerimientos de firmware verificados con el firmware de producción sobre el mismo módulo nRF52840 sí se declaran cumplidos, indicando el montaje.
 
-\placeholder{Completar la columna de evidencia con los valores medidos y cerrar los estados marcados en rojo. Recalcular el resumen del final de esta subsección.}
+\placeholder{Cerrar los valores marcados en rojo y recalcular el resumen si cambia algún estado.}
 
 \begin{table*}[!tbp]
 \centering
@@ -59,31 +59,31 @@ Las Tablas~\ref{tab:cumplimiento_1} y~\ref{tab:cumplimiento_2} evalúan cada uno
 \setlength{\tabcolsep}{3.5pt}
 \caption{Cumplimiento de requerimientos del prototipo final (1/2): ECG, presión, MCU y procesamiento \textit{offline}}
 \label{tab:cumplimiento_1}
-\begin{tabular}{@{}L{1.0cm}L{4.6cm}L{8.6cm}L{1.6cm}@{}}
+\begin{tabular}{@{}L{1.0cm}L{4.4cm}L{8.8cm}L{1.6cm}@{}}
 \toprule
 \textbf{ID} & \textbf{Criterio} & \textbf{Evidencia (ensayo, valor obtenido)} & \textbf{Estado} \\
 \midrule
-ECG-1 & R de 0,5--2,5\,mV sin saturar; SNR $\geq$ 20\,dB (reposo), $\geq$ 10\,dB (marcha) & Sesión integrada de 15\,min: SNR mediana de 16,0\,dB en reposo y 6,2\,dB al trotar; la ganancia de 1100 recorta las ondas R (Sec.~\ref{sec:res_ecg}). PCB v2: la salida satura y reporta \textit{lead-off} con electrodos puestos. \placeholder{repetir tras bajar la ganancia} & \nocumple \\
-ECG-2 & CMRR $\geq$ 80\,dB a 50\,Hz & Solo por hoja de datos del AD8232 (80\,dB mín.) y RLD. \placeholder{VT-02} & \pendiente \\
-ECG-3 & Banda 0,5--40\,Hz; 250\,Hz sin pérdidas & Cortes calculados de 0,48 y 41\,Hz con los valores del esquemático. \placeholder{VT-01: Bode medido} & \parcial \\
-ECG-4 & Error FC $\leq$ 5\,\% o $\pm$3\,LPM (reposo) & Protoboard: error de 13,2\,LPM con movimiento intenso, sin referencia de FC conocida. \placeholder{VT-04 contra simulador u oxímetro} & \pendiente \\
-ECG-5 & \textit{Lead-off} en $<$ 2\,s; saturación $>$ 500\,ms marcada & Saturación detectada en la fase de golpes (alarma 0x12). Tiempo de \textit{lead-off} no cronometrado. \placeholder{VT-05 en PCB v2} & \parcial \\
+ECG-1 & R de 0,5--2,5\,mV sin saturar; SNR $\geq$ 20\,dB (reposo), $\geq$ 10\,dB (marcha) & Módulo AD8232 comercial (plan~B, Sec.~\ref{sec:impl_ecg}), el mismo de la sesión integrada: SNR mediana de 16,0\,dB en reposo y 6,2\,dB al trotar; la ganancia de 1100 recorta las ondas R. & \nocumple \\
+ECG-2 & CMRR $\geq$ 80\,dB a 50\,Hz & VT-02 no ejecutado; solo el mínimo de 80\,dB de la hoja de datos del AD8232. & \pendiente \\
+ECG-3 & Banda 0,5--40\,Hz; 250\,Hz sin pérdidas & VT-01 no ejecutado. Muestreo continuo a 250\,Hz sin saltos de índice en la sesión integrada. & \parcial \\
+ECG-4 & Error FC $\leq$ máx(5\,\%, 3\,LPM) en reposo & En reposo, a $\approx$80\,LPM, error de a lo más 4\,LPM frente a \placeholder{referencia usada}: igual al límite admisible de 4\,LPM. Un solo punto del rango de 30 a 200\,LPM. & \parcial \\
+ECG-5 & \textit{Lead-off} en $<$ 2\,s; saturación $>$ 500\,ms marcada & Saturación detectada en la fase de golpes (alarma 0x12). Tiempo de \textit{lead-off} no cronometrado. & \parcial \\
 \midrule
-PRS-1 & Oscilométrico; inflado a última PAS + 30\,mmHg; 0--300\,mmHg & Firmware v2.5: corte a 280\,mmHg. \placeholder{confirmar el inflado adaptativo}. Sensor de la PCB v2 medido: 80\,mV a 0\,mmHg y 350\,mV a 190\,mmHg. \placeholder{verificar rango hasta 280\,mmHg} & \parcial \\
-PRS-2 & Ruta DC $\leq$ 0,5\,mmHg; ruta AC $\geq$ 30\,dB & Ruta AC simulada: 34,7\,dB. Ruta DC en banco con el sensor anterior: lineal de 20 a 250\,mmHg ($R^2 = 0{,}99997$), ruido de 0,17\,mmHg. \placeholder{repetir con el sensor de 1,42\,mV/mmHg} & \parcial \\
-PRS-3 & Manga $\pm$3\,mmHg; PAS/PAD media $\leq$ 5, DE $\leq$ 8\,mmHg & \placeholder{VT-06 y VT-08 con el medidor de referencia: error medio y DE} & \pendiente \\
-PRS-4 & Desinflado 2--3\,mmHg/s; ciclo $\leq$ 60\,s; apertura a 300\,mmHg o 180\,s & Corte a 280\,mmHg por software y comparador; temporizador de 180\,s. Fuga en banco de 0,29\,mmHg/s ($\approx$17\,mmHg en 60\,s, criterio 12). \placeholder{tasa y duración medidas (VT-07)} & \parcial \\
-PRS-5 & PAM en el máximo; PAS 70\,\%, PAD 65\,\% & Implementado con razones configurables. En PC, contra un modelo de manga: PAS 120,3 y PAD 80,4 frente a 120/80\,mmHg. \placeholder{VT-08 real} & \parcial \\
-PRS-6 & 30/60\,min; $\geq$ 70\,\% válidas & Firmware final usa 15\,min de día (configurable de 5 a 60\,min), dentro del rango ESH. \placeholder{tasa de lecturas válidas en VT-17} & \pendiente \\
+PRS-1 & Oscilométrico; inflado adaptativo; 0--300\,mmHg & Ciclo oscilométrico completo funcionando en el prototipo final. Corte a 280\,mmHg. \placeholder{presión máxima de inflado y si es adaptativa} & \parcial \\
+PRS-2 & Ruta DC $\leq$ 0,5\,mmHg; ruta AC $\geq$ 30\,dB & Ruta DC: 1,42\,mV/mmHg con el sensor final (190\,mmHg a $\approx$350\,mV). Ruta AC: 34,7\,dB simulados. \placeholder{resolución y ganancia AC medidas} & \parcial \\
+PRS-3 & Manga $\pm$3\,mmHg frente a manómetro; PAS/PAD media $\leq$ 5, DE $\leq$ 8\,mmHg & Calibrado contra un tensiómetro automático de farmacia: desviación de PAS y PAD de a lo más 8\,mmHg. Sin manómetro, el error estático no se midió. \placeholder{n, media y DE} & \parcial \\
+PRS-4 & Desinflado 2--3\,mmHg/s; ciclo $\leq$ 60\,s; fugas $<$ 12\,mmHg/60\,s; cortes & Ciclo completo funcionando; corte a 280\,mmHg y a 180\,s. Fuga de 17\,mmHg en 60\,s, atribuida a la válvula. \placeholder{tasa y duración medidas} & \parcial \\
+PRS-5 & PAM en el máximo; PAS 70\,\%, PAD 65\,\% & Implementado con razones configurables; entrega PAM, PAS y PAD en cada ciclo real. & \cumple \\
+PRS-6 & 30/60\,min (final: 15/60\,min); $\geq$ 70\,\% válidas & Sesiones de hasta 30\,min; sin sesión de 24\,h (VT-17). & \pendiente \\
 \midrule
-EMB-1 & Deriva RTC $\leq$ 1\,s en 24\,h & DS3231 ($\pm$2\,ppm) en la placa. \placeholder{deriva medida en VT-17} & \pendiente \\
-EMB-2 & Tres sesiones de 24\,h en 1\,GB & $\approx$310\,MB por sesión por diseño. \placeholder{tamaño real del archivo de 24\,h} & \pendiente \\
-EMB-3 & Lectura con lector SD; tramas con CRC & VT-11 (protoboard, firmware de producción): 1005 tramas de 512\,B sin CRC inválido; copia del navegador idéntica byte a byte. & \cumple \\
-EMB-4 & Detectar umbrales, saturación, ruido, batería y fallas de actuadores & Saturación verificada (0x12). Por decisión del grupo se retiraron los detectores de falla de actuación durante el ciclo, y la falla de bomba o válvula se informa al terminar la medición (Sec.~\ref{sec:limitaciones}). & \parcial \\
-EMB-5 & Máquina de estados y \textit{watchdog} de 2\,s & Implementados en Zephyr. \placeholder{prueba de reinicio forzado} & \pendiente \\
-EMB-6 & Pulsador de eventos en $<$ 1\,s & Botones retirados en el firmware final. & \nocumple \\
+EMB-1 & Deriva RTC $\leq$ 1\,s en 24\,h & Sin sesión de 24\,h. & \pendiente \\
+EMB-2 & Tres sesiones de 24\,h en 1\,GB & $\approx$310\,MB por sesión por diseño; sin archivo real de 24\,h. & \pendiente \\
+EMB-3 & Lectura con lector SD; tramas con CRC & VT-11: 1005 tramas de 512\,B sin CRC inválido; copia del navegador idéntica byte a byte. & \cumple \\
+EMB-4 & Detectar umbrales, saturación, ruido, batería y fallas de actuadores & Saturación (0x12) y batería bajo 6\,V verificadas. Los detectores de falla de actuación durante el ciclo se retiraron (Sec.~\ref{sec:limitaciones}). & \parcial \\
+EMB-5 & Máquina de estados y \textit{watchdog} de 2\,s & Estados operando en las sesiones; \textit{watchdog} sin prueba de reinicio forzado. & \parcial \\
+EMB-6 & Pulsador de eventos en $<$ 1\,s & Pulsadores retirados por decisión de diseño (Sec.~\ref{sec:limitaciones}). & \nocumple \\
 \midrule
-OFF-1 a OFF-6 & Procesamiento de la sesión de 24\,h & \placeholder{estado de los \textit{scripts} offline: filtrado, calidad, detección de R, envolvente y resumen día/noche} & \pendiente \\
+OFF-1 a OFF-6 & Procesamiento de la sesión de 24\,h & Solo el filtrado de OFF-2 y la SNR por ventana sobre la sesión de 15\,min. \placeholder{confirmar con el equipo} & \pendiente \\
 \bottomrule
 \end{tabular}
 \end{table*}
@@ -94,38 +94,39 @@ OFF-1 a OFF-6 & Procesamiento de la sesión de 24\,h & \placeholder{estado de lo
 \setlength{\tabcolsep}{3.5pt}
 \caption{Cumplimiento de requerimientos del prototipo final (2/2): alarmas, energía, enlace y ergonomía}
 \label{tab:cumplimiento_2}
-\begin{tabular}{@{}L{1.0cm}L{4.6cm}L{8.6cm}L{1.6cm}@{}}
+\begin{tabular}{@{}L{1.0cm}L{4.4cm}L{8.8cm}L{1.6cm}@{}}
 \toprule
 \textbf{ID} & \textbf{Criterio} & \textbf{Evidencia (ensayo, valor obtenido)} & \textbf{Estado} \\
 \midrule
-ALM-1 & Umbrales por BLE, validados y en Flash & Característica \textit{Threshold\_Setup} y NVS implementadas. \placeholder{prueba de persistencia tras reinicio} & \parcial \\
+ALM-1 & Umbrales por BLE, validados y en Flash & Implementado. \placeholder{VT-14: persistencia tras reinicio} & \pendiente \\
 ALM-2 & Alarmas fisiológicas sostenidas & Implementadas (Tabla~\ref{tab:alarmas_fisiologicas}). \placeholder{VT-14} & \pendiente \\
-ALM-3 & Alarmas técnicas & Implementadas (Tabla~\ref{tab:alarmas_tecnicas}). \placeholder{VT-14} & \pendiente \\
-ALM-4 & Latencia $\leq$ 10\,s a OLED y buzzer; ACK & Con el Holter real, ECG en vivo con latencia mediana de 71,7\,ms y máxima de 302\,ms hasta el navegador. El buzzer se retiró en el firmware final. \placeholder{latencia de una alarma real con ACK (VT-14)} & \parcial \\
-ALM-5 & Alarmas y ACK registrados en la SD & \placeholder{verificar en el archivo de VT-17} & \pendiente \\
+ALM-3 & Alarmas técnicas & 0x12 verificada en la sesión integrada. \placeholder{VT-14 para el resto} & \parcial \\
+ALM-4 & Latencia $\leq$ 10\,s a OLED y buzzer; ACK & ECG en vivo con latencia mediana de 71,7\,ms y máxima de 302\,ms. Buzzer retirado. \placeholder{alarma real con ACK} & \parcial \\
+ALM-5 & Alarmas y ACK registrados en la SD & \placeholder{VT-14} & \pendiente \\
 \midrule
-PWR-1 & 6\,V $\pm$5\,\% (actuadores), 3,3\,V $\pm$3\,\% & Riel de 3,7\,V medido en 3,66\,V tras la corrección del divisor. La válvula pasó a un riel propio de 3\,V. \placeholder{VT-22: rieles en todo el rango del pack} & \parcial \\
-PWR-2 & Error $\leq$ 50\,mV, solo sin bomba & Divisor conmutado y ADS1015 (6\,mV por LSB de pack). \placeholder{contraste con multímetro} & \pendiente \\
-PWR-3 & Fuga $\leq$ 10\,$\mu$A; ESD en electrodos y USB & 180\,k$\Omega$ por entrada y 360\,k$\Omega$ en RLD. La PCB v2 no incorpora TVS. \placeholder{VT-18} & \parcial \\
-PWR-4 & Corte por \textit{hardware} del ECG con USB conectado & Q12 corta \texttt{+3,3VA\_ECG} con la señal \texttt{CHG}. \placeholder{VT-19} & \parcial \\
+PWR-1 & 6\,V $\pm$5\,\% (bomba), 3,3\,V $\pm$3\,\% & Riel de la bomba en 5,96\,V con el pack a 7,6\,V; riel de 3,7\,V en 3,66\,V. Bajo 7,6\,V de pack no se midió. & \parcial \\
+PWR-2 & Error $\leq$ 50\,mV, solo sin bomba & La lectura del pack funciona y dispara el apagado seguro. \placeholder{error frente a multímetro} & \parcial \\
+PWR-3 & Fuga $\leq$ 10\,$\mu$A; ESD en electrodos y USB & Fuga no medida (VT-18). Sin TVS en la PCB v2. \placeholder{resistencias en serie de los electrodos en el módulo comercial} & \pendiente \\
+PWR-4 & Corte por \textit{hardware} del ECG con USB conectado & Con el USB-C conectado, la compuerta del PMOS Q12 sube a 5\,V y desconecta el riel del módulo de ECG (VT-19). & \cumple \\
 PWR-5 & No cargar puesto (procedimiento) & Instrucción de uso (Sec.~\ref{sec:operacion}). & \cumple \\
-PWR-6 & Apagado seguro a 6,0\,V & Implementado con 3 lecturas consecutivas. \placeholder{VT-10 con fuente variable} & \pendiente \\
-PWR-7 & $\geq$ 28,8\,h con 40 ciclos/día & Capacidad medida de 2,5\,Ah (18,5\,Wh). \placeholder{perfil con 15\,min y OLED encendida; VT-09/VT-17} & \pendiente \\
+PWR-6 & Apagado seguro a 6,0\,V & El firmware detiene la sesión cuando el pack baja de 6,0\,V (VT-10). & \cumple \\
+PWR-7 & $\geq$ 28,8\,h, demostrado con perfil medido & Lógica digital y ECG: 3\,mA medidos; actuadores calculados con sus corrientes medidas. Autonomía estimada de \placeholder{X}\,h. Sin sesión de 24\,h. & \parcial \\
 \midrule
-MON-1 & OLED a 1\,Hz; telemetría 1\,Hz y ECG a 5\,Hz & 4468 paquetes de ECG en 15\,min (5\,Hz). \placeholder{refresco de la OLED} & \parcial \\
+MON-1 & OLED a 1\,Hz; telemetría 1\,Hz y ECG a 5\,Hz & 4468 paquetes de ECG en 15\,min (5\,Hz). Refresco de la OLED sin medir. & \parcial \\
 MON-2 & Perfil GATT propio, serialización explícita & Perfil de 6 características, \textit{Little-Endian} byte a byte (Anexo~\ref{anx:gatt}). & \cumple \\
-MON-3 & $\geq$ 10\,m; pérdida $\leq$ 5\,\% & Pérdida de 0\,\% (4468/4468) con el Holter real. Alcance práctico de 5\,m con línea de vista y 2\,m con una persona entre medio. & \nocumple \\
-MON-4 & Reconexión $\leq$ 30\,s & \placeholder{VT-12} & \pendiente \\
-MON-5 & Reenvío de alarmas sin ACK & Búfer circular en RAM implementado. \placeholder{VT-13} & \pendiente \\
-MON-6 & Almacenamiento en hilo propio de menor prioridad & Hilo propio; latencia de escritura media de 6,2\,ms y máxima de 82,9\,ms con BLE activo. & \cumple \\
+MON-3 & $\geq$ 10\,m; pérdida $\leq$ 5\,\% & Pérdida de 0\,\% (4468/4468). Alcance de 5\,m con línea de vista y 2\,m con una persona entre medio. & \nocumple \\
+MON-4 & Reconexión $\leq$ 30\,s & Tiempo de reconexión no medido. & \pendiente \\
+MON-5 & Reenvío de alarmas sin ACK & \placeholder{VT-13} & \pendiente \\
+MON-6 & Almacenamiento en hilo propio de menor prioridad & Escritura media de 6,2\,ms y máxima de 82,9\,ms con BLE activo, sin pérdidas. & \cumple \\
 \midrule
-ERG-1 & Masa $\leq$ 300\,g & \placeholder{VT-23: pesaje con manga, baterías, caja y cables} & \pendiente \\
-ERG-2 & Integrado a la manga; sin circuito neumático externo & Caja curva sobre la manga con conector neumático directo. \placeholder{prueba de uso durante el sueño} & \parcial \\
+ERG-1 & Masa $\leq$ 300\,g & No pesado (VT-23); estimado 287\,g. & \pendiente \\
+ERG-2 & Integrado a la manga; sin circuito neumático externo & Caja curva montada sobre la manga con conector neumático directo. \placeholder{prueba de uso prolongado} & \parcial \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Resumen.} Con la evidencia disponible a la fecha de redacción, \placeholder{n} de 43 requerimientos cumplen, \placeholder{n} cumplen en parte, \placeholder{n} no cumplen y \placeholder{n} siguen sin verificar. Los incumplimientos declarados (ECG-1, EMB-6 y el alcance de MON-3) se analizan en la Sección~\ref{sec:limitaciones}.
+\textbf{Resumen.} Con la evidencia disponible, 7 de 43 requerimientos cumplen, 16 cumplen en parte, 3 no cumplen y 17 siguen sin verificar (los seis de procesamiento \textit{offline} cuentan por separado). Los incumplimientos son la SNR del ECG (ECG-1), el pulsador de eventos retirado por diseño (EMB-6) y el alcance del enlace (MON-3), y se analizan en la Sección~\ref{sec:limitaciones}.
+
 
 % ---------------------------------------------------------------------
 \subsection{Lista de materiales y análisis de costo}

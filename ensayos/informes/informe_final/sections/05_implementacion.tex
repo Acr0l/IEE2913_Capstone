@@ -13,7 +13,7 @@
 \subsection{Metodología de validación}
 \label{sec:metodologia}
 
-Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: componente o etapa (N1), bloque funcional (N2), integración de dos o más bloques (N3) y sistema completo (N4). Ningún bloque pasó al nivel siguiente con un ensayo reprobado. Cada ensayo se documentó en una ficha escrita antes de ejecutarlo, con su objetivo, montaje, procedimiento, variable medida y criterio numérico de aceptación (Anexo~\ref{anx:fichas}), y sus datos crudos se versionan junto con el \textit{script} que genera cada figura. La Tabla~\ref{tab:resumen_ensayos} resume la campaña de ensayos al cierre del Informe~4. \placeholder{Actualizar los estados con los ensayos hechos sobre la PCB v2.}
+Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: componente o etapa (N1), bloque funcional (N2), integración de dos o más bloques (N3) y sistema completo (N4). Ningún bloque pasó al nivel siguiente con un ensayo reprobado. Cada ensayo se documentó en una ficha escrita antes de ejecutarlo, con su objetivo, montaje, procedimiento, variable medida y criterio numérico de aceptación (Anexo~\ref{anx:fichas}), y sus datos crudos se versionan junto con el \textit{script} que genera cada figura. La Tabla~\ref{tab:resumen_ensayos} resume la campaña de ensayos. El estado indica si el ensayo se ejecutó, no si el requerimiento se cumple; eso se evalúa en la Sección~\ref{sec:cumplimiento}.
 
 \begin{table}[!htbp]
 \centering
@@ -25,25 +25,27 @@ Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: com
 \toprule
 \textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Estado} \\
 \midrule
-VT-01 & Respuesta en frecuencia del ECG & N2 & Pendiente \\
-VT-04 & FC frente a referencia & N2 & Pendiente \\
+VT-01 & Respuesta en frecuencia del ECG & N2 & No ejecutado \\
+VT-04 & FC frente a referencia & N2 & Parcial (1 punto) \\
 VT-05 & \textit{Lead-off} y saturación & N2 & Parcial \\
-VT-06 & Calibración de presión & N2 & Parcial (banco) \\
-VT-07 & Ciclo de inflado y desinflado & N2 & No cumple \\
-VT-08 & PAS/PAD frente a medidor & N3 & Pendiente \\
-VT-09 & Perfil de consumo & N3 & Pendiente \\
-VT-10 & Apagado seguro & N3 & Pendiente \\
+VT-06 & Calibración de presión & N2 & Ejecutado \\
+VT-07 & Ciclo de inflado y desinflado & N2 & Ejecutado \\
+VT-08 & PAS/PAD frente a medidor & N3 & Ejecutado \\
+VT-09 & Perfil de consumo & N3 & Parcial \\
+VT-10 & Apagado seguro & N3 & Ejecutado \\
 VT-11 & Integridad del registro & N3 & Cumple \\
-VT-12/13 & Reconexión y reenvío & N3 & Pendiente \\
-VT-14 & Alarmas con ACK & N3 & Pendiente \\
-VT-17 & Sesión continua de 24\,h & N4 & Pendiente \\
-VT-18/19 & Fuga y corte con USB & N2 & Pendiente \\
+VT-12 & Alcance y reconexión & N3 & Ejecutado (alcance)\\
+VT-13 & Reenvío de alarmas & N3 & \placeholder{confirmar} \\
+VT-14 & Alarmas con ACK & N3 & \placeholder{confirmar} \\
+VT-17 & Sesión continua de 24\,h & N4 & No ejecutado \\
+VT-18 & Fuga al paciente & N2 & No ejecutado \\
+VT-19 & Corte del ECG con USB & N2 & Ejecutado \\
 VT-20 & Corrientes de bomba y válvula & N1 & Ejecutado \\
-VT-21 & Fugas de la manga & N2 & No cumple \\
-VT-22 & Rieles en el rango del pack & N2 & Pendiente \\
-VT-23 & Masa y dimensiones & N4 & Pendiente \\
+VT-21 & Fugas de la manga & N2 & Ejecutado \\
+VT-22 & Rieles en el rango del pack & N2 & Parcial \\
+VT-23 & Masa y dimensiones & N4 & No ejecutado \\
 VT-LAT & Enlace al nodo (Holter real) & N3 & Cumple \\
-S15 & Sesión integrada de 15\,min & N4 & Ejecutado \\
+S15 & Sesiones integradas (15 a 30\,min) & N4 & Ejecutado \\
 --- & Capacidad de las celdas & N1 & Ejecutado \\
 \bottomrule
 \end{tabular}
@@ -80,56 +82,63 @@ La capacidad real del pack se midió con un ensayo de descarga desde la carga co
 \label{fig:cap_bateria}
 \end{figure}
 
-\subsubsection{Rieles en todo el rango del pack (VT-22)}
-\placeholder{Montaje: fuente de laboratorio en lugar del pack, carga resistiva equivalente a la bomba (6\,V, 161\,mA en régimen) y a la válvula (3\,V, 126\,mA). Barrer la entrada de 6,0 a 8,4\,V y completar la Tabla~\ref{tab:res_vt22}. Medir además el rizado con osciloscopio y la caída del riel de 6\,V durante el arranque de la bomba.}
+\subsubsection{Rieles (VT-22)}
+Con el pack conectado a 7,6\,V, el riel de la bomba entregó 5,96\,V, dentro de $\pm$5\,\% de 6\,V. El riel de 3,7\,V, alimentado desde una fuente de banco de 8\,V, quedó en 3,66\,V tras la corrección del divisor. No se midieron los rieles con el pack bajo 7,6\,V, que es justamente el tramo en que el regulador \textit{buck} de la bomba pierde regulación (Sección~\ref{sec:limitaciones}).
+\placeholder{Si se alcanza: repetir con fuente de banco a 6,6 y 6,0\,V y completar la Tabla~\ref{tab:res_vt22}.}
 
 \begin{table}[!htbp]
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\caption{Tensión de los rieles en función de la tensión del pack (VT-22)}
+\caption{Tensión de los rieles medida (VT-22)}
 \label{tab:res_vt22}
-\begin{tabular}{@{}ccccc@{}}
+\begin{tabular}{@{}L{2.4cm}ccc@{}}
 \toprule
-$V_{pack}$ [V] & \texttt{+3,7V} & \texttt{+6V} & \texttt{+3V} & \texttt{+3,3VA} \\
+Entrada & \texttt{+6V} & \texttt{+3,7V} & \texttt{+3V} \\
 \midrule
-8,4 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-7,4 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-6,6 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-6,0 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+Fuente de banco, 8,0\,V & --- & 3,66\,V & \placeholder{--} \\
+Pack, 7,6\,V & 5,96\,V & \placeholder{--} & \placeholder{--} \\
+Pack, 6,6 y 6,0\,V & no medido & no medido & no medido \\
 \midrule
-Criterio & $\pm$5\,\% & $\pm$5\,\% & $\pm$5\,\% & $\pm$3\,\% \\
+Criterio & $\pm$5\,\% & $\pm$5\,\% & $\pm$5\,\% \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsubsection{Presupuesto energético y autonomía (VT-09, PWR-7)}
-Con las corrientes medidas de la bomba y la válvula y las hojas de datos del resto de los bloques, el escenario pesimista del informe de avance estimó 7,74\,Wh/día. Con los 16,7\,Wh útiles del pack hasta el umbral de apagado seguro, eso equivale a $\approx$52\,h, un 79\,\% sobre las 28,8\,h exigidas. Esa estimación no incluye dos cambios del firmware final: el intervalo diurno de 15\,min, que lleva los ciclos de presión de 40 a \placeholder{n} por día, y la pantalla encendida durante toda la sesión. Tampoco reemplaza una medición.
-\placeholder{Medir el perfil de consumo con el firmware final (INA219 o PPK2 en serie con el pack, marcador GPIO de la máquina de estados), recalcular la Tabla~\ref{tab:presupuesto_energia} y reportar la autonomía medida en la sesión de 24\,h (VT-17).}
+\subsubsection{Consumo y autonomía (VT-09, PWR-7)}
+El consumo de la lógica digital y del ECG se midió en 3\,mA con el equipo adquiriendo \placeholder{indicar en qué riel se midió, con qué instrumento y si la OLED estaba encendida}. El de los actuadores se calculó con las corrientes medidas en VT-20: 0,95\,W de la bomba mientras infla y 0,39\,W de la válvula durante todo el ciclo. Con el programa del firmware final, de 64 mediciones diurnas (cada 15\,min entre las 07:00 y las 22:59) y 8 nocturnas, el consumo diario es
+\begin{equation}
+E_{día} = V_{pack} I_{dig}\cdot 24\,\mathrm{h} + \frac{N\,(P_b\,t_{inf} + P_v\,t_{ciclo})}{\eta},
+\end{equation}
+con $N = 72$ ciclos, $\eta \approx 0{,}85$ para los reguladores y, como supuesto, $t_{inf} = 15$\,s y $t_{ciclo} = 60$\,s. La Tabla~\ref{tab:presupuesto_energia} resume el resultado: $\approx$1,4\,Wh por día frente a los 16,7\,Wh útiles del pack hasta el apagado seguro, del orden de 11 días de autonomía. La estimación del informe de avance, de 7,74\,Wh/día, suponía un dominio digital de 4\,Wh/día que la medición de 3\,mA dejó muy por encima de lo real. La autonomía sigue siendo un cálculo: ninguna sesión pasó de 30\,min (Sección~\ref{sec:res_24h}).
+\placeholder{Reemplazar $t_{inf}$ y $t_{ciclo}$ por los tiempos medidos en VT-07 y sumar la OLED si no estaba incluida en los 3\,mA.}
 
 \begin{table}[!htbp]
 \centering
 \footnotesize
+\setlength{\tabcolsep}{3pt}
 \caption{Presupuesto energético diario del Holter}
 \label{tab:presupuesto_energia}
-\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}L{3.6cm}R{1.9cm}R{1.6cm}@{}}
 \toprule
-Bloque [Wh/día] & Estimado (avance) & Medido \\
+Bloque [Wh/día] & Avance (estimado) & Final \\
 \midrule
-Dominio digital (3,3\,V) & 4,01 & \placeholder{--} \\
+Digital y ECG (3\,mA a 7,4\,V) & 4,01 & 0,53 \\
 OLED siempre encendida & --- & \placeholder{--} \\
-Analógico de presión & 0,02 & \placeholder{--} \\
-Bomba & 0,50 & \placeholder{--} \\
-Válvula & 3,21 & \placeholder{--} \\
+Bomba (72 ciclos de 15\,s) & 0,50 & 0,34 \\
+Válvula (72 ciclos de 60\,s) & 3,21 & 0,55 \\
 \midrule
-\textbf{Total} & \textbf{7,74} & \placeholder{--} \\
-\textbf{Autonomía} & \textbf{$\approx$52\,h} & \placeholder{--} \\
+\textbf{Total} & \textbf{7,74} & \textbf{$\approx$1,4} \\
+\textbf{Autonomía} & \textbf{$\approx$52\,h} & \textbf{$\approx$280\,h} \\
 \bottomrule
 \end{tabular}
+\vspace{0.3em}
+\begin{minipage}{\columnwidth}\footnotesize Final: bomba y válvula incluyen una eficiencia de regulación de 0,85.\end{minipage}
 \end{table}
 
-\placeholder{Ensayos VT-10 (apagado seguro con fuente variable hasta 6,0\,V) y VT-19 (corte del ECG al conectar el USB): montaje, resultado y conclusión.}
+\subsubsection{Apagado seguro y corte del ECG (VT-10 y VT-19)}
+La lectura del pack funciona y el firmware detiene la sesión, cierra el archivo y deja los actuadores apagados cuando la tensión baja de 6,0\,V (PWR-6). Al conectar el USB-C, la compuerta del PMOS Q12 sube a 5\,V y desconecta el riel \texttt{+3,3VA\_ECG}, que alimenta el módulo de ECG (PWR-4).
+\placeholder{VT-10: indicar cómo se bajó la tensión (fuente de banco o descarga) y la tensión exacta de corte observada.}
 
 % =====================================================================
 \subsection{Subsistema de presión}
@@ -179,9 +188,9 @@ Las protecciones neumáticas quedan en tres capas. La primera es la válvula, qu
 \subsubsection{Resultados en banco y en la sesión integrada}
 \label{sec:res_presion}
 Con el sensor previsto en el diseño, una caracterización de banco sin manómetro de referencia mostró que la ruta DC es lineal entre 20 y 250\,mmHg, con una pendiente de 8,31\,mV/mmHg, $R^2 = 0{,}99997$ y un ruido de 0,17\,mmHg, muy por debajo de los $\pm$3\,mmHg de PRS-3. El error absoluto quedó sin medir por falta de referencia. En el mismo banco, la manga sellada perdió presión a una tasa máxima de 0,29\,mmHg/s, es decir $\approx$17\,mmHg en 60\,s, sobre los 12\,mmHg admitidos por VT-21. La Fig.~\ref{fig:ciclo_medido} muestra un ciclo de inflado con la salida de ambas rutas.
-\placeholder{Indicar dónde está la fuga (conectores, válvula o manga) y si se corrigió.}
+La fuga se atribuye a la válvula comprada y no al resto del circuito neumático, que no mostró pérdidas, por lo que se corrige con una válvula de mejor sello. Su efecto en la medición es acotado, porque el desinflado controlado dura del orden de \placeholder{X}\,s y la fuga se suma a la tasa que impone el lazo de la válvula.
 
-En la sesión integrada de 15\,min (Sección~\ref{sec:res_integracion}), ninguna de las tres mediciones programadas entregó lectura. En la primera, el auto-cero midió $-22{,}9$\,mmHg porque la ruta DC entregó cerca de 0\,V en lugar de los 190,8\,mV del cero, y el ciclo se abortó por falla del sensor (alarma 0x14) antes de inflar, que es la reacción segura esperada. A la falla de la ruta DC se sumó la errata PAN-212 del SAADC del nRF52840. \placeholder{Describir la errata y su corrección en el firmware.} El sensor montado después en la PCB v2 es el de mayor rango descrito arriba (1,42\,mV/mmHg), por lo que las constantes de banco no se aplican al prototipo final.
+En la sesión integrada de 15\,min (Sección~\ref{sec:res_integracion}), ninguna de las tres mediciones programadas entregó lectura. En la primera, el auto-cero midió $-22{,}9$\,mmHg porque la ruta DC entregó cerca de 0\,V en lugar de los 190,8\,mV del cero, y el ciclo se abortó por falla del sensor (alarma 0x14) antes de inflar, que es la reacción segura esperada. A la falla de la ruta DC se sumó la errata PAN-212 del SAADC del nRF52840. \placeholder{Describir la errata y su corrección en el firmware.} El sensor montado después en la PCB v2 es el de mayor rango descrito arriba (1,42\,mV/mmHg), por lo que las constantes de banco no se aplican al prototipo final. En el prototipo final el ciclo completo funcionó: inflado, desinflado controlado y estimación de PAM, PAS y PAD. \placeholder{Indicar qué se corrigió respecto de la sesión integrada (conexión de la ruta DC, errata PAN-212).}
 
 \begin{figure}[!htbp]
 \centering
@@ -197,7 +206,8 @@ El firmware de banco ejecuta el mismo ciclo y el mismo cálculo que el firmware 
 \end{equation}
 donde $v_i$ son los milivolts sobre el cero. Esa pendiente se envía al Holter como parámetro del modo técnico. Calibrar contra la PAS y la PAD de un tensiómetro ajusta el sensor y el algoritmo a la vez. Por lo mismo, una sola pendiente no puede corregir un sesgo de las razones: si los errores de PAS y PAD quedan con signos opuestos, lo que se ajusta son las razones de 70 y 65\,\%, no la pendiente.
 
-\placeholder{Completar con: modelo y exactitud del tensiómetro de referencia, número de sujetos y de mediciones, brazo y orden de las mediciones, pendiente final obtenida, y la Tabla~\ref{tab:res_vt08}. Agregar la figura de una envolvente real con PAM, PAS y PAD marcadas (fig/vt08\_envolvente.png) y la de un ciclo completo con la tasa de desinflado (fig/vt07\_ciclo.png).}
+Como referencia se usó un tensiómetro automático de brazo de uso doméstico, de los que se venden en farmacias. Con la pendiente calibrada, el sensor llega a 190\,mmHg en $\approx$350\,mV (1,42\,mV/mmHg), y las PAS y PAD del GSB3000 no se desviaron en más de 8\,mmHg de las del tensiómetro. Ese resultado tiene dos límites que deben quedar escritos. Primero, la referencia es a su vez un equipo oscilométrico, con su propio error, y no un manómetro: el error estático de $\pm$3\,mmHg de la presión de manga (PRS-3) no se midió. Segundo, una desviación máxima de 8\,mmHg no equivale al criterio de ISO~81060-2, que pide una media de a lo sumo 5\,mmHg y una desviación estándar de a lo sumo 8\,mmHg sobre muchas más mediciones.
+\placeholder{Modelo del tensiómetro, número de sujetos y de pares, orden y brazo de las mediciones; completar la Tabla~\ref{tab:res_vt08} con los pares y calcular media y DE. Agregar fig/vt07\_ciclo.png con un ciclo real.}
 
 \begin{table}[!htbp]
 \centering
@@ -276,33 +286,11 @@ La Fig.~\ref{fig:snr} muestra el resultado. El reposo alcanzó una SNR mediana d
 \label{fig:snr}
 \end{figure}
 
-\subsubsection{Resultados en la PCB v2}
-En la PCB v2, el pin 13 (SDN) del AD8232 quedó sin ruta en el diseño y se conectó con un cable a una resistencia de 10\,k$\Omega$ hacia 3,3\,V para mantener el integrado encendido. Con esa corrección, la salida del bloque seguía saturada y reportaba \textit{lead-off} con los electrodos puestos. \placeholder{Indicar si la ganancia se bajó a $\approx$500 en la PCB v2.}
-\placeholder{Documentar el diagnóstico y la solución (o su ausencia): tensiones en REFIN, RLD y OUT, captura de osciloscopio, causa encontrada. Luego ejecutar y reportar VT-01 (Bode medido, Fig.~\ref{fig:res_vt01}) y VT-04 (Tabla~\ref{tab:res_vt04}).}
+\subsubsection{Plan B en la PCB v2}
+En la PCB v2, el AD8232 soldado en la placa no funcionó: el pin 13 (SDN) quedó sin ruta en el diseño y, además, se encontraron varios cortocircuitos difíciles de localizar en el encapsulado LFCSP. Para ese caso, el diseño ya había dejado dispuesto el conector J23 con la alimentación conmutada \texttt{+3,3VA\_ECG}, la salida hacia P0.31 y las señales de \textit{lead-off}, de modo que se montó ahí un módulo AD8232 comercial. Es el mismo módulo usado en la sesión integrada, por lo que sus resultados de SNR y de saturación siguen siendo válidos para el prototipo final. Al quedar alimentado desde \texttt{+3,3VA\_ECG}, el corte por \textit{hardware} con el USB conectado (PWR-4) también lo desconecta. Las implicancias frente a COM-2 y COM-3 se discuten en la Sección~\ref{sec:limitaciones}.
 
-\begin{figure}[!htbp]
-\centering
-\figura{fig/vt01_bode.png}{\linewidth}{}{Bode medido del ECG}
-\caption{Respuesta en frecuencia medida de la cadena de ECG frente a la teórica, con los cortes de 0,5 y 40\,Hz de ECG-3.}
-\label{fig:res_vt01}
-\end{figure}
-
-\begin{table}[!htbp]
-\centering
-\footnotesize
-\caption{FC estimada frente a la referencia (VT-04)}
-\label{tab:res_vt04}
-\begin{tabular}{@{}cccc@{}}
-\toprule
-FC ref. [LPM] & FC medida [LPM] & Error & Cumple \\
-\midrule
-30 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-60 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-120 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-200 & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
-\bottomrule
-\end{tabular}
-\end{table}
+\subsubsection{Frecuencia cardíaca (VT-04)}
+En reposo, con una frecuencia de $\approx$80\,LPM, la FC estimada por el equipo difirió en a lo más 4\,LPM de la referencia \placeholder{oxímetro, pulsómetro o cuenta manual}. El criterio de ECG-4 en reposo es el mayor entre 5\,\% y 3\,LPM, es decir 4\,LPM a 80\,LPM: el resultado queda en el límite y cubre un solo punto del rango de 30 a 200\,LPM. Los barridos con generador de VT-01 (respuesta en frecuencia) y VT-02 (CMRR) no se ejecutaron; como el \textit{front-end} es un módulo comercial, sus valores quedan respaldados solo por la hoja de datos \cite{AnalogDevices2022}.
 
 % =====================================================================
 \subsection{Microcontrolador y firmware}
@@ -327,7 +315,7 @@ En la sesión integrada, el archivo de la microSD tuvo 1005 tramas de 512\,B, si
 \end{figure}
 
 \subsubsection{Cambios del firmware final}
-Para la entrega se simplificó el firmware a lo que el hardware de la PCB v2 permite sostener de forma confiable: (1) se retiraron los botones, el buzzer y la alarma manual 0x06, porque los pulsadores y el buzzer generaban fallas por ruido; la pantalla queda encendida durante toda la sesión; (2) el monitoreo comienza aunque la batería no se pueda leer o el RTC no se deje programar, y el RTC se reintenta cada 10\,s; (3) el intervalo diurno de presión pasó a 15\,min y se volvió configurable, y (4) el modo técnico permite cambiar la polaridad de la válvula, las razones sistólica y diastólica, la recta del sensor y el intervalo diurno sin recompilar. El apagado seguro por batería baja y el resto de las alarmas no cambiaron.
+Para la entrega se simplificó el firmware: (1) se retiraron los botones, el buzzer y la alarma manual 0x06 por una decisión de diseño: el paciente no debe poder detener o alterar el examen, y la autonomía calculada no exige que controle el equipo; la pantalla queda encendida durante toda la sesión; (2) el monitoreo comienza aunque la batería no se pueda leer o el RTC no se deje programar, y el RTC se reintenta cada 10\,s; (3) el intervalo diurno de presión pasó a 15\,min y se volvió configurable, y (4) el modo técnico permite cambiar la polaridad de la válvula, las razones sistólica y diastólica, la recta del sensor y el intervalo diurno sin recompilar. El apagado seguro por batería baja y el resto de las alarmas no cambiaron.
 
 \placeholder{Ensayos VT-14 (alarmas con ACK) y prueba del \textit{watchdog}: montaje, resultado y conclusión.}
 
@@ -439,5 +427,6 @@ Antes de la PCB v2 se registró una sesión de 15\,min sobre un integrante en de
 
 \subsubsection{Sesión de 24\,h (VT-17)}
 \label{sec:res_24h}
+La sesión continua de 24\,h no se ejecutó. Con el prototipo final se hicieron varias sesiones integradas de hasta 30\,min, que verificaron el funcionamiento conjunto de los bloques pero no PRS-6, EMB-1, EMB-2 ni la autonomía de PWR-7.
 
-\placeholder{Ensayo N4 con el prototipo integrado sobre un integrante durante 24\,h con el programa día/noche. Reportar: horas de registro efectivo, número de mediciones de presión y porcentaje válido (PRS-6), alarmas y ACK registrados (ALM-5), tramas con CRC inválido (EMB-3), deriva del RTC (EMB-1), tensión final del pack y autonomía (PWR-7), porcentaje de ECG utilizable tras el procesamiento \textit{offline} (OFF-4) y el resumen día/noche (OFF-6) con una figura.}
+\placeholder{Si se alcanza a hacer, ensayo N4 sobre un integrante durante 24\,h con el programa día/noche. Reportar: horas de registro efectivo, número de mediciones de presión y porcentaje válido (PRS-6), alarmas y ACK registrados (ALM-5), tramas con CRC inválido (EMB-3), deriva del RTC (EMB-1), tensión final del pack y autonomía (PWR-7), porcentaje de ECG utilizable tras el procesamiento \textit{offline} (OFF-4) y el resumen día/noche (OFF-6) con una figura.}

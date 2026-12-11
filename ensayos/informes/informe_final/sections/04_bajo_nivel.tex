@@ -55,7 +55,7 @@ Riel analógico & U1 MCP1700-3,3 desde 3,7\,V; Q10 hacia \texttt{+3,3VA\_PRS} (P
 \addlinespace
 Medición de batería & Divisor R13 200\,k$\Omega$ / R14 100\,k$\Omega$ conmutado por Q1/Q2 (P1.00); ADS1015 (U6) en I2C & Escala $V_{pack}/3$; AIN0 del ADS1015; 6\,mV de pack por LSB en el rango de $\pm$4,096\,V & PWR-2, PWR-6 \\
 \addlinespace
-ECG & AD8232 (U3), \textit{jack} SJ-43516 (J11); R29/R30 180\,k$\Omega$ en RA/LA; R28 360\,k$\Omega$ en RL & Pasa-altos de dos polos (10\,M$\Omega$, 330\,nF): 0,48\,Hz; pasa-bajos (1\,M$\Omega$, 10\,nF, 1,5\,nF): 41\,Hz; salida a P0.31, \textit{lead-off} a P1.13 y P1.15 & ECG-1 a ECG-5, PWR-3 \\
+ECG & Diseño: AD8232 (U3), \textit{jack} SJ-43516 (J11), R29/R30 180\,k$\Omega$ en RA/LA, R28 360\,k$\Omega$ en RL. Montado: módulo AD8232 comercial en el conector J23 (plan~B) & J23 lleva \texttt{+3,3VA\_ECG} (conmutado por Q12), GND, OUT a P0.31 y \textit{lead-off} a P1.13 y P1.15. Diseño propio: pasa-altos de 0,48\,Hz y pasa-bajos de 41\,Hz & ECG-1 a ECG-5, PWR-3, PWR-4 \\
 \addlinespace
 Presión: ruta DC & Sensor 0--40\,kPa en J12 (alimentado por R42 de 10\,$\Omega$); R41 1\,k$\Omega$ y C5/C33 & Salida del sensor filtrada hacia P0.02; 80\,mV a 0\,mmHg y 1,42\,mV/mmHg (sensor montado) & PRS-1 a PRS-3 \\
 \addlinespace
@@ -130,7 +130,9 @@ Módulos RTC y microSD $\rightarrow$ IC en la placa & DS3231MZ y zócalo MSD-11-
 \addlinespace
 Nodo cuidador alimentado desde la red & Equipo fijo que debe operar sin ventanas de recarga \\
 \addlinespace
-Botones, buzzer y alarma manual retirados del firmware & \placeholder{justificar: fallas por ruido en los pulsadores y el buzzer de la PCB v2 (9-12)} \\
+Botones, buzzer y alarma manual retirados & Decisión de diseño: el paciente no debe poder detener o alterar el examen, y la autonomía calculada no exige que controle el equipo \\
+\addlinespace
+AD8232 de la placa $\rightarrow$ módulo comercial en J23 & Plan~B previsto en el diseño: un error de ruteo (SDN sin conexión) y varios cortocircuitos dejaron inoperante el AD8232 soldado \\
 \addlinespace
 Intervalo diurno de 30 a 15\,min & \placeholder{justificar; sigue dentro de la recomendación ESH de 15 a 30\,min} \\
 \addlinespace

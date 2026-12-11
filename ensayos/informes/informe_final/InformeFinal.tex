@@ -100,7 +100,7 @@
 
 \begin{abstract}
 Este informe documenta el prototipo final GSB3000, un equipo portátil de bajo costo y no diagnóstico que registra durante 24\,h el electrocardiograma (ECG) de una derivación y la presión arterial por el método oscilométrico, y que avisa a un cuidador por Bluetooth Low Energy cuando detecta una condición de alarma. El equipo se construyó sobre tres placas de diseño propio montadas en una caja impresa que se fija a la manga de presión: una placa principal con el \textit{front-end} AD8232, el acondicionamiento de presión en rutas DC y AC, el microcontrolador nRF52840 con Zephyr, la microSD, el RTC, la IMU y tres reguladores conmutados; una placa de interfaz, y una placa del pack 2S de celdas 18650. Un nodo cuidador basado en ESP32 y alimentado desde la red sirve un panel web con la telemetría y las alarmas. Se presentan el diseño de bajo nivel, la implementación de cada bloque, los ensayos realizados y el análisis de cumplimiento de los 43 requerimientos, junto con el costo de materiales, el análisis de riesgo eléctrico según ECMA-287 y la revisión de los estándares que fijan las especificaciones del proyecto.
-\placeholder{Agregar 2 frases con los resultados cuantitativos principales: n.º de requerimientos que cumplen, error de FC, error de presión tras calibrar, autonomía medida, latencia de alarma (102\,ms en VT-LAT) y costo unitario.}
+El registro en la microSD no perdió tramas, el enlace entregó el 100\,\% de los paquetes con una latencia mediana de 71,7\,ms y la presión quedó a menos de 8\,mmHg de un tensiómetro comercial; la SNR del ECG (16,0\,dB en reposo) y el alcance del enlace (5\,m) no alcanzan sus especificaciones. \placeholder{costo unitario}
 \end{abstract}
 
 \begin{IEEEkeywords}
