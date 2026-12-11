@@ -1,0 +1,235 @@
+
+
+\subsection{Responsables por bloque}
+
+Como se detalla en la Tabla~\ref{tab:responsables}, cada uno de los bloques fue asignado a un miembro del equipo. La asignación agrupa los bloques con afinidad técnica: quien diseña el ECG diseña también la interfaz que muestra sus datos, y quien diseña el subsistema de presión, que es el mayor consumidor, se hace cargo del bloque de alimentación.
+
+\begin{table}[!htbp]
+\centering
+\caption{Responsables por bloque funcional}
+\label{tab:responsables}
+\begin{tabular}{@{}L{2.8cm}L{2.3cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{Responsable} \\
+\midrule
+ECG + protecciones & Sebastián Lorca  \\
+Presión + protecciones & Benjamín Landeta \\
+MCU + control & Germán Hoffman\\
+Alimentación + protecciones & Benjamín Landeta  \\
+Interfaz (HMI) & Sebastián Lorca \\
+Nodo cuidador & Germán Hoffman  \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Carta Gantt orientada a los avances}
+
+La Tabla~\ref{tab:gantt} ordena la planificación por bloque según los hitos de presentación del semestre: PRE-1 corresponde a la primera entrega y PRE-6 a la presentación final del curso. Cada celda indica el resultado que el bloque debe mostrar en esa presentación, de modo que el avance se evalúa por entregables verificables y no por horas dedicadas.
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\caption{Planificación del trabajo semestral por bloque e hito de avance}
+\label{tab:gantt}
+\begin{tabular}{@{}L{2.6cm}L{2.15cm}L{2.15cm}L{2.15cm}L{2.15cm}L{2.15cm}L{2.15cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{PRE-1} & \textbf{PRE-2} & \textbf{PRE-3} & \textbf{PRE-4} & \textbf{PRE-5} & \textbf{PRE-6} \\
+\midrule
+ECG + protecciones & Comprar AD8232 & Obtener mediciones simuladas & Comunicación con MCU & Envío de datos ECG a MCU & Control de \textit{lead-off} & Funcionamiento correcto \\
+Presión + protecciones & Caracterizar y calibrar el sensor con barómetro & Obtener envolvente oscilométrica con la ruta AC & Controlar el inflado y desinflado a 2-3 mmHg/s & Verificar las tres capas de corte por sobrepresión & Validar exactitud contra tensiómetro comercial & Obtener el montaje final con la misma calibración y protecciones \\
+MCU + control & Crear el GATT, hilos e interrupciones & Medir la presión & Medir el ECG & Conectarse al nodo & Validar consumos de batería y tiempos de las tareas & Trabajar en el procesamiento offline \\
+Alimentación + protecciones & Armar el pack y medir su capacidad real de descarga & Validar los rieles en todo el rango del pack & Montar sistema de conmutación con Mosfet high-side, medición de batería y protecciones & Verificar el corte de alimentación ECG accionado por alimentación USB & Realizar perfil de consumo del Holter con el INA219 & Realizar pruebas reales con medición continua por 24 h. \\
+Interfaz (HMI) & Conectar y probar OLED & Conectar y probar Buzzer & Poder visualizar el OLED manteniendo presionado el botón & Poder iniciar el estado activo del Holter & Recibir correctamente alarmas & Crear caja final con la interfaz y MCU\\
+Nodo cuidador & Crear página web HTML & Establecer conexión por BLE & Observar mediciones y estados & Actualizar umbrales & Visualizar alarmas & Validar recepción de alarmas \\
+Integración de sistema & Conectar la interfaz con el MCU & Incorporar la NIBP & Incorporar el ECG & Conectar el nodo con el sistema funcionando & Incluir la medición del sensor IMU & Validar las señales offline \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+El cronograma detallado se presenta en la Fig.~\ref{fig:gantt}, y la Tabla~\ref{tab:planificacion} lo resume por sprint de dos semanas junto con los hitos H1 a H4. La carta Gantt muestra que el camino crítico pasa por la fabricación de las dos PCB: cada una ocupa casi un sprint completo entre el envío y la recepción, por lo que el firmware y la caja avanzan en paralelo y no deben bloquear esos envíos.
+
+\begin{figure*}[!tbp]
+  \centering
+  \includegraphics[width=0.9\textwidth]{fig/gantt_capstone.pdf}
+  \caption[Carta Gantt del proyecto]{Carta Gantt del proyecto. Las barras agrupan las tareas por etapa,
+           las líneas segmentadas marcan los hitos H1--H4 y las bandas
+           alternadas, los sprints de dos semanas.}
+  \label{fig:gantt}
+\end{figure*}
+
+\begin{table}[!htbp]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{4pt}
+  \caption{Planificación resumida por sprint (24-08-2026 a 30-11-2026)}
+  \label{tab:planificacion}
+  \begin{tabular}{@{}L{0.75cm}L{1.35cm}L{4.95cm}L{0.75cm}@{}}
+    \toprule
+    \textbf{Sprint} & \textbf{Fechas} & \textbf{Objetivo y actividades principales} & \textbf{Hito} \\
+    \midrule
+    S1 & 24-08 a 06-09 & Diseño de alto y medio nivel: requisitos, diagrama de bloques, interfaces y topologías por bloque. & --- \\
+    S2 & 07-09 a 20-09 & Diseño de bajo nivel, BOM final, compra de componentes y electrodos; inicio de caja 1 y PCB 1. & H1 \\
+    S3 & 21-09 a 04-10 & Layout de PCB 1 con bloques separados y puntos de test; modelo 3D de la caja; inicio del firmware. & --- \\
+    S4 & 05-10 a 18-10 & Fabricación y recepción de PCB 1, impresión y verificación de la caja 1, drivers de periféricos. & --- \\
+    S5 & 19-10 a 01-11 & Soldadura, test por bloque, integración y campaña de ensayos de laboratorio (presión, pulso, BLE, microSD, interfaces, RTC, convertidores, inflado). & H2 \\
+    S6 & 02-11 a 15-11 & Reducción de tamaño de la PCB, caja revisada, correcciones de firmware y envío de PCB 2. & --- \\
+    S7 & 16-11 a 30-11 & Validación de PCB 2 en entorno real, medición de consumo, diseño y fabricación de la versión final e integración completa. & H3, H4 \\
+    \bottomrule
+  \end{tabular}
+
+  \vspace{0.4em}
+  \begin{minipage}{\columnwidth}
+  \raggedright
+  H1: fin de la etapa de diseño (12-09). H2: primer prototipo (01-11). H3: segundo prototipo (23-11). H4: cierre del proyecto (30-11).
+  \end{minipage}
+\end{table}
+
+\subsection{Estado actual y cambios respecto de la planificación original}
+\label{sec:estado_plan}
+
+\placeholder{Situar el proyecto en la carta Gantt a la fecha de entrega (sprint S5, previo al hito H2 del 01-11): qué hitos se cumplieron, cuáles se atrasaron y en cuántos días, y si el camino crítico (envío y recepción de las PCB) cambió. Actualizar la Fig.~\ref{fig:gantt} marcando el avance real sobre cada barra.}
+
+La Tabla~\ref{tab:estado_plan} contrasta lo planificado para cada sprint con lo
+logrado a la fecha y justifica cada desviación.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Avance real frente a la planificación original}
+\label{tab:estado_plan}
+\begin{tabular}{@{}L{0.75cm}L{2.3cm}L{2.3cm}L{2.55cm}@{}}
+\toprule
+\textbf{Sprint} & \textbf{Planificado} & \textbf{Logrado} & \textbf{Desviación y justificación} \\
+\midrule
+S2 & Compra de componentes y electrodos & \placeholder{completar} & \placeholder{completar} \\
+\addlinespace
+S3 & Layout de PCB 1 e inicio del firmware & \placeholder{completar} & \placeholder{completar} \\
+\addlinespace
+S4 & Fabricación y recepción de PCB 1; caja 1 & \placeholder{p.\,ej., PCB 1 enviada; circuito del motor separado en una PCB propia} & \placeholder{completar} \\
+\addlinespace
+S5 & Soldadura, test por bloque y campaña de ensayos & \placeholder{ensayos ejecutados, Tabla~\ref{tab:resumen_ensayos}} & \placeholder{completar} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Explicar cómo se reprograman las tareas atrasadas en S6 y S7 sin mover los hitos H3 y H4, o justificar el cambio de hito si es inevitable.}
+
+\subsection{Plazos clave y reparto del trabajo}
+
+Tres plazos condicionan al resto de la planificación y se destacan por
+separado en la Tabla~\ref{tab:plazos_clave}: la compra de materiales, la
+integración de bloques y la construcción del prototipo final.
+
+La compra de materiales es el primero porque gobierna todo lo que viene
+después: buena parte de la lista de materiales se importa
+(Sección~\ref{sec:presupuesto}), de modo que la orden debe emitirse en S2 para
+que los componentes estén disponibles cuando S3 los necesite para cerrar el
+layout. Un atraso aquí se propaga a todos los hitos siguientes sin posibilidad
+de recuperarlo, y es la razón por la cual los dos componentes de mayor riesgo
+tienen una segunda fuente disponible en Chile.
+
+\begin{table}[!htbp]
+\centering
+\caption{Plazos clave del proyecto}
+\label{tab:plazos_clave}
+\begin{tabular}{@{}L{2.5cm}L{1.5cm}L{4.0cm}@{}}
+\toprule
+\textbf{Actividad} & \textbf{Plazo} & \textbf{Condición de cierre} \\
+\midrule
+Compra de materiales & S2, antes del 20-09 & Lista de materiales cerrada, stock verificado y orden emitida \\
+\addlinespace
+Envío de PCB 1 a fabricación & S4, antes del 16-10 & Gerbers revisados y aprobación docente obtenida \\
+\addlinespace
+Integración de bloques & S5, 25-10 a 27-10 & Los bloques operan simultáneamente sin acoplamiento ni caída de rieles \\
+\addlinespace
+Envío de PCB 2 & S6, antes del 16-11 & Camino crítico: se envía sin esperar al cierre del firmware \\
+\addlinespace
+Construcción del prototipo final & S7, 23-11 a 26-11 & Caja y PCB definitivas fabricadas y ensambladas \\
+\addlinespace
+Validación final integrada & S7, 28-11 a 30-11 & Ensayo continuo de 24\,h y evidencia capturada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El reparto del trabajo sigue la asignación por bloque del
+Tabla~\ref{tab:responsables} durante las etapas de diseño, en las que cada
+integrante avanza de forma autónoma sobre su propio bloque. Las etapas de
+integración (S5), validación en entorno real y construcción del prototipo final
+(S7) no tienen un responsable único y se ejecutan en conjunto: los problemas
+que aparecen ahí son de acoplamiento entre bloques, y un solo integrante que
+conoce únicamente su bloque no puede diagnosticarlos. Los ensayos individuales
+mantienen, en cambio, al responsable del bloque correspondiente, según se
+indica en la última columna de la Tabla~\ref{tab:matriz_ensayos}.
+
+La Tabla~\ref{tab:reparto_avance} detalla el trabajo que cada integrante
+realizó efectivamente durante este avance.
+
+\begin{table}[!htbp]
+\centering
+\caption{Trabajo realizado por integrante en este avance}
+\label{tab:reparto_avance}
+\begin{tabular}{@{}L{2.2cm}L{5.8cm}@{}}
+\toprule
+\textbf{Integrante} & \textbf{Trabajo realizado} \\
+\midrule
+Germán Hoffman & Realización del firmware del Holter y Nodo. Preparación de la prueba de 15 minutos. \\
+\addlinespace
+Benjamín Landeta & \placeholder{tareas, ensayos ejecutados y secciones redactadas} \\
+\addlinespace
+Sebastián Lorca & \placeholder{tareas, ensayos ejecutados y secciones redactadas} \\
+\addlinespace
+Equipo & Debugeuo e identificación de errores en la PCB 1. Realización de la prueba de los 15 minutos de mediciones, elaboración de la presentación y planificación de la PCB 2. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Presupuesto y origen de los materiales}
+\label{sec:presupuesto}
+
+La Tabla~\ref{tab:presupuesto} detalla el origen de cada material según tres
+categorías: compra en el extranjero (EXT, principalmente Aliexpress), compra en
+Chile (CL, distribuidoras de Santiago) y disponible en el Fab-Lab del curso
+(FL, sin costo para el grupo).
+\placeholder{Reemplazar los precios cotizados por el costo real de compra y cerrar los ítems pendientes (ADS1115, IP2326, IMU), incluyendo la fabricación de las PCB.}
+
+\begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{4pt}
+\caption{Presupuesto estimado y origen de los materiales}
+\label{tab:presupuesto}
+\begin{tabular}{@{}L{2.8cm}L{0.7cm}L{1.5cm}L{0.95cm}L{1.5cm}@{}}
+\toprule
+\textbf{Componente} & \textbf{Cant.} & \textbf{Precio unit.} & \textbf{Origen} & \textbf{Proveedor} \\
+\midrule
+AD8232 & 1 & \$6.200 & EXT & Aliexpress \\
+XGZP6847A & 1 & \$2.491 & EXT & Aliexpress \\
+SuperMini nRF52840 & 1 & \$3.255 & EXT & Aliexpress \\
+ESP32-WROOM-32 & 1 & --- & FL & Fab-Lab \\
+TPS63070 & 1 & \$2.704 & EXT & Aliexpress \\
+MCP1700-330 & 1 & \$1.193 & EXT & Aliexpress \\
+ADS1115 & 1 & --- & EXT & Por cotizar \\
+IP2326 & 1 & --- & EXT & Aliexpress \\
+BMS HX-2S-JH20 & 1 & \$1.621 & EXT & Aliexpress \\
+IRLML6344 / 6401 & 100 & \$2.830 & EXT & Aliexpress \\
+Bomba + válvula NC & 1+1 & --- & PP & Propio \\
+Celdas 18650 & 4 & --- & FL & Fab-Lab \\
+microSD 1\,GB & 1 & \$876 & EXT & Aliexpress \\
+RTC DS3231 & 1 & \$2.689 & EXT & Aliexpress \\
+OLED SSD1306 & 1 & \$3.531 & EXT & Aliexpress \\
+IMU de 6 ejes & 1 & --- & NC & No cotizado \\
+Electrodos Red Dot Multiuso 2228& 50 & \$114 & CL & iVMedical \\
+INA219 (instrumento) & 1 & --- & PP & Propio \\
+Pasivos y conectores & --- & --- & FL & Fab-Lab \\
+PCB (por revisión) & --- & --- & FL & Fab-Lab \\
+Caja impresa en 3D & --- & --- & PP & Propio \\
+\midrule
+\textbf{Total estimado} & \multicolumn{4}{l}{\$33.090 (ítems cotizados)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Riesgos de planificación}
+Entre los riesgos que podrían atrasar la carta Gantt se encuentra la destrucción de un componente crítico, como el MCU, la bomba y el AD8232, requiriendo de tiempo para su nueva adquisición para luego poder probar el o los módulos particulares. Por ello, estos se tratarán con extremo cuidado. Otro riesgo es obtener malas mediciones tanto en tiempo real como offline, lo cual significaría investigar, modificar y/o complementar los filtros y cálculos actuales, enfrentando un escenario lento y de incertidumbre.
+
+Finalmente, existe un riesgo de concentración de conocimiento en el firmware del Holter: Zephyr es un sistema operativo de tiempo real que no se enseña en ningún curso de la carrera, por lo que su curva de aprendizaje recae principalmente sobre el integrante con experiencia previa en él. Si esa persona debiese dedicar más tiempo a otro ramo o enfrentara un imprevisto, el resto del equipo podría quedar bloqueado para continuar o depurar el firmware. Para mitigar este riesgo, el equipo realizará sesiones periódicas de traspaso de conocimiento y revisión conjunta del código, de manera que todos los integrantes comprendan al menos a grandes rasgos la arquitectura de hilos y el uso del \textit{scheduler} de Zephyr, y no dependan de una sola persona para avanzar en ese bloque.

@@ -12,7 +12,8 @@
 %  y según programa.pdf X-C (limitaciones, análisis crítico y trabajo
 %  individual de cada integrante: Secs. 7 y 8).
 %
-%  Compilar: latexmk -pdf InformeFinal.tex   (o subir la carpeta a Overleaf)
+%  Compilar en VS Code (LaTeX Workshop): abrir este archivo y Ctrl+Alt+B.
+%  Por consola: .\compilar.ps1  (pdflatex + bibtex + 2x pdflatex; PDF en build/)
 %  Pendientes: buscar "placeholder{" y "figuraPendiente" en sections/.
 % =====================================================================
 \documentclass[conference]{IEEEtran}
@@ -34,6 +35,7 @@
 \usepackage{tikz}
 \usepackage{cite}
 \usepackage[hidelinks,colorlinks=true,linkcolor=azulPUC,citecolor=azulPUC,urlcolor=azulPUC]{hyperref}
+\usepackage{xurl}
 
 \renewcommand{\abstractname}{Resumen}
 \renewcommand{\IEEEkeywordsname}{Palabras clave}

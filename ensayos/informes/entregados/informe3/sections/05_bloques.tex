@@ -1,0 +1,137 @@
+
+% Las figuras anchas de esta sección se definen al comienzo para que LaTeX
+% pueda ubicarlas desde la primera página de la sección.
+\begin{figure*}[!tbp]
+\centering
+\IfFileExists{fig/block_diagram.png}{%
+  \includegraphics[width=0.78\textwidth]{fig/block_diagram.png}%
+}{%
+  \figuraPendiente{0.85\textwidth}{5cm}{Diagrama de bloques a nivel de sistema\\\placeholder{compilar documentation/requisitos/figuras/block\_diagram/block\_diagram.tex}}%
+}
+\caption{Diagrama de bloques a nivel de sistema: nodo Holter, nodo cuidador y sistema externo (nube).}
+\label{fig:bloques}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+    \centering
+    \IfFileExists{fig/Nodo.png}{%
+        \includegraphics[width=0.66\textwidth]{fig/Nodo.png}%
+    }{%
+        \figuraPendiente{0.72\textwidth}{4cm}{Diagrama de bloques del nodo cuidador}%
+    }
+    \caption{Diagrama de bloques del nodo cuidador: ESP32 con BLE y Wi-Fi repartidos en sus dos núcleos.}
+    \label{fig:bloques_nodo}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+\centering
+\IfFileExists{fig/block_diagram_medio.png}{%
+  \includegraphics[width=0.78\textwidth]{fig/block_diagram_medio.png}%
+}{%
+  \figuraPendiente{0.85\textwidth}{5cm}{Diagrama de bloques de medio nivel del Holter.\\\placeholder{compilar documentation/requisitos/figuras/block\_diagram/block\_diagram.tex}}%
+}
+\caption{Diagrama de bloques de medio nivel del Holter.}
+\label{fig:bloques_medio}
+\end{figure*}
+
+\begin{figure*}[!tbp]
+    \centering
+    \IfFileExists{fig/MCU.png}{%
+        \includegraphics[width=0.62\textwidth]{fig/MCU.png}%
+    }{%
+        \figuraPendiente{0.68\textwidth}{5cm}{Diagrama de bloques del MCU}%
+    }
+    \caption{Diagrama de bloques del MCU: periféricos del nRF52840, prioridades de interrupción e hilos del firmware.}
+    \label{fig:bloques_mcu}
+\end{figure*}
+
+\subsection{Diagrama de alto nivel}
+
+La Fig.~\ref{fig:bloques} muestra la arquitectura funcional del sistema a nivel de alto nivel: el nodo Holter (sensado de ECG y presión, procesamiento local, almacenamiento y comunicación inalámbrica), el nodo cuidador (recepción, HMI local y acceso por Wi-Fi) y el enlace entre ambos.
+
+En el Holter, el bloque de Sensores acondiciona las señales de pulso (ECG) y de presión antes de entregarlas al MCU, que además gobierna los Actuadores (bomba y solenoide), la HMI, el RTC y el almacenamiento local. El bloque de Energía reúne las baterías, el BMS con sus protecciones, el conversor que genera los rieles y la medición de batería. Las líneas rojas representan la distribución de energía, las negras las señales y el control, y las azules los enlaces inalámbricos. El nodo cuidador replica la misma división en Energía, Procesamiento y HMI, pero se alimenta de una fuente externa. El bloque ``Cloud'' representa el acceso remoto al panel que sirve el nodo: en la implementación actual ese acceso se hace desde la red Wi-Fi local (Sección~\ref{sec:implementacion}), y la conexión con un servicio externo queda como extensión futura.
+
+\subsection{Diagramas de medio nivel}
+
+La Fig.~\ref{fig:bloques_nodo} muestra el nodo cuidador. El ESP32 recibe por BLE la telemetría y las alarmas del MCU del Holter en su núcleo~0, y en su núcleo~1 sirve por Wi-Fi la página HTML a la que accede el dispositivo del cuidador (computador, tablet o teléfono). Esa página ofrece cuatro vistas: el modo técnico para configurar umbrales, las alarmas con su confirmación, los estados del equipo (electrodos, batería, bomba y válvula) y las métricas (FC y presión). La separación por núcleo es la que se justifica en la Arquitectura de Comunicación de la Sección~\ref{sec:soluciones}: evita que una petición web lenta bloquee la recepción BLE.
+
+La Fig.~\ref{fig:bloques_medio} detalla el Holter en cinco zonas y distingue, mediante la leyenda de colores, cada riel de alimentación (VBat, 6\,V, 3,7\,V, 3,3\,VA y 3,3\,VD) y cada tipo de señal (analógica, digital, SPI e I2C). Se destacan tres decisiones de diseño. Primero, cada consumidor intermitente (el AD8232, el sensor de presión, el divisor de batería y el buck-boost de 6\,V) tiene su propio Mosfet de conmutación, lo que permite apagarlo fuera de su ventana de uso. Segundo, la línea que va desde el bloque ``Cargador + USB C'' hasta el Mosfet del AD8232 implementa el corte de hardware de PWR-4: mientras hay tensión en el conector, el ECG queda sin alimentación. Tercero, la Interfaz incluye el ``Botón eventos'' con que el paciente marca sus síntomas (EMB-6). El diagrama conserva el MPS20N0040D como sensor de presión, que es la segunda fuente evaluada; el componente principal es el XGZP6847A (Sección~\ref{sec:soluciones}). Además, el divisor de batería se dibuja como entrada analógica directa al MCU, pero en el diseño actual su salida se digitaliza con el ADS1015 por I2C.
+
+La Fig.~\ref{fig:bloques_mcu} desglosa el bloque de procesamiento dentro de la placa SuperMini nRF52840. A la izquierda se ubican los periféricos que conectan con el resto del Holter: el SAADC recibe el ECG, la presión y las banderas de \textit{lead-off}; el bus I2C atiende la pantalla OLED y el RTC; el SPI escribe en la microSD, y los GPIO accionan la bomba, la válvula y el buzzer. Al centro, la tabla de interrupciones reproduce el esquema de prioridades de la Sección~\ref{sec:soluciones}: niveles 0, 1 y 4 para el \textit{SoftDevice}, 2 para el corte por sobrepresión mediante el comparador COMP, 3 para el \textit{buffer} del EasyDMA y 5 para el botón y el \textit{lead-off}. A la derecha se listan los hilos de Zephyr. PPI y EasyDMA permiten que la adquisición ocurra sin intervención de la CPU, y el WDT supervisa que ningún hilo quede bloqueado. Al igual que en el diagrama de medio nivel, el divisor de batería aparece conectado al SAADC; la figura es previa a la incorporación del ADS1015, que en el diseño actual cuelga del mismo bus I2C de la OLED y el RTC.
+
+\subsection{Diagrama de bloques de bajo nivel}
+\label{sec:bajo_nivel}
+
+\begin{figure*}[!tbp]
+\centering
+\IfFileExists{fig/sch_holter_v0.1.pdf}{%
+  \includegraphics[trim={1cm 11.2cm 6cm 9.2cm}, clip, width=0.8\textwidth]{fig/sch_holter_v0.1.pdf}%
+}{%
+  \figuraPendiente{0.9\textwidth}{6cm}{Diagrama de bloques de bajo nivel\\\placeholder{exportar hardware/kicad/holter/holter.kicad\_sch a PDF}}%
+}
+\caption[Diagrama de bloques de bajo nivel del Holter]{Diagrama de bloques de bajo nivel: esquemático jerárquico del nodo Holter (v0.1), organizado en las zonas Sensores, Interfaz, Actuadores, Procesamiento y Energía.}
+\label{fig:bajo_nivel}
+\end{figure*}
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\caption{Descripción de las zonas del diagrama de bloques de bajo nivel}
+\label{tab:bajo_nivel}
+\begin{tabular}{@{}L{2.3cm}L{3.0cm}L{8.4cm}L{2.4cm}@{}}
+\toprule
+\textbf{Zona} & \textbf{Subdivide a} & \textbf{Contenido y función} & \textbf{Requerimientos} \\
+\midrule
+Sensores --- ECG & \textit{Frontend} ECG & AD8232 en configuración \textit{Lead II} (U3) según el circuito de monitoreo de forma de onda de la hoja de datos (pasa-altos de 0,5\,Hz y pasa-bajos de 40\,Hz), red de electrodos RA/LA/RL con resistencias de limitación de corriente de 180\,k$\Omega$ y 360\,k$\Omega$, jumper de referencia y punto de prueba de salida. Riel analógico propio \texttt{+3,3VA\_ECG}. & ECG-1 a ECG-5, PWR-3 \\
+\addlinespace
+Sensores --- Presión & Subsistema de presión (sensado) & Sensor de puente resistivo con acondicionamiento en amplificador operacional dual, rutas DC y AC separadas según la arquitectura de referencia de TI \cite{ti_tida010266}. Riel analógico propio \texttt{+3,3VA\_Prs}. & PRS-1 a PRS-3 \\
+\addlinespace
+Interfaz & Adquisición y control (HMI) & Buzzer (BZ1) con diodo \textit{flyback} y transistor de conmutación; pulsadores de encendido y de eventos con resistencias de \textit{pull}; dos LED indicadores con resistencia limitadora. Todo gobernado por GPIO del MCU. & EMB-4, EMB-6, ALM-4 \\
+\addlinespace
+Actuadores & Subsistema de presión & Dos ramas idénticas (bomba y válvula solenoide): cada una cuenta con fusible en serie con el riel +6V, un diodo flyback en antiparalelo con cada actuador, un Mosfet high-side accionado por PWM del MCU para controlar el flujo del actuador, un jumper de aislación para hacer pruebas por bloque y puntos de prueba. & PRS-4, PWR-3 \\
+\addlinespace
+Procesamiento & Adquisición y control (MCU) & Módulo SuperMini nRF52840, con \textit{headers} dedicados hacia la tarjeta microSD (SPI) y hacia el RTC DS3231 (I2C). & EMB-1, EMB-2 \\
+\addlinespace
+Energía & Alimentación & Entrada de batería con divisor de tensión de 200\,k$\Omega$/100\,k$\Omega$ conmutado y ADC externo ADS1015 (I2C) para medir el pack, buck-boost TPS63070 a \texttt{+6V}, buck LM2596 a \texttt{+3,7V} y LDO MCP1700-330 a \texttt{+3,3VA}. & PWR-1, PWR-2, PWR-6 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+El nivel medio de la Fig.~\ref{fig:bloques_medio} se subdivide, a su vez, en la hoja jerárquica del esquemático KiCad del nodo Holter, organizada en cinco zonas que llegan hasta el nivel de componente: Sensores, Interfaz, Actuadores, Procesamiento y Energía. La Fig.~\ref{fig:bajo_nivel} corresponde a la versión v0.1 de esa hoja, que constituye un primer cierre del diseño de bajo nivel y no la versión congelada para fabricación: los valores exactos, las tolerancias y los \textit{footprints} se fijan definitivamente antes del envío a fabricación de la PCB~1 (hito H1, Sección~\ref{sec:planificacion}).
+
+\subsubsection{Descripción de los bloques de bajo nivel}
+
+Cada zona del esquemático es una subdivisión de un bloque de mayor jerarquía de la Fig.~\ref{fig:bloques_medio} y conserva la funcionalidad asignada a ese bloque, como se resume en la Tabla~\ref{tab:bajo_nivel}.
+
+El esquemático deja explícitos los rieles compartidos por todas las zonas: \texttt{+BATT} (pack 2S, 4,8 a 8,7\,V), \texttt{+3,7V} (salida del buck), \texttt{+3,3V} (dominio digital, LDO de la placa SuperMini), \texttt{+3,3VA} (dominio analógico, MCP1700-330) con sus dos derivaciones locales \texttt{+3,3VA\_ECG} y \texttt{+3,3VA\_Prs}, y \texttt{+6V} (salida del buck-boost, exclusiva para bomba y válvula). Un bloque adicional del esquemático declara las banderas \texttt{PWR\_FLAG} de cada riel, requeridas por la verificación de reglas eléctricas (ERC) de KiCad. La figura v0.1 es previa a la incorporación del ADS1015, que se agregó al esquemático junto con los circuitos del buck de 3,7\,V y del buck-boost de 6\,V.
+
+\subsubsection{Conexiones entre bloques de bajo nivel}
+
+A diferencia de las interfaces de nivel medio, que fijan protocolo y rango, la Tabla~\ref{tab:conexiones_bajo} define la conexión a nivel de red y pin dentro del esquemático.
+
+\begin{table}[!htbp]
+\centering
+\caption{Conexiones entre las zonas del esquemático}
+\label{tab:conexiones_bajo}
+\begin{tabular}{@{}L{1.9cm}L{6.0cm}@{}}
+\toprule
+\textbf{Entre} & \textbf{Conexión} \\
+\midrule
+Sensores (ECG) $\rightarrow$ Procesamiento & Salida \texttt{OUT} del AD8232 hacia el canal P0.31 del SAADC, referida a \texttt{+3,3VA\_ECG}/2. Pines \textit{lead-off} hacia GPIO. \\
+\addlinespace
+Sensores (Presión) $\rightarrow$ Procesamiento & Salidas de las rutas DC y AC hacia los canales P0.02 y P0.29 del SAADC, referidas a \texttt{+3,3VA\_Prs}/2. \\
+\addlinespace
+Procesamiento $\rightarrow$ Actuadores & PWM del MCU hacia el \textit{gate} del Mosfet de cada rama; cada rama protegida en serie por su fusible reseteable sobre \texttt{+6V}. \\
+\addlinespace
+Procesamiento $\leftrightarrow$ Interfaz & GPIO hacia el transistor del buzzer; entradas GPIO desde los pulsadores; salidas GPIO hacia los LED. \\
+\addlinespace
+Procesamiento $\leftrightarrow$ Memoria y tiempo & Bus SPI hacia la tarjeta microSD y bus I2C hacia el RTC DS3231. \\
+\addlinespace
+Energía $\rightarrow$ Procesamiento & Red \texttt{Batt} (salida del divisor) hacia el ADS1015, leído por el mismo bus I2C; el GPIO P1.00 conmuta el divisor y el ADS1015. \\
+\addlinespace
+Energía $\rightarrow$ Todas & Rieles \texttt{+BATT}, \texttt{+3,7V}, \texttt{+3,3V}, \texttt{+3,3VA} (y derivaciones), \texttt{+6V}, referidos a \texttt{GND} común. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La tabla deja a la vista la restricción que motivó el ADS1015: los tres canales del SAADC disponibles en la SuperMini quedan ocupados por el ECG y las dos rutas de presión, por lo que la medición de batería entra por el bus~I2C.

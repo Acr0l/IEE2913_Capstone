@@ -1,0 +1,539 @@
+
+El avance de esta entrega se concentra en el nodo cuidador. Su bloque de
+alimentación está cerrado a nivel de esquemático, con valores y encapsulados
+definidos, y su firmware ya opera y fue validado con el ensayo de latencia
+VT-LAT. El nodo Holter permanece en la etapa de diseño de bajo nivel descrita
+en la Sección~\ref{sec:bajo_nivel}.
+
+\subsection{Estado de avance por bloque}
+
+La Tabla~\ref{tab:avance_bloques} resume el estado de cada bloque a la fecha
+de esta entrega y lo que falta para cerrarlo.
+
+\begin{table}[!htbp]
+\centering
+\caption{Estado de avance por bloque}
+\label{tab:avance_bloques}
+\begin{tabular}{@{}L{2.5cm}L{2.3cm}L{3.2cm}@{}}
+\toprule
+\textbf{Bloque} & \textbf{Estado} & \textbf{Pendiente} \\
+\midrule
+Nodo cuidador: alimentación y caja & Montado en la caja final sin mediciones aún & Mediciones de la Tabla~\ref{tab:resultados_alimentacion} \\
+\addlinespace
+Nodo cuidador: ESP32 e interfaz & Firmware operativo; latencia validada (VT-LAT) & Ensayo de mayor duración y enlace con el Holter real \\
+\addlinespace
+Holter: ECG & Diseño de bajo nivel & Layout de PCB, ajuste de ganancia y validación (VT-01 a VT-05) \\
+\addlinespace
+Holter: presión & Acondicionamiento AC simulado, bomba y válvula caracterizadas eléctricamente y Layout de PCB & Medición de velocidad inflado/desinflado, ensayo con manga y de fugas (VT-06, VT-07, VT-21) \\
+\addlinespace
+Holter: energía & Bloque armado; capacidad de las celdas medida (\SI{2.5}{\ampere\hour}) & Rieles en todo el rango del pack (VT-22) y perfil de consumo con INA219 (VT-09) \\
+\addlinespace
+Holter: MCU y control & Diseño de bajo nivel & Layout de PCB y validación \\
+\addlinespace
+Holter: ergonomía & Presupuesto de masa preliminar de 287\,g & Pesaje de las partes reales (VT-23) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Nodo cuidador: bloque de alimentación}
+\label{sec:impl_alimentacion}
+
+\subsubsection{Cambio respecto del diseño inicial}
+
+En la Sección~\ref{sec:soluciones} se planteó inicialmente alimentar el nodo
+cuidador con un pack de dos celdas 18650. Esa decisión se reemplaza por una
+alimentación desde la red eléctrica domiciliaria. El nodo cuidador es un equipo
+fijo dentro del hogar y debe permanecer operativo de forma continua para no
+perder alarmas: una alimentación por batería obligaría a recargarlo
+periódicamente, y cada recarga sería una ventana en la que el nodo deja de
+recibir telemetría del Holter. La alimentación desde la red elimina esa ventana
+y, además, retira del nodo la gestión de carga y balanceo que sí es necesaria
+en el Holter por ser este un dispositivo vestible.
+
+\subsubsection{Conversión AC/DC}
+
+La conversión de \SI{220}{\volt} AC a \SI{5}{\volt} DC se resuelve con el
+módulo HLK-PM01 \cite{hilink_hlkpm01} (PS2 en el esquemático de la
+Fig.~\ref{fig:nodo_alimentacion}), un conversor AC/DC aislado de \SI{3}{\watt}
+con entrada de 100 a \SI{240}{\volt} AC y salida de \SI{5}{\volt} a
+\SI{600}{\milli\ampere}. Su aislación galvánica separa el lado de red del lado
+de baja tensión, de modo que ningún nodo accesible del circuito de
+\SI{5}{\volt} queda referido al potencial de la red.
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/sch_nodo_v0.1.pdf}{%
+  \includegraphics[trim={2cm 9cm 15cm 2cm}, clip, width=\columnwidth]{fig/sch_nodo_v0.1.pdf}%
+}{%
+  \figuraPendiente{0.8\columnwidth}{3.5cm}{Bloque de alimentación del nodo cuidador\\\placeholder{exportar nodo.kicad\_sch a PDF}}%
+}
+\caption[Esquemático del nodo cuidador]{Esquemático del nodo cuidador: conversión de 220\,V AC a 5\,V DC con el HLK-PM01 y sus protecciones (arriba), conexiones de la DevBoard ESP32 e indicadores LED (abajo).}
+\label{fig:nodo_alimentacion}
+\end{figure}
+
+La Fig.~\ref{fig:nodo_alimentacion} muestra el recorrido de la energía: desde
+la bornera J1 la fase pasa por el fusible F1 y el varistor RV1, atraviesa el
+filtro de modo común FL1 y llega al HLK-PM01, cuya salida de \SI{5}{\volt} se
+filtra con C1 y se protege con el fusible reseteable F2. Los puntos de prueba
+TP1 a TP4 quedan a ambos lados del filtro. Del riel de \SI{5}{\volt} se
+alimenta la DevBoard con el chip ESP32-WROOM-32
+\cite{espressif_esp32_wroom32_datasheet}, cuyo regulador de a bordo deriva el
+riel de \SI{3.3}{\volt}. El margen de corriente entre la capacidad del
+conversor (\SI{600}{\milli\ampere}) y los picos que demanda el módulo durante
+la transmisión Wi-Fi es el punto que debe confirmarse experimentalmente, y se
+incorpora como medición en la Tabla~\ref{tab:resultados_alimentacion}.
+
+\subsubsection{Esquema de protecciones}
+
+El bloque incorpora cinco elementos de protección, repartidos entre el lado de
+red y el lado de baja tensión según el elemento que cada uno protege. La
+Tabla~\ref{tab:protecciones_nodo} los resume, y la justificación de cada uno se
+desarrolla a continuación.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption[Protecciones del bloque de alimentación del nodo cuidador]{Esquema de protecciones del bloque de alimentación del nodo cuidador}
+\label{tab:protecciones_nodo}
+\begin{tabular}{@{}L{2.3cm}L{2.85cm}L{2.85cm}@{}}
+\toprule
+\textbf{Componente (lado)} & \textbf{Amenaza que mitiga} & \textbf{Qué protege} \\
+\midrule
+F1, fusible lento de \SI{125}{\milli\ampere} (220\,V AC) & Sobrecorriente aguas arriba: falla interna del conversor que derive en consumo excesivo desde la red & La instalación eléctrica y el cableado de red frente a una falla del HLK-PM01 \\
+\addlinespace
+F2, fusible reseteable de \SI{750}{\milli\ampere} (5\,V DC) & Sobrecorriente aguas abajo: cortocircuito o sobreconsumo en la carga & El conversor, sin requerir reemplazo manual \\
+\addlinespace
+RV1, varistor 10D471K (220\,V AC) & Sobretensión: transitorios y picos de tensión en la red & Toda la electrónica aguas abajo, incluido el conversor \\
+\addlinespace
+FL1, filtro de modo común (220\,V AC) & Interferencia: ruido de conmutación generado por el conversor & La red eléctrica, frente al ruido conducido del nodo \\
+\addlinespace
+C1, capacitor de \SI{100}{\micro\farad} (5\,V DC) & Rizado residual y caídas ante picos de corriente & La carga (ESP32), estabilizando el riel de \SI{5}{\volt} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Protección contra sobrecorriente.} Se emplean dos dispositivos
+distintos porque protegen elementos distintos y en sentidos opuestos. Del lado
+de la red se ubica F1, un fusible \textit{lento} de \SI{125}{\milli\ampere}: su
+función es despejar una falla interna del conversor antes de que esta
+comprometa la instalación eléctrica. El carácter lento es deliberado, ya que un
+conversor AC/DC presenta una corriente de irrupción al energizarse, debida a la
+carga inicial de sus capacitores de entrada, muy superior a su consumo en
+régimen permanente; un fusible rápido interpretaría ese transitorio normal como
+una falla y abriría en cada encendido. El valor de \SI{125}{\milli\ampere} deja
+un margen amplio sobre el consumo nominal del módulo, que para
+\SI{3}{\watt} a \SI{220}{\volt} AC es del orden de las decenas de
+miliamperes, sin dejar de acotar la corriente de falla.
+
+Del lado de \SI{5}{\volt} se ubica F2, un fusible reseteable de
+\SI{750}{\milli\ampere} que actúa en el sentido contrario: protege al conversor
+frente a un cortocircuito o un sobreconsumo en la carga. Se elige un dispositivo
+reseteable porque una falla en el lado de baja tensión es recuperable y no
+justifica el reemplazo físico de un componente: al desaparecer la condición de
+falla, el polyfuse recupera su estado conductor sin intervención del usuario,
+lo que es especialmente relevante en un equipo que el cuidador opera sin
+conocimientos de electrónica.
+
+\textbf{Protección contra sobretensión.} El varistor RV1, de tipo
+10D471K (disco de \SI{10}{\milli\meter} y tensión de varistor de
+\SI{470}{\volt}), se conecta del lado de \SI{220}{\volt} AC. Su resistencia cae
+abruptamente al superarse su tensión de conducción, derivando la energía del
+transitorio y limitando la tensión que llega al conversor. La tensión de
+\SI{470}{\volt} se sitúa por sobre el valor de peak de la red en operación
+normal, que para \SI{220}{\volt} RMS es de aproximadamente
+\SI{311}{\volt}, de modo que el varistor no conduce durante el funcionamiento
+nominal y solo actúa ante un evento anómalo \cite{littelfuse_mov_abcs}.
+
+La ubicación relativa de RV1 y F1 no es arbitraria: el fusible debe quedar
+aguas arriba del varistor. Un varistor que ha absorbido energía por sobre su
+capacidad falla en cortocircuito, y en esa condición es el fusible de red el
+que despeja la falla. Invertir el orden dejaría un varistor degradado
+conduciendo de forma permanente sin ningún elemento que interrumpa esa
+corriente.
+
+\textbf{Protección contra interferencia electromagnética.} El filtro de modo
+común FL1 se ubica también del lado de \SI{220}{\volt} AC, y su propósito es el
+inverso al de las protecciones anteriores: no protege al nodo de la red, sino a
+la red del nodo. La conmutación interna del HLK-PM01 genera ruido de alta
+frecuencia que, sin filtrado, se propagaría como emisión conducida hacia la
+instalación eléctrica y podría afectar a otros equipos conectados a ella. El
+filtro de modo común presenta una impedancia alta a las corrientes de ruido que
+circulan en fase por ambos conductores y prácticamente nula a la corriente de
+alimentación, que circula en sentidos opuestos, de modo que atenúa la emisión
+sin interferir con la transferencia de potencia.
+
+\textbf{Protección contra rizado.} En la salida de \SI{5}{\volt} se dispone C1,
+un capacitor electrolítico de \SI{100}{\micro\farad}, que cumple dos funciones
+complementarias. La primera es filtrar el rizado residual de conmutación que el
+conversor entrega en su salida. La segunda, y la que condiciona el valor
+elegido, es actuar como reserva local de energía frente a las variaciones
+bruscas de consumo del ESP32: el módulo alterna entre un consumo de reposo bajo
+y picos de corriente durante la transmisión Wi-Fi, y el conversor no responde
+de forma instantánea a esos escalones. El capacitor suministra la carga durante
+el transitorio y evita que el riel caiga por debajo del margen de operación del
+módulo, lo que se manifestaría como reinicios espontáneos del nodo.
+
+\subsubsection{Indicadores y puntos de prueba}
+
+El bloque incorpora dos LED indicadores (D1 y D2, con resistencias limitadoras
+R1 de \SI{1}{\kilo\ohm} y R2 de \SI{510}{\ohm}) que señalizan la presencia de
+los rieles de \SI{5}{\volt} y \SI{3.3}{\volt}. Su función es de diagnóstico:
+permiten distinguir de inmediato, y sin instrumentos, si una falla del nodo se
+origina en la alimentación o aguas abajo de ella.
+
+Se incluyen además cuatro puntos de prueba (TP1 a TP4) sobre los nodos
+relevantes del bloque, de modo que las mediciones de la
+Tabla~\ref{tab:resultados_alimentacion} puedan realizarse sobre la placa
+montada sin necesidad de soldar cables ni de acceder a terminales del lado de
+red.
+
+\subsubsection{Montaje y verificación pendiente}
+
+El bloque de alimentación y la DevBoard ESP32 se montaron dentro de la caja final del nodo cuidador (Fig.~\ref{fig:nodo_caja}), con el fusible, el varistor, el filtro de modo común y los puntos de prueba accesibles según el esquemático de la Fig.~\ref{fig:nodo_alimentacion}.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/nodo_1.jpeg}
+\caption[Caja]{Caja del nodo cuidador}
+\label{fig:nodo_caja}
+\end{figure}
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/nodo_2.jpeg}
+\caption[Contenido caja]{Contenido de la caja del nodo cuidador}
+\label{fig:nodo_caja_contenido}
+\end{figure}
+Aún no se ejecutan las mediciones de la tabla~\ref{tab:resultados_alimentacion}, que fijan los criterios de aceptación con anterioridad al ensayo, de forma coherente con la Sección~\ref{sec:pruebas}.
+
+\begin{table}[!htbp]
+\centering
+\caption[Mediciones de verificación: alimentación del nodo cuidador]{Mediciones de verificación del bloque de alimentación del nodo cuidador}
+\label{tab:resultados_alimentacion}
+\begin{tabular}{@{}L{2.3cm}L{2.1cm}L{1.4cm}L{1.7cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel en vacío & \SI{5}{\volt} $\pm$5\,\% & No & Multímetro \\
+\addlinespace
+Tensión del riel a plena carga & \SI{5}{\volt} $\pm$5\,\% & No & Multímetro \\
+\addlinespace
+Rizado pico a pico en \SI{5}{\volt} & $\leq 100$\,mV$_{pp}$ & No & Osciloscopio \\
+\addlinespace
+Caída del riel ante pico de transmisión Wi-Fi & Sin reinicio del ESP32 & No & Osciloscopio \\
+\addlinespace
+Corriente de entrada en régimen permanente & Muy inferior a \SI{125}{\milli\ampere} (valor de F1) & No & Multímetro \\
+\addlinespace
+Consumo pico del nodo & Inferior a \SI{600}{\milli\ampere} & No & INA219 \\
+\addlinespace
+Actuación de F2 ante cortocircuito & Interrumpe y se recupera al retirar la falla & No & Fuente y carga \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+La medición del consumo pico frente a la capacidad del conversor es la más relevante de la lista, porque es la única que puede obligar a un cambio de componente: si los picos de transmisión del ESP32 se acercan a los \SI{600}{\milli\ampere} que entrega el HLK-PM01, la solución no es aumentar C1 de forma indefinida sino migrar a un conversor de mayor potencia de la misma familia, que mantiene el encapsulado y el patrón de pines.
+
+\subsection{Nodo cuidador: firmware y ensayo de latencia (VT-LAT)}
+\label{sec:impl_nodo_firmware}
+
+El firmware del nodo cuidador se implementó en el entorno PlatformIO. El nodo
+indica el estado de la conexión con un LED conectado a un GPIO, recibe la
+telemetría del Holter por BLE y la retransmite por WebSocket hacia el navegador
+cada 200\,ms. Como el Holter real aún no existe, se usó un emulador de Holter
+(otro ESP32) que imita sus datos solo para esta prueba, sin ser parte del
+sistema final.
+
+El firmware se divide en cinco archivos, que corresponden a las tareas
+descritas en la Arquitectura de Comunicación de la
+Sección~\ref{sec:soluciones}:
+
+\begin{itemize}[leftmargin=*]
+  \item \texttt{main.cpp}: arranca el sistema y crea las tareas.
+  \item \texttt{ble\_client.cpp}: se conecta al Holter por BLE y recibe su telemetría.
+  \item \texttt{web\_server.cpp}: levanta la red Wi-Fi local y sirve la página web que muestra los datos en tiempo real en cualquier navegador.
+  \item \texttt{heartbeat.cpp}: vigila que la conexión BLE no se caiga sin aviso (alarma 0x15).
+  \item \texttt{shared\_state.cpp}: guarda de forma segura los datos que las demás tareas comparten.
+\end{itemize}
+
+El emulador (\texttt{main\_holter.cpp}) corre en otro ESP32 y se hace pasar por
+el Holter: envía datos simulados de pulso, presión y ECG por BLE, exactamente en
+el mismo formato que usará el dispositivo definitivo. Existe únicamente para
+probar el nodo de principio a fin antes de tener el hardware del Holter
+terminado. Para capturar y analizar la prueba se escribieron dos
+\textit{scripts} en Python. El primero, \texttt{capture\_ws.py}, se conecta a la
+página que genera el nodo y registra cada dato que llega junto con su hora
+exacta de llegada. El segundo, \texttt{analyze\_latency.py}, calcula a partir
+de ese registro la latencia de cada paquete, la regularidad de su llegada y la
+cantidad de paquetes perdidos, y genera la figura y la tabla de resultados.
+
+El ensayo midió la latencia, la variación del intervalo entre llegadas
+(\textit{jitter}) y la pérdida de paquetes del camino completo entre el Holter
+emulado y el computador, capturando el WebSocket durante 100\,s y comparando lo
+recibido contra lo esperado. La Tabla~\ref{tab:vt-lat-resultados} resume las
+métricas obtenidas.
+
+\begin{table}[!htbp]
+\centering
+\caption{Resultados del ensayo VT-LAT}
+\label{tab:vt-lat-resultados}
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Métrica} & \textbf{Resultado} \\
+\midrule
+Latencia BLE$\rightarrow$WebSocket, media  & 102,2\,ms \\
+Latencia BLE$\rightarrow$WebSocket, P95    & 189,4\,ms \\
+Intervalo entre llegadas al PC, media      & 211,2\,ms \\
+\textit{Jitter} (desviación del intervalo) & 38,1\,ms \\
+Pérdida de enlace BLE (sin el corte)       & 3,83\,\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Durante la captura se detectó un corte de conexión de 52\,s, causado por el
+\textit{script} de captura y no por el enlace BLE, que explicaba casi toda la
+pérdida observada. Descontando ese evento puntual, la pérdida real del enlace
+fue de 3,83\,\%, bajo el 5\,\% exigido por MON-3. La latencia media de
+102,2\,ms (P95 de 189,4\,ms) queda casi dos órdenes de magnitud bajo el límite
+de 10\,s de ALM-4, por lo que el enlace no es el cuello de botella de la
+cadena de alarmas.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/vt_lat.png}
+\caption[Resultados del ensayo de latencia VT-LAT]{Resultados del ensayo de latencia VT-LAT: latencia de cada paquete a lo largo del ensayo (arriba) y distribución del intervalo entre paquetes consecutivos (abajo).}
+\label{fig:vt-lat}
+\end{figure}
+
+El panel superior de la Fig.~\ref{fig:vt-lat} muestra la latencia de cada
+paquete individual a lo largo del ensayo. Se observa un patrón oscilante que se
+repite cada pocos segundos, sin una tendencia creciente en el tiempo, lo que
+indica que el sistema no se degrada durante la prueba. El tramo vacío
+corresponde al corte de conexión de 52\,s ya descrito. El panel inferior
+muestra la distribución del intervalo entre paquetes consecutivos: la gran
+mayoría se concentra alrededor de los 200\,ms nominales, lo que confirma que el
+envío de telemetría mantiene un ritmo estable y cercano al de diseño.
+
+En conjunto, el enlace BLE a WebSocket del nodo cuidador muestra una latencia
+baja y estable ($\sim$100\,ms), un intervalo entre paquetes acotado alrededor de
+los 200\,ms de diseño y una pérdida de paquetes del orden de 3,8\,\%. El corte
+de conexión detectado se debió a una configuración demasiado estricta del
+\textit{script} de captura, que ya fue corregida. Dado que la muestra fue corta
+($\sim$1,6\,min), el ensayo se repetirá con una duración mayor para obtener una
+estimación más robusta.
+
+\subsection{Holter: subsistema de presión y actuadores}
+\label{sec:impl_presion}
+
+\subsubsection{Sensado y acondicionamiento}
+El sensor seleccionado es el XGZP6847A, un sensor de presión diferencial de puente resistivo de 0 a \SI{40}{\kilo\pascal} que incorpora acondicionamiento diferencial de señal (PRS-1). El acondicionamiento restante se resuelve con una etapa externa basada en la arquitectura de referencia TIDA-010266 \cite{ti_tida010266}: la salida diferencial del puente resistivo, se acondiciona en una primera etapa incluida en el modulo y esta salida se distribuye hacia dos rutas (PRS-2):
+
+\begin{itemize}
+  \item \textbf{Ruta DC:} entrega la tendencia lenta de presión a un canal del ADC del MCU, usada para conocer la presión instantánea de la manga durante el desinflado y para el corte de seguridad (PRS-4). Proviene directamente de la etapa de acondicionamiento diferencial.
+  \item \textbf{Ruta AC:} un filtro pasa-banda de dos etapas, con frecuencias de corte de \SI{0.5}{\hertz} y \SI{7}{\hertz} y ganancia en banda pasante de $\sim$\SI{35}{\decibel}, aísla las oscilaciones cardíacas superpuestas a la presión de la manga y las amplifica para su digitalización. Se implementa con el MCP6002 \cite{microchip_mcp6002}, que integra los dos amplificadores necesarios.
+\end{itemize}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/simulacion_ciclo_completo_inflado_y_acondicionado.png}
+    \caption{Simulación del ciclo de inflado y la salida del acondicionamiento AC y DC.}
+    \label{fig:sim_ac}
+\end{figure}
+
+La ganancia simulada en banda pasante es de 34.7\,dB, con frecuencias de corte a 0.425 y 7.25\,Hz. El pulso oscilométrico tiene por fundamental la frecuencia cardíaca, que para el rango de diseño de 30 a 200\,LPM (ECG-4) va de \SI{0.5}{} a \SI{3.3}{\hertz}. La ganancia simulada a \SI{1}{\hertz} (60\,LPM) es de 34.4\,dB y a \SI{3}{\hertz} de 34.4\,dB, valores que cumplen los \SI{30}{\decibel} de PRS-2 en todo ese rango.
+
+\subsubsection{Caracterización eléctrica de la bomba y la válvula}
+\label{sec:carac_actuadores}
+
+Se midió la tensión en bornes y la corriente de alimentación de la bomba de aire y de la válvula solenoide durante su encendido, con un osciloscopio y una sonda de corriente de \SI{10}{\milli\volt\per\ampere}. Los actuadores se alimentaron desde una fuente de laboratorio con su voltaje correspondiente y un limite de corriente muy laxo, con la bomba en vacío. La bomba se registró a \SI{1}{MS/s} durante \SI{1}{\second} y la válvula a \SI{50}{MS/s} durante \SI{20}{\milli\second}. El ruido de la sonda es de $\sim$\SI{170}{\milli\ampere} por muestra, por lo que la corriente se reporta como el promedio móvil, utilizando ventanas de \SI{1}{\milli\second} para la bomba y \SI{50}{\micro\second} para la válvula.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/bomba_arranque.png}
+    \caption{Medición de arranque bomba de aire.}
+    \label{fig:med_bomba}
+\end{figure}
+
+En el caso de la bomba, al energizarse, la corriente alcanza un pico de \SI{1.93}{\ampere} (promedio de \SI{1}{\milli\second}) a los \SI{3.6}{\milli\second}, con la tensión en bornes cayendo a \SI{5.1}{\volt}. Luego decae de forma exponencial, con constante de tiempo de $\sim$\SI{22}{\milli\second}, y entra a $\pm$10\,\% de su valor de régimen a los $\sim$\SI{150}{\milli\second}. En régimen consume \SI{161}{\milli\ampere} a \SI{5.91}{\volt} ($\approx$\SI{0.95}{\watt}). Como la fuente de banco es más apta para seguir el voltaje que el convertidor, el pico real detrás del TPS63070 será menor y provocará una caída del riel en lugar de la corriente medida, lo que justifica el arranque suave por PWM (Sección~\ref{sec:soluciones}).
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/solenoide_encendido.png}
+    \caption{Medición de arranque válvula de aire.}
+    \label{fig:med_valvula}
+\end{figure}
+
+Para la válvula, la tensión en bornes sube en $\sim$\SI{40}{\micro\second} y se estabiliza en \SI{3.09}{\volt}, con un consumo de \SI{126}{\milli\ampere} ($\approx$\SI{0.39}{\watt}). La sonda no mide un transitorio de corriente distinguible del ruido en este tiempo.
+
+\subsubsection{Actuadores y protecciones}
+El accionamiento de la bomba de aire y la válvula solenoide (PRS-4) comparte una misma topología de protección y conmutación, replicada en dos ramas idénticas sobre el riel +6\,V (Sección~\ref{sec:bajo_nivel}). Cada rama incorpora:
+
+\begin{itemize}
+  \item Un fusible en serie, que protege el riel de
+  \SI{6}{\volt} y al resto del sistema frente a una sobrecorriente del actuador correspondiente.
+  \item Un diodo flyback en antiparalelo con el actuador, que absorbe la energía liberada al desenergizarlo y evita picos de tensión inversa que dañarían el Mosfet de conmutación.
+  \item Un Mosfet switch high-side, que conmuta la alimentación del actuador según el PWM generado por el MCU.
+\end{itemize}
+
+Adicionalmente, se incorporan jumpers de aislación en cada rama de actuadores, al igual que en el resto de los bloques del esquemático, que permiten desconectar físicamente cada actuador del resto del circuito durante las pruebas por bloque (Sección~\ref{sec:pruebas}), sin necesidad de desoldar ni de alimentar el sistema completo para verificar un actuador de
+forma aislada.
+
+\subsubsection{Resultados y verificación pendiente}
+
+La Tabla~\ref{tab:resultados_presion} resume lo medido y lo que queda por ejecutar (VT-07, VT-20, VT-21).
+
+\begin{table}[!htbp]
+\centering
+\caption[Mediciones: bomba, válvula y manga]{Verificación de bomba, válvula y manga}
+\label{tab:resultados_presion}
+\begin{tabular}{@{}L{2.4cm}L{1.9cm}L{1.7cm}L{1.5cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Estado} \\
+\midrule
+Corriente nominal de la bomba & Por determinar & \SI{161}{\milli\ampere} a \SI{5.91}{\volt} & Medido \\
+Corriente de arranque de la bomba & $<$ \SI{2}{\ampere} (TPS63070) & \SI{1.93}{\ampere} (pico) & Cumple sin margen \\
+Corriente de la válvula energizada & Por determinar & \SI{126}{\milli\ampere} a \SI{3.09}{\volt} & Repetir a \SI{6}{\volt} \\
+Tiempo de inflado hasta 180\,mmHg & $\leq$ 15\,s & Por medir & Pendiente \\
+Duración del ciclo completo & $\leq$ 60\,s típico; corte a 180\,s & Por medir & Pendiente \\
+Tasa de desinflado (PWM) & 2-3\,mmHg/s & Por medir & Pendiente \\
+Fugas: presión sostenida 60\,s & Caída $<$ 12\,mmHg & Por medir & Pendiente \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Holter: bloque de energía}
+
+\subsubsection{Rieles de alimentación}
+El bloque de energía regula de forma independiente los tres dominios definidos en PWR-1 a partir del bus de baterías (pack 2S, 4,8 a 8,7\,V). El riel de \SI{6}{\volt} para bomba y válvula se resuelve con el buck-boost TPS63070 (Sección~\ref{sec:bajo_nivel}). El riel intermedio de \SI{3.7}{\volt} se resuelve con un buck LM2596, suficiente porque el sistema opera solo hasta 6,0\,V de pack (PWR-6), donde el regulador conserva 2,3\,V de margen; en el riel de 6\,V, en cambio, el mismo componente fue descartado por falta de margen (Sección~\ref{sec:soluciones}). Desde el riel de 3,7\,V, el LDO de la placa SuperMini alimenta el dominio digital y un MCP1700-330 dedicado alimenta el dominio analógico, lo que aísla el ruido de conmutación digital de la ruta AC de presión (Sección~\ref{sec:impl_presion}).
+
+\subsubsection{Riel dedicado de la válvula}
+El diseño original alimentaba bomba y válvula desde un único riel de \SI{6}{\volt} generado por el TPS63070 (Sección~\ref{sec:soluciones}). Como la válvula es de $\sim$\SI{3}{\volt}, se incorpora un segundo convertidor buck, en paralelo al buck-boost y conectado al bus del pack, que alimenta únicamente a la válvula. El TPS63070 queda asignado solo a la bomba. Para esto se utilizara el mismo modelo buck LM2596 el cual alimentara la valvula con \SI{3}{\volt}, controlado por el mismo mosfet que alimenta el buck-boost.
+
+Antes de tomar esta decisión se analizaron otras 3 opciones. La primera sugiere reemplazar la válvula por una de \SI{6}{\volt}, lo cual descartamos por temas de plazos. La segunda es instalar una resistencia en serie desde el riel de \SI{6}{\volt} para fijar \SI{3.1}{\volt} en la válvula, pero se descarto por temas de eficiencia, ya que el resistor debería disipar $\sim$\SI{0.54}{\watt}. La tercera y ultima es alimentar a partir del riel intermedio de \SI{3.7}{\volt}, cosa que se descarto ya que sobrealimentaría la válvula en $\sim$20\,\% de forma continua, dado que permanece energizada durante todo el ciclo por ser normalmente abierta y acoplaría el ruido proveniente del PWM al dominio que alimenta la ruta analógica y digital.
+
+\subsubsection{Medición de batería}
+Se mide la tensión del pack (PWR-2) con un divisor resistivo de 200\,k$\Omega$/100\,k$\Omega$ conmutado por un Mosfet high-side y leído por el ADC externo ADS1015 a través del bus I2C, porque los tres pines analógicos de la SuperMini ya están asignados al ECG y a las rutas de presión. El divisor y el ADS1015 se energizan solo durante la ventana de lectura, lo que evita alimentar el ADS1015 de forma parásita a través de sus entradas y descargar el pack mientras el equipo está guardado (Sección~\ref{sec:soluciones}).
+
+\subsubsection{Protecciones y apagado seguro}
+La limitación de corriente hacia el paciente (PWR-3) quedó definida en el esquemático, con 180\,k$\Omega$ en serie con cada entrada del AD8232 y 360\,k$\Omega$ en el electrodo RLD. La protección ESD de las interfaces expuestas (electrodos de ECG y conector de carga USB) permanece, en cambio, sin una parte específica comprometida: queda pendiente seleccionar el TVS y el PTC de esa rama antes del cierre de la PCB~1. El umbral de apagado seguro (PWR-6) queda ligado a los cortes por sobredescarga del BMS HX-2S-JH20 (2,4 a 2,6\,V por celda), fijando el umbral de firmware en 6\,V de pack (3\,V por celda) para dejar margen antes de que el BMS corte la salida.
+
+\subsubsection{Caracterización de la capacidad de las celdas}
+\label{sec:carac_bateria}
+
+Se midió empíricamente la capacidad de las celdas 18650 del pack mediante un ensayo de descarga, desde la tensión inicial hasta la tensión de corte del BMS, con 2 celdas en serie y a temperatura ambiente (Fig.~\ref{fig:cap_bateria}). El montaje se muestra en la Fig.~\ref{fig:setup_bateria}.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/montaje_baterias_texto.png}
+    \caption{Setup de medición de baterías.}
+    \label{fig:setup_bateria}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.9\linewidth]{fig/voltaje_vs_capacidad_R.png}
+    \caption{Curva de descarga medida de baterías.}
+    \label{fig:cap_bateria}
+\end{figure}
+
+
+La capacidad medida fue de \SI{2500}{m\ampere\hour}. En serie la capacidad no se suma, de modo que el pack 2S entrega \SI{2.5}{\ampere\hour} a \SI{7.4}{\volt} nominales, es decir, \SI{18.5}{Wh}.
+
+\subsubsection{Presupuesto energético y autonomía (PWR-7)}
+
+Para verificar PWR-7 (autonomía mínima de \SI{24}{h} sin recarga, con 20\,\% de margen, es decir, \SI{28.8}{h}) se construyó un presupuesto bloque a bloque a partir de las hojas de datos y de las mediciones de las Secciones~\ref{sec:carac_actuadores} y~\ref{sec:carac_bateria}. Con la corriente medida de la bomba y en la válvula, el escenario pesimista de la Tabla~\ref{tab:presupuesto_energia} baja de \SI{8.89}{Wh/día} a \SI{7.74}{Wh/día}, con el dominio digital como principal consumidor.
+
+\begin{table}[!htbp]
+    \centering
+    \caption{Presupuesto energético diario del Holter, escenario pesimista actualizado con mediciones}
+    \label{tab:presupuesto_energia}
+    \begin{tabular}{@{}lrr@{}}
+        \toprule
+        Bloque & Anterior & Actualizado \\
+        \midrule
+        Dominio digital (\SI{3.3}{V}, continuo) & \SI{4.01}{Wh} & \SI{4.01}{Wh} \\
+        Dominio analógico de presión & \SI{0.02}{Wh} & \SI{0.02}{Wh} \\
+        Bomba (\SI{161}{mA} medidos, \SI{40}{ciclos/día}) & \SI{1.57}{Wh} & \SI{0.50}{Wh} \\
+        Válvula (\SI{244}{mA} extrapolados a \SI{6}{V}) & \SI{3.29}{Wh} & \SI{3.21}{Wh} \\
+        \midrule
+        \textbf{Total estimado} & \textbf{\SI{8.89}{Wh}} & \textbf{\SI{7.74}{Wh}} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Con la capacidad medida, el pack entrega \SI{18.5}{Wh} nominales y \SI{16.7}{Wh} útiles hasta el umbral de apagado seguro (90\,\%,). Bajo el escenario pesimista:
+
+\begin{equation}
+    t_{\text{autonomía}} = \frac{\SI{16.7}{Wh}}{{7.74}\text{Wh/día}} \approx {2.2}\text{d} \approx {52}\text{h}
+\end{equation}
+
+Este valor supera en 79\,\% el requisito de \SI{28.8}{h}. Queda pendiente realizar las mediciones de componentes restantes y calcular el perfil de consumo del sistema completo con el INA219 (VT-09) antes de declarar PWR-7 verificado.
+
+\subsubsection{Resultados y verificación pendiente}
+
+La Tabla~\ref{tab:resultados_energia} fija los criterios de las mediciones pendientes del bloque de energía.
+
+\begin{table}[!htbp]
+\centering
+\caption[Mediciones de verificación: bloque de energía]{Mediciones de verificación pendientes: bloque de energía}
+\label{tab:resultados_energia}
+\begin{tabular}{@{}L{2.5cm}L{2.25cm}L{1.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel +6\,V en todo el rango del pack & \SI{6}{\volt} $\pm$5\,\% (4,8-8,7\,V de entrada) & No & Multímetro + osciloscopio \\
+Tensión del riel +3,7\,V en todo el rango del pack & \SI{3.7}{\volt} $\pm$5\,\% & No & Multímetro + osciloscopio \\
+Tensión de los rieles +3,3\,V / +3,3VA & \SI{3.3}{\volt} $\pm$3\,\% & No & Multímetro + osciloscopio \\
+Lectura de tensión del pack (ADS1015) & Error $\leq$ 50\,mV frente al multímetro & No & Fuente de banco + multímetro \\
+Actuación del apagado seguro ante batería simulada baja & Corte a 6,0\,V de pack $\pm$50\,mV & No & Fuente de banco + osciloscopio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Ninguna de estas mediciones (VT-22) se ha ejecutado. El esquemático está cerrado y enviado a fabricar, por lo que muchos datos de hardware todavía no existen. La más relevante es la del riel de 6\,V en el extremo inferior del pack, donde el TPS63070 opera en modo elevador y debe entregar la corriente de arranque de la bomba.
+
+\subsection{Holter: Firmware y ECG}
+\label{sec:impl_firmware}
+Se implementó el firmware en la placa supermini por medio de la extensión de VS code NRF Connect, la cual utiliza como base Zephyr RTOS. Actualmente presenta toda la lógica descrita en este documento acerca del procesamiento online del ECG, el uso de la pantalla OLED, el buzzer, botón para ver la pantalla y el RTC. La medición de presión y manejo de tarjeta SD sigue pendiente, además de también la alimentación por batería. 
+
+Se agregó un LED verde para cuando este activo el monitoreo del Holter, solo por efectos actuales de confirmación visual. Respecto a la descripción de la arquitectura en este docuemento se realizaron los siguientes cambios: se pasó de usar un buzzer activo a uno pasivo con una PWM, generando una onda cuadrada de 1200 Hz con un ciclo de trabajo del 50 \%, el RTC ahora se lee cada 10 segundos con muy baja prioridad y el resto del tiempo usa caché para marcar el tiempo. Se agregó una nueva característica de BLE llamada  Time\_Sync donde con la hora local del computador, desde el dashboard del nodo, se envía la hora para programarla dentro del RTC, ello se realiza solo al inicio del monitoreo. Los filtros digitales para el ECG pasaron a ser un Notch de 50 Hz y 100 Hz: dos biquads con Q=4.
+Pasaaltos Butterworth de 2º orden a 7 Hz de tipo IIR y un 
+FIR pasabajos de 50 coeficientes (sinc × Hamming) a 25 Hz, de fase lineal. El retardo es de unos 98 ms totales por su cálculo, lo cual es insignifativo para su visualización. Estos cambios de filtros se debe a la necesidad de atenuar fuertemente el ruido y además usando un FIR se conserva la morfología de la señal. 
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/mcu.jpeg}
+\caption[Protoboard MCU]{Implementación de algunas conexiones al MCU en Protoboard}
+\label{fig:proto_mcu}
+\end{figure}
+
+
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{fig/dashboard.png}
+\caption[Medición ECG]{Visualización del ECG por Dashboard}
+\label{fig:visualizacion_ecg}
+\end{figure}
+
+
+\subsection{Holter: PCB 1}
+\label{sec:pcb1}
+
+La PCB 1 integra los cinco bloques del Holter (ECG, presión, energía, MCU e interfaz) sobre una sola placa de ${97\times84}\unit{\milli\meter}$ y dos capas. Se diseñó para que los ensayos por bloque puedan ejecutarse sin desoldar: cada bloque tiene su dominio de alimentación separado, un jumper de aislación que permite desconectarlo del resto y puntos de prueba sobre los nodos que miden los ensayos VT-20 a VT-22.
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/layout.png}
+    \caption{Layout de la PCB 1.}
+    \label{fig:pcb1}
+\end{figure}
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.75\linewidth]{fig/pcb.png}
+    \caption{Render 3D de la PCB 1.}
+    \label{fig:render1}
+\end{figure}
+
+
+La secuencia de puesta en marcha considera: (1) Inspección visual y continuidad sin energía. (2) Alimentación con fuente de banco limitada en corriente, con MCU y actuadores aislados. (3) Verificación de los rieles en todo el rango del pack (VT-22). (4) Conexión de bomba y válvula, con la válvula. (6) Conexión del MCU y la interfaz. En términos de riesgos, la placa es la única iteración antes de la PCB 2. Si una falla impidiera su uso, los ensayos de banco de las Secciones~\ref{sec:carac_actuadores} y~\ref{sec:carac_bateria} conservan su valor como caracterización previa de los componentes.

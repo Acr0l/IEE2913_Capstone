@@ -26,7 +26,7 @@ El diseño reduce el impacto de tres maneras: las celdas son del formato estánd
 
 \textbf{Carácter no diagnóstico.} El riesgo ético principal es que el paciente o el cuidador interpreten un valor del equipo como un diagnóstico, o que una lectura normal los lleve a no consultar ante un síntoma. El panel del nodo cuidador incluye el aviso ``Dispositivo no diagnóstico. No reemplaza el criterio médico profesional'', \placeholder{confirmar que sigue en el panel final}, y el equipo no clasifica arritmias ni entrega interpretaciones. La exactitud de la presión no se validó con el protocolo clínico de ISO~81060-2, y así debe declararse a cualquier usuario.
 
-\textbf{Privacidad de los datos de salud.} El equipo registra 24\,h de ECG, presión y movimiento, que son datos personales sensibles. La Ley~21.719, que moderniza la protección de datos personales en Chile y la trata con exigencias reforzadas de consentimiento y seguridad, iba a entrar en vigencia el 1 de diciembre de 2026; la Ley~21.855, publicada el 23 de noviembre de 2026, postergó esa fecha al 15 de octubre de 2027 \cite{ley21719,ley21855}. La Ley~20.584 ya exige reserva sobre la información de la ficha clínica \cite{ley20584}. En el prototipo, la microSD no está cifrada y la red Wi-Fi del nodo y el enlace BLE \placeholder{indicar si usan contraseña, emparejamiento y cifrado}. Un producto debería cifrar el archivo de la sesión, emparejar el Holter con un solo nodo y proteger el panel con credenciales.
+\textbf{Privacidad de los datos de salud.} El equipo registra 24\,h de ECG, presión y movimiento, que son datos personales sensibles. La Ley~21.719, que moderniza la protección de datos personales en Chile y la trata con exigencias reforzadas de consentimiento y seguridad, iba a entrar en vigencia el 1 de diciembre de 2026; la Ley~21.855, publicada el 23 de noviembre de 2026, postergó esa fecha al 15 de octubre de 2027 \cite{ley21719,ley21855}. La Ley~20.584 ya exige reserva sobre la información de la ficha clínica \cite{ley20584}. En el prototipo, la microSD no está cifrada y el enlace BLE opera sin emparejamiento ni cifrado (modo de seguridad~1, nivel~1): cualquier equipo en alcance puede leer la telemetría. \placeholder{indicar si la red Wi-Fi del nodo tiene contraseña}. Un producto debería cifrar el archivo de la sesión, emparejar el Holter con un solo nodo y proteger el panel con credenciales.
 
 \textbf{Pruebas sobre personas.} Todos los ensayos fisiológicos se hicieron sobre integrantes del grupo, voluntariamente, con el equipo alimentado por baterías y sin conexión a la red ni al cargador mientras los electrodos estaban puestos (PWR-4 y PWR-5). La presión de la manga se limitó a 280\,mmHg por \textit{software} y por \textit{hardware}, con la válvula como tercera barrera. \placeholder{Confirmar que así se hizo y declarar si se consultó al equipo docente.}
 
@@ -65,7 +65,7 @@ ISO~81060-2 \cite{iso81060_2} & PAS/PAD con media $\leq$ $\pm$5\,mmHg y DE $\leq
 \addlinespace
 IEC~62133-2 \cite{iec62133_2} & Seguridad de celdas y baterías de ion-litio portátiles & Pack \\
 \addlinespace
-Bluetooth Core 6.3, Vol.~3 Parte~H \cite{bluetooth_core_6_3} & Emparejamiento y cifrado del enlace (\textit{Security Manager}) & MON-2 \\
+Bluetooth Core 6.3, Vol.~3 Parte~H \cite{bluetooth_core_6_3} & Emparejamiento y cifrado (\textit{Security Manager}); hoy sin cifrar (modo~1, nivel~1), MTU de 247\,B & MON-2 \\
 \bottomrule
 \end{tabular}
 \end{table}

@@ -1,0 +1,150 @@
+
+La justificación técnica de cada elección se desarrolla en la
+Sección~\ref{sec:soluciones}; esta sección la consolida en una vista única y la
+complementa con las características eléctricas, el encapsulado y el presupuesto
+asociado a cada componente crítico.
+
+\subsection{Resumen de la elección y su justificación}
+
+La Tabla~\ref{tab:componentes_criticos} resume, para cada función crítica, la
+parte elegida, las alternativas evaluadas y el criterio que decidió la
+selección.
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\caption{Elección de componentes críticos y criterio de decisión}
+\label{tab:componentes_criticos}
+\begin{tabular}{@{}L{2.4cm}L{3.2cm}L{3.6cm}L{7.4cm}@{}}
+\toprule
+\textbf{Función} & \textbf{Parte elegida} & \textbf{Alternativas evaluadas} & \textbf{Criterio de decisión} \\
+\midrule
+\textit{Front-end} ECG & AD8232 \cite{AnalogDevices2022} & ADS1292 \cite{TexasInstruments2021}; AFE discreto \cite{Webster2009} & Su salida analógica de un canal alcanza el CMRR y el nivel de ruido exigidos sin bus SPI ni un ruteo de PCB de mayor área; configuración de 0,5 a 40\,Hz de la hoja de datos; disponibilidad inmediata en Santiago. \\
+\addlinespace
+Sensor de presión & XGZP6847A & MPS20N0040D & Ambos son puentes resistivos de 0 a 40\,kPa; el XGZP6847A trae acondicionamiento integrado, mejor documentación y menor costo. El MPS20N0040D queda como segunda fuente por su disponibilidad en Chile. \\
+\addlinespace
+Microcontrolador & SuperMini nRF52840 \cite{costello2025supermini} & ESP32; STM32 & SAADC efectivo de hasta 14 bits por sobremuestreo \cite{nordic_nrf52840_saadc}, BLE integrado y modos de suspensión. El ESP32 se descarta por la exactitud deficiente de su ADC y el STM32 por mayor precio y menor compacidad. \\
+\addlinespace
+Riel de actuadores & TPS63070 \cite{tps63070_datasheet} & LM2596 (buck) \cite{lm2596_datasheet}; alimentación directa desde el pack; SEPIC (XL6009) & El buck deja de regular bajo 7,2 a 7,5\,V y la alimentación directa hace depender la válvula y la bomba del estado de carga. El SEPIC regula, pero con más volumen y menor eficiencia. El buck-boost síncrono regula de 2 a 16\,V con un solo inductor. \\
+\addlinespace
+Riel intermedio de 3,7\,V & LM2596 \cite{lm2596_datasheet} & MP1584; LDO directo desde el pack & El sistema opera solo hasta 6,0\,V de pack (PWR-6), donde el LM2596 conserva 2,3\,V de margen. El LDO directo disiparía $\approx$55\,\% de la energía del dominio digital. \\
+\addlinespace
+Riel analógico & MCP1700-330 \cite{microchip_mcp1700} & Riel único de 3,3\,V compartido & Un LDO dedicado aísla el ruido de conmutación digital del acondicionamiento analógico, crítico para la ruta AC de presión. \\
+\addlinespace
+Acondicionamiento AC de presión & MCP6002 \cite{microchip_mcp6002} & LMV358 & Amplificador operacional dual, riel a riel y de bajo consumo; resuelve las dos etapas del filtro pasa-banda AC con un único encapsulado. \\
+\addlinespace
+Protección del pack & HX-2S-JH20 \cite{hx2sjh20_manual} & Módulo 2S sin balanceo; IC 2S discreto (HY2120, S-8252); arquitectura 1S con DW01A & Única alternativa con balanceo integrado y sin esfuerzo de diseño, de bajo costo y disponibilidad inmediata. La arquitectura 1S traslada el problema a los rieles de 6 y 3,3\,V. \\
+\addlinespace
+Carga de batería & IP2326 \cite{ip2326_datasheet} & \textit{Booster} genérico de voltaje fijo & El IP2326 aporta perfil CC/CV real y protecciones OVP/OCP/UVLO/térmica; el \textit{booster} genérico no regula la carga y expone el pack a sobrecorriente. \\
+\addlinespace
+Medición de batería & Divisor conmutado + ADS1015 \cite{ti_ads1015} & SAADC; canal VDDH/5; divisor de alta impedancia; INA219 \cite{ti_ina219}; \textit{fuel gauge} BQ34Z100 \cite{ti_bq34z100} & La SuperMini no tiene pines analógicos libres y VDDH/5 admite solo 5,5\,V. El ADS1015 resuelve 6\,mV de pack por I2C. El INA219 queda como mejora para estimar la carga por integración de corriente. \\
+\addlinespace
+Conmutación de actuadores & IRLML6344 + IRLML6401 \cite{infineon_irlml6344,infineon_irlml6401} & NMOS \textit{low-side}; PMOS \textit{high-side} & La topología \textit{high-side} mantiene el actuador siempre referenciado a tierra y, con resistencias de \textit{pull}, fija un estado \textit{fail-safe} apagado sin depender del firmware. \\
+\addlinespace
+Nodo receptor & ESP32-WROOM-32 \cite{espressif_esp32_wroom32_datasheet} & App en smartphone; Raspberry Pi Zero 2 W; dongle nRF52840 + PC; ESP32-C3/S3 & Operación 24/7 sin las restricciones de segundo plano de los sistemas móviles; doble núcleo para separar BLE y servidor web; disponible en el Fab-Lab. \\
+\addlinespace
+Almacenamiento & microSD 1\,GB, FAT16 & --- & El presupuesto de $\sim$310\,MB por sesión de 24\,h deja espacio para tres sesiones; FAT16 es el formato nativo bajo 2\,GB y permite extracción física sin driver adicional. \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\caption{Especificaciones eléctricas y de encapsulado de los componentes críticos}
+\label{tab:specs_componentes}
+\begin{tabular}{@{}L{2.8cm}L{2.7cm}L{2.6cm}L{4.6cm}L{3.6cm}@{}}
+\toprule
+\textbf{Parte} & \textbf{Encapsulado} & \textbf{Alimentación} & \textbf{Límite eléctrico relevante} & \textbf{Riesgo de ensamblaje} \\
+\midrule
+AD8232 \cite{AnalogDevices2022} & LFCSP-20, 4$\times$4\,mm & 2 a 3,5\,V & Tolera $\pm$300\,mV de \textit{offset} de electrodo; ruido de 14\,$\mu$V$_{pp}$ de 0,5 a 40\,Hz; \textit{fast restore} ante saturación & Paso fino de 0,5\,mm: requiere reflujo o punta fina con lupa \\
+\addlinespace
+XGZP6847A / MPS20N0040D & SMD propio del fabricante (puente resistivo) & 3,3 a 5\,V & Rango de 0 a 40\,kPa en la variante elegida & Terminales SMD sobre el cuerpo; manipular sin forzar el puerto neumático \\
+\addlinespace
+SuperMini nRF52840 \cite{costello2025supermini} & Módulo SMD precastellado & 1,7 a 3,6\,V & SAADC de 12 bits nativo, hasta 14 bits efectivos por sobremuestreo \cite{nordic_nrf52840_saadc}; solo tres pines analógicos expuestos & Bajo: se suelda como SMD estándar, sin QFN ni BGA expuestos al equipo \\
+\addlinespace
+TPS63070 \cite{tps63070_datasheet} & VQFN-16, 3$\times$3\,mm, \textit{pad} térmico expuesto & 2 a 16\,V de entrada; 6\,V de salida & Corriente de salida hasta 2\,A en modo reductor, menor en modo elevador & Alto: el \textit{pad} térmico bajo el cuerpo exige reflujo o precalentador \\
+\addlinespace
+MCP1700-330 \cite{microchip_mcp1700} & SOT-23-3 & 2,3 a 6\,V de entrada; 3,3\,V fijos de salida & Corriente de salida hasta 250\,mA; \textit{dropout} de 178\,mV a 250\,mA & Bajo: soldable a mano por el equipo \\
+\addlinespace
+MCP6002 \cite{microchip_mcp6002} & DIP-8 & 1,8 a 6\,V & Ancho de banda de ganancia unitaria del orden de \SI{1}{\mega\hertz}; consumo de 100\,$\mu$A & Bajo: soldable a mano por el equipo \\
+\addlinespace
+LM2596 \cite{lm2596_datasheet} & Módulo para montar en nuestra PCB & 4,5 a 40\,V de entrada; salida ajustable, hasta 3\,A & Regulador ajustado a 3,7\,V de salida & Bajo: soldable a mano por el equipo \\
+\addlinespace
+ADS1015 \cite{ti_ads1015} & VSSOP-10, 3$\times$3\,mm & 2,0 a 5,5\,V & 12 bits por I2C con PGA de hasta $\pm$4,096\,V; 150\,$\mu$A en conversión continua y apagado automático en disparo único & Medio: paso de 0,5\,mm, soldable con punta fina \\
+\addlinespace
+IRLML6344 / IRLML6401 \cite{infineon_irlml6344,infineon_irlml6401} & SOT-23 & $V_{DS}$ hasta 20\,V; $V_{GS}$ hasta $\pm$8\,V & Corriente continua de drenador del orden de 5\,A a 25\,\textdegree C, acotada por el fusible reseteable en serie & Bajo: soldable a mano por el equipo \\
+\addlinespace
+IP2326 \cite{ip2326_datasheet} & VQFN-24-EP (4$\times$4\,mm) & 4,5 a 9,5\,V de entrada; 8,4\,V de salida (2S) & Corriente de carga ajustable hasta 1,5\,A; requiere termistor NTC en el pack & Alto: \textit{pad} expuesto, requiere reflujo \\
+\addlinespace
+HX-2S-JH20 \cite{hx2sjh20_manual} & Módulo PCB con terminales & Pack 2S (hasta 8,7\,V) & Corte por sobrecarga a 4,25-4,35\,V/celda y por sobredescarga a 2,4-2,6\,V/celda; balanceo con HY2213 & Bajo: se conecta por cables o pines \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+La tabla muestra que el criterio dominante no es el mismo en todos los bloques. En los componentes de señal (AD8232, XGZP6847A, MCP6002) pesan la integración y la disponibilidad, porque reducen el riesgo de diseño analógico. En los de energía (TPS63070, HX-2S-JH20, ADS1015), en cambio, decide el comportamiento en todo el rango real del pack y las restricciones de la placa.
+
+\subsection{Características y especificaciones relevantes}
+
+La Tabla~\ref{tab:specs_componentes} reúne el encapsulado, el rango de
+alimentación y el límite eléctrico que condiciona el diseño de cada
+componente, junto con el riesgo de ensamblaje asociado. Esta última columna
+determina qué etapas puede soldar el equipo a mano y cuáles exigen reflujo, y
+por lo tanto condiciona la planificación de la
+Sección~\ref{sec:planificacion}.
+
+Dos partes concentran el riesgo de ensamblaje: el TPS63070 y el IP2326, ambos con \textit{pad} térmico expuesto, que el equipo no puede soldar a mano de forma confiable. Por eso su montaje exige reflujo o precalentador, mientras que el resto de los componentes puede soldarse a mano durante la depuración por bloques.
+
+\subsection{Presupuesto y origen de los materiales}
+\label{sec:presupuesto}
+
+La Tabla~\ref{tab:presupuesto} detalla el origen de cada material según tres
+categorías: compra en el extranjero (EXT, principalmente Aliexpress), compra en
+Chile (CL, distribuidoras de Santiago) y disponible en el Fab-Lab del curso
+(FL, sin costo para el grupo). Los precios pendientes se cierran con la
+cotización real durante el sprint S2, antes de emitir la orden de compra.
+
+\begin{table}[!htbp]
+\centering
+\setlength{\tabcolsep}{4pt}
+\caption{Presupuesto estimado y origen de los materiales}
+\label{tab:presupuesto}
+\begin{tabular}{@{}L{2.8cm}L{0.7cm}L{1.5cm}L{0.95cm}L{1.5cm}@{}}
+\toprule
+\textbf{Componente} & \textbf{Cant.} & \textbf{Precio unit.} & \textbf{Origen} & \textbf{Proveedor} \\
+\midrule
+AD8232 & 1 & \$6.200 & EXT & Aliexpress \\
+XGZP6847A & 1 & \$2.491 & EXT & Aliexpress \\
+SuperMini nRF52840 & 1 & \$3.255 & EXT & Aliexpress \\
+ESP32-WROOM-32 & 1 & --- & FL & Fab-Lab \\
+TPS63070 & 1 & \$2.704 & EXT & Aliexpress \\
+MCP1700-330 & 1 & \$1.193 & EXT & Aliexpress \\
+ADS1015 & 1 & --- & EXT & Por cotizar \\
+IP2326 & 1 & --- & EXT & Aliexpress \\
+BMS HX-2S-JH20 & 1 & \$1.621 & EXT & Aliexpress \\
+IRLML6344 / 6401 & 100 & \$2.830 & EXT & Aliexpress \\
+Bomba + válvula NC & 1+1 & --- & PP & Propio \\
+Celdas 18650 & 4 & --- & FL & Fab-Lab \\
+microSD 1\,GB & 1 & \$876 & EXT & Aliexpress \\
+RTC DS3231 & 1 & \$2.689 & EXT & Aliexpress \\
+OLED SSD1306 & 1 & \$3.531 & EXT & Aliexpress \\
+IMU de 6 ejes & 1 & --- & NC & No cotizado \\
+Electrodos Red Dot Multiuso 2228& 50 & \$114 & CL & iVMedical \\
+INA219 (instrumento) & 1 & --- & PP & Propio \\
+Pasivos y conectores & --- & --- & FL & Fab-Lab \\
+PCB (por revisión) & --- & --- & FL & Fab-Lab \\
+Caja impresa en 3D & --- & --- & PP & Propio \\
+\midrule
+\textbf{Total estimado} & \multicolumn{4}{l}{\$33.090 (ítems cotizados)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+El origen es un dato de planificación y no solo de costo: las compras EXT
+concentran el riesgo de plazo de la carta Gantt, y son la razón por la cual la
+orden se emite en S2 y no más adelante. Por ese motivo, los dos componentes de
+mayor riesgo cuentan con una segunda fuente ya evaluada y disponible en Chile.
+El total de \$33.090 corresponde solo a los ítems ya cotizados. Aun
+completando los pendientes, el costo en materiales se mantiene un orden de
+magnitud bajo el de las soluciones comerciales de la
+Tabla~\ref{tab:soluciones_comerciales}.

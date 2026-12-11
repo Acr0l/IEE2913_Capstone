@@ -13,7 +13,7 @@
 \subsection{Metodología de validación}
 \label{sec:metodologia}
 
-Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: componente o etapa (N1), bloque funcional (N2), integración de dos o más bloques (N3) y sistema completo (N4). Ningún bloque pasó al nivel siguiente con un ensayo reprobado. Cada ensayo se documentó en una ficha escrita antes de ejecutarlo, con su objetivo, montaje, procedimiento, variable medida y criterio numérico de aceptación (Anexo~\ref{anx:fichas}), y sus datos crudos se versionan junto con el \textit{script} que genera cada figura. La Tabla~\ref{tab:resumen_ensayos} resume la campaña de ensayos.
+Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: componente o etapa (N1), bloque funcional (N2), integración de dos o más bloques (N3) y sistema completo (N4). Ningún bloque pasó al nivel siguiente con un ensayo reprobado. Cada ensayo se documentó en una ficha escrita antes de ejecutarlo, con su objetivo, montaje, procedimiento, variable medida y criterio numérico de aceptación (Anexo~\ref{anx:fichas}), y sus datos crudos se versionan junto con el \textit{script} que genera cada figura. La Tabla~\ref{tab:resumen_ensayos} resume la campaña de ensayos al cierre del Informe~4. \placeholder{Actualizar los estados con los ensayos hechos sobre la PCB v2.}
 
 \begin{table}[!htbp]
 \centering
@@ -25,23 +25,25 @@ Cada bloque se validó primero aislado y luego integrado, en cuatro niveles: com
 \toprule
 \textbf{ID} & \textbf{Ensayo} & \textbf{Nivel} & \textbf{Estado} \\
 \midrule
-VT-01 & Respuesta en frecuencia del ECG & N2 & \placeholder{--} \\
-VT-04 & FC frente a referencia & N2 & \placeholder{--} \\
-VT-05 & \textit{Lead-off} y saturación & N2 & Protoboard \\
-VT-06 & Calibración de presión & N2 & \placeholder{--} \\
-VT-07 & Ciclo de inflado y desinflado & N2 & \placeholder{--} \\
-VT-08 & PAS/PAD frente a medidor & N3 & \placeholder{--} \\
-VT-09 & Perfil de consumo & N3 & \placeholder{--} \\
-VT-10 & Apagado seguro & N3 & \placeholder{--} \\
-VT-11 & Integridad del registro & N4 & \placeholder{--} \\
-VT-12/13 & Reconexión y reenvío & N3 & \placeholder{--} \\
-VT-14 & Alarmas con ACK & N3 & \placeholder{--} \\
-VT-17 & Sesión continua de 24\,h & N4 & \placeholder{--} \\
-VT-18/19 & Fuga y corte con USB & N2 & \placeholder{--} \\
+VT-01 & Respuesta en frecuencia del ECG & N2 & Pendiente \\
+VT-04 & FC frente a referencia & N2 & Pendiente \\
+VT-05 & \textit{Lead-off} y saturación & N2 & Parcial \\
+VT-06 & Calibración de presión & N2 & Parcial (banco) \\
+VT-07 & Ciclo de inflado y desinflado & N2 & No cumple \\
+VT-08 & PAS/PAD frente a medidor & N3 & Pendiente \\
+VT-09 & Perfil de consumo & N3 & Pendiente \\
+VT-10 & Apagado seguro & N3 & Pendiente \\
+VT-11 & Integridad del registro & N3 & Cumple \\
+VT-12/13 & Reconexión y reenvío & N3 & Pendiente \\
+VT-14 & Alarmas con ACK & N3 & Pendiente \\
+VT-17 & Sesión continua de 24\,h & N4 & Pendiente \\
+VT-18/19 & Fuga y corte con USB & N2 & Pendiente \\
 VT-20 & Corrientes de bomba y válvula & N1 & Ejecutado \\
-VT-22 & Rieles en el rango del pack & N2 & \placeholder{--} \\
-VT-23 & Masa y dimensiones & N4 & \placeholder{--} \\
-VT-LAT & Latencia del enlace al nodo & N3 & Ejecutado \\
+VT-21 & Fugas de la manga & N2 & No cumple \\
+VT-22 & Rieles en el rango del pack & N2 & Pendiente \\
+VT-23 & Masa y dimensiones & N4 & Pendiente \\
+VT-LAT & Enlace al nodo (Holter real) & N3 & Cumple \\
+S15 & Sesión integrada de 15\,min & N4 & Ejecutado \\
 --- & Capacidad de las celdas & N1 & Ejecutado \\
 \bottomrule
 \end{tabular}
@@ -174,6 +176,20 @@ El hilo de control de presión ejecuta cada ciclo en seis fases: (1) energiza lo
 
 Las protecciones neumáticas quedan en tres capas. La primera es la válvula, que ventea la manga a la atmósfera cuando se desenergiza, de modo que un corte de alimentación o un reinicio la vacían. La segunda es el comparador del nRF52840, que corta la bomba al superar 280\,mmHg; su umbral se recalcula en cada ciclo a partir del cero medido. La tercera es el firmware, con el mismo límite de 280\,mmHg y un temporizador de 180\,s de manga presurizada. Por decisión del grupo, el firmware final no aborta un ciclo por fallas de actuación detectadas durante la medición. Si al terminar el ciclo la presión nunca superó 20\,mmHg, informa la falla de bomba o válvula (alarma 0x14). Las consecuencias de esa decisión se discuten en la Sección~\ref{sec:limitaciones}.
 
+\subsubsection{Resultados en banco y en la sesión integrada}
+\label{sec:res_presion}
+Con el sensor previsto en el diseño, una caracterización de banco sin manómetro de referencia mostró que la ruta DC es lineal entre 20 y 250\,mmHg, con una pendiente de 8,31\,mV/mmHg, $R^2 = 0{,}99997$ y un ruido de 0,17\,mmHg, muy por debajo de los $\pm$3\,mmHg de PRS-3. El error absoluto quedó sin medir por falta de referencia. En el mismo banco, la manga sellada perdió presión a una tasa máxima de 0,29\,mmHg/s, es decir $\approx$17\,mmHg en 60\,s, sobre los 12\,mmHg admitidos por VT-21. La Fig.~\ref{fig:ciclo_medido} muestra un ciclo de inflado con la salida de ambas rutas.
+\placeholder{Indicar dónde está la fuga (conectores, válvula o manga) y si se corrigió.}
+
+En la sesión integrada de 15\,min (Sección~\ref{sec:res_integracion}), ninguna de las tres mediciones programadas entregó lectura. En la primera, el auto-cero midió $-22{,}9$\,mmHg porque la ruta DC entregó cerca de 0\,V en lugar de los 190,8\,mV del cero, y el ciclo se abortó por falla del sensor (alarma 0x14) antes de inflar, que es la reacción segura esperada. A la falla de la ruta DC se sumó la errata PAN-212 del SAADC del nRF52840. \placeholder{Describir la errata y su corrección en el firmware.} El sensor montado después en la PCB v2 es el de mayor rango descrito arriba (1,42\,mV/mmHg), por lo que las constantes de banco no se aplican al prototipo final.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/medicion_ciclo_completo_inflado_y_acondicionado.png}{0.85\linewidth}{}{Ciclo medido}
+\caption{Ciclo de inflado medido: salida de las rutas DC y AC. \placeholder{Indicar montaje e instrumento.}}
+\label{fig:ciclo_medido}
+\end{figure}
+
 \subsubsection{Calibración contra un medidor de referencia (VT-06 y VT-08)}
 El firmware de banco ejecuta el mismo ciclo y el mismo cálculo que el firmware final, sin detectores de falla. Para cada ciclo válido, el panel registra los milivolts sobre el cero en que se estimaron la PAS y la PAD; el operador escribe la PAS y la PAD que entregó un tensiómetro comercial validado en una medición inmediatamente posterior, y la pendiente se ajusta por mínimos cuadrados con todas las pruebas, forzando el paso por el origen:
 \begin{equation}
@@ -242,19 +258,26 @@ Se adquiere una derivación (derivación II, tres electrodos), que maximiza la a
 \subsubsection{Implementación}
 El circuito replica la configuración de monitoreo de forma de onda de la hoja de datos con los cortes de 0,48 y 41\,Hz de la Tabla~\ref{tab:bajo_nivel} y las resistencias de limitación de corriente de PWR-3. En el firmware, la señal pasa por un \textit{notch} de 50 y 100\,Hz, un pasa-altos Butterworth de segundo orden de 7\,Hz y un FIR pasa-bajos de 50 coeficientes a 25\,Hz, de fase lineal, con un retardo total de $\approx$98\,ms. Esa cadena alimenta el detector de ondas R en línea y la visualización; el archivo de la microSD conserva la señal cruda para el procesamiento \textit{offline} con el pasa-banda de 0,5 a 40\,Hz \cite{dobrev2025}. La frecuencia cardíaca se calcula con el detector de umbral adaptativo de Amorós et al. \cite{amoros2021simple} como $HR = 60 f_s / N_R = 15000/N_R$\,LPM, con $N_R$ las muestras entre dos ondas R.
 
-\subsubsection{Resultados en protoboard}
+\subsubsection{Calidad de la señal en la sesión integrada}
 \label{sec:res_ecg}
-Antes de la PCB, se registró una sesión de 62,6\,s sobre un integrante en derivación II, provocando a propósito desconexiones de electrodos, pulsaciones del botón y movimiento intenso entre los 35 y 63\,s (Fig.~\ref{fig:pruebas_ecg}). Todos los eventos quedaron registrados a $\pm$2\,s del cronometraje manual. La SNR mediana fue de 18,7\,dB sobre 39 latidos válidos, con $\approx$20\,dB en reposo, y el 77,4\,\% de los segundos se clasificó como limpio. El error de FC fue de 13,2\,LPM, concentrado en el tramo de movimiento. Los 313 paquetes BLE de la sesión llegaron sin pérdida. La referencia de ``segundo limpio'' fue la ausencia de ruido excesivo y no una FC conocida, por lo que este ensayo no verifica ECG-4.
+En una prueba preliminar en protoboard, de 62,6\,s, los eventos provocados (desconexión de electrodos y movimiento) quedaron registrados a $\pm$2\,s del cronometraje manual, con una SNR mediana de 18,7\,dB. La medición formal se hizo en la sesión integrada de 15\,min (Sección~\ref{sec:res_integracion}). El ECG se leyó de la microSD, se filtró \textit{offline} con un Butterworth pasa-banda de 0,5 a 40\,Hz de cuarto orden en fase cero y se dividió en ventanas de 30\,s, la duración que Aldecoa et al. identifican como óptima \cite{aldecoa2011}. En cada ventana se detectaron las ondas R y se aplicó el método del latido promedio \cite{iravanian2002}: cada latido es el segmento $[r_i - RR/3,\ r_i + 2RR/3)$, con $RR$ la mediana de la ventana; la plantilla $t$ es el promedio de los $M$ latidos alineados y el residuo de cada latido contra ella es el ruido:
+\begin{gather}
+  P_n=\frac{M}{M-1}\,\overline{(x_i-t)^2},\qquad P_s=\overline{t^2}-\frac{P_n}{M},\\
+  \mathrm{SNR}=10\log_{10}\frac{P_s}{P_n}.
+\end{gather}
+El factor $M/(M-1)$ corrige que la plantilla contiene a cada latido, y $P_n/M$ descuenta el ruido que queda en ella. Entre 14 estimadores, este fue el de mayor correlación con una SNR conocida entre $-20$ y $+20$\,dB \cite{aldecoa2011}. Una ventana se declara no computable si tiene un electrodo suelto, menos de la mitad de los latidos esperados o más de 5\,\% de muestras saturadas.
+
+La Fig.~\ref{fig:snr} muestra el resultado. El reposo alcanzó una SNR mediana de 16,0\,dB y el trote, 6,2\,dB, bajo los 20 y 10\,dB de ECG-1, que por lo tanto no se cumple. En la fase de golpes sobre los electrodos, 9 de 10 ventanas fueron no computables porque entre el 8 y el 48\,\% de sus muestras quedó saturado; el Holter levantó la alarma 0x12, lo que verifica la detección de saturación de EMB-4. Los ciclos de presión no cambiaron la SNR (6,0 frente a 6,2\,dB al trotar). La saturación se explica por la ganancia de 1100 de la configuración de referencia, que recorta ondas R de más de $\approx$1,4\,mV; el diseño previó bajarla a $\approx$500.
 
 \begin{figure}[!htbp]
 \centering
-\figura{fig/res.png}{\linewidth}{}{Resultados ECG}
-\caption{Sesión de ECG en protoboard: señal, FC estimada y eventos provocados.}
-\label{fig:pruebas_ecg}
+\figura{fig/1_ecg_snr.png}{\linewidth}{}{SNR por ventana}
+\caption{SNR del ECG por ventana de 30\,s en cada fase de la sesión integrada. Los puntos huecos son ventanas con ciclo de presión y las cruces, ventanas no computables.}
+\label{fig:snr}
 \end{figure}
 
 \subsubsection{Resultados en la PCB v2}
-En la PCB v2, el pin 13 (SDN) del AD8232 quedó sin ruta en el diseño y se conectó con un cable a una resistencia de 10\,k$\Omega$ hacia 3,3\,V para mantener el integrado encendido. Con esa corrección, la salida del bloque seguía saturada y reportaba \textit{lead-off} con los electrodos puestos.
+En la PCB v2, el pin 13 (SDN) del AD8232 quedó sin ruta en el diseño y se conectó con un cable a una resistencia de 10\,k$\Omega$ hacia 3,3\,V para mantener el integrado encendido. Con esa corrección, la salida del bloque seguía saturada y reportaba \textit{lead-off} con los electrodos puestos. \placeholder{Indicar si la ganancia se bajó a $\approx$500 en la PCB v2.}
 \placeholder{Documentar el diagnóstico y la solución (o su ausencia): tensiones en REFIN, RLD y OUT, captura de osciloscopio, causa encontrada. Luego ejecutar y reportar VT-01 (Bode medido, Fig.~\ref{fig:res_vt01}) y VT-04 (Tabla~\ref{tab:res_vt04}).}
 
 \begin{figure}[!htbp]
@@ -291,12 +314,22 @@ Se eligió el nRF52840 en la placa SuperMini por su BLE nativo, su SAADC con \te
 \subsubsection{Arquitectura}
 El temporizador y el SAADC muestrean el ECG y las dos rutas de presión mediante PPI y \textit{EasyDMA}, sin intervención de la CPU hasta que un bloque de 50 muestras está listo. Sobre esa adquisición corren hilos con prioridades fijas: análisis del ECG y de las alarmas (alta), control de presión (media), BLE (media-baja), almacenamiento en la microSD (baja), interfaz (baja) y un \textit{watchdog} de 2\,s. La máquina de estados recorre reposo, adquisición de ECG, adquisición de presión, descarga de la manga, falla y apagado seguro (EMB-5). Los datos se escriben en tramas binarias de 512\,B, alineadas con los sectores de la tarjeta, con cabecera, marca de tiempo de 4\,B, carga útil y CRC-16 (EMB-3). Los umbrales y los parámetros del modo técnico (Tabla~\ref{tab:modo_tecnico}) se guardan en la Flash con la API NVS de Zephyr y se copian a RAM al arrancar.
 
-\placeholder{Reemplazar fig/firmware\_hilos por una versión sin el hilo de botones y agregarla aquí. Indicar la versión del firmware entregada (v2.5.0), el uso de Flash y RAM del binario de monitoreo y los resultados de las pruebas unitarias en PC (16 pruebas, incluidas el ciclo de presión contra una manga simulada y el reintento del RTC).}
+\placeholder{Reemplazar fig/firmware\_hilos por una versión sin el hilo de botones y agregarla aquí. Indicar la versión del firmware entregada (v2.5.0), el uso de Flash del binario de monitoreo y los resultados de las pruebas unitarias en PC (16 pruebas, incluidas el ciclo de presión contra una manga simulada y el reintento del RTC).}
+
+\subsubsection{Registro y memoria (VT-11)}
+En la sesión integrada, el archivo de la microSD tuvo 1005 tramas de 512\,B, sin tramas con CRC inválido ni saltos en el índice del ECG. El firmware midió la latencia de escritura como el tiempo entre que una trama queda lista en la cola y el retorno de \texttt{f\_write}: sobre 883 tramas, su media fue de 6,2\,ms y su máximo de 82,9\,ms (Fig.~\ref{fig:sis}), mientras que la cola de 24 tramas da 2,4\,s de holgura, y el cierre del archivo informó 0 bloques perdidos. La copia del registro que el navegador descargó por BLE coincidió byte a byte con la tarjeta en las 1002 tramas comunes; solo faltaron las 3 que se escriben al detener la sesión. La RAM ocupada, calculada como la RAM estática menos lo no usado de las pilas y del \textit{heap}, se mantuvo estable en 90,7\,KB, el 35\,\% de los 256\,KB del nRF52840.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/3_sistema.png}{\linewidth}{}{RAM y latencia SD}
+\caption{RAM ocupada (arriba) y latencia máxima de escritura en la microSD por ventana de 10\,s (abajo), frente al criterio de 1,2\,s.}
+\label{fig:sis}
+\end{figure}
 
 \subsubsection{Cambios del firmware final}
 Para la entrega se simplificó el firmware a lo que el hardware de la PCB v2 permite sostener de forma confiable: (1) se retiraron los botones, el buzzer y la alarma manual 0x06, porque los pulsadores y el buzzer generaban fallas por ruido; la pantalla queda encendida durante toda la sesión; (2) el monitoreo comienza aunque la batería no se pueda leer o el RTC no se deje programar, y el RTC se reintenta cada 10\,s; (3) el intervalo diurno de presión pasó a 15\,min y se volvió configurable, y (4) el modo técnico permite cambiar la polaridad de la válvula, las razones sistólica y diastólica, la recta del sensor y el intervalo diurno sin recompilar. El apagado seguro por batería baja y el resto de las alarmas no cambiaron.
 
-\placeholder{Ensayos VT-11 (integridad del registro), VT-14 (alarmas con ACK) y prueba del \textit{watchdog}: montaje, resultado y conclusión.}
+\placeholder{Ensayos VT-14 (alarmas con ACK) y prueba del \textit{watchdog}: montaje, resultado y conclusión.}
 
 % =====================================================================
 \subsection{Nodo cuidador}
@@ -321,38 +354,50 @@ El nodo es un equipo fijo que debe operar sin interrupciones, por lo que se alim
 \label{fig:nodo_caja}
 \end{figure}
 
-\placeholder{Mediciones del nodo con criterio previo: rizado del riel de 5\,V con el ESP32 transmitiendo, consumo pico y separación medida entre el lado de red y el de 5\,V (Tabla~\ref{tab:ecma_distancias}).}
+El riel de 5\,V midió 5,2\,V en vacío y 5,1\,V a plena carga, dentro de $\pm$5\,\%, y no se observaron reinicios del ESP32 en los picos de transmisión Wi-Fi.
+\placeholder{Faltan: rizado pico a pico, corriente de entrada, consumo pico, actuación de F2 y separación medida entre el lado de red y el de 5\,V (Tabla~\ref{tab:ecma_distancias}).}
 
 \subsubsection{Firmware y panel}
 El firmware, escrito en PlatformIO sobre FreeRTOS, reparte el trabajo entre los dos núcleos del ESP32: en el núcleo~0, el cliente BLE se conecta al Holter, programa su RTC con la hora local mediante la característica \textit{Time\_Sync} y se suscribe a la telemetría y a las alarmas; en el núcleo~1, el servidor HTTP sirve el panel y empuja los datos por WebSocket cada 200\,ms. Una tarea de \textit{heartbeat} dispara la alarma 0x15 si pasan 10\,s sin telemetría. Esta separación evita que una petición HTTP lenta bloquee las notificaciones BLE, y que una reconexión BLE congele el panel.
 
-\subsubsection{Latencia y pérdida del enlace (VT-LAT)}
-Se midió la latencia, la variación del intervalo entre llegadas y la pérdida de paquetes del camino completo, desde un Holter emulado en otro ESP32, que envía datos con el mismo formato que el equipo final, hasta un computador que capturó el WebSocket durante 100\,s. La Tabla~\ref{tab:vt-lat-resultados} y la Fig.~\ref{fig:vt-lat} resumen el resultado. Descontando un corte de 52\,s causado por el \textit{script} de captura y no por el enlace, la pérdida fue de 3,83\,\%, bajo el 5\,\% de MON-3, y la latencia media de 102\,ms queda dos órdenes de magnitud bajo los 10\,s de ALM-4. La muestra es corta y el Holter era emulado.
-\placeholder{Repetir con el Holter real, durante al menos 10\,min y a 10\,m con muros de por medio (MON-3), y medir la reconexión al volver al alcance (VT-12).}
+\subsubsection{Enlace con el Holter real (VT-LAT)}
+Una primera versión del ensayo, con un Holter emulado en otro ESP32 durante 100\,s, dio una latencia media de 102\,ms y una pérdida de 3,83\,\%. El ensayo definitivo se hizo con el Holter real en la sesión integrada. Cada paquete de ECG en vivo (\textit{Fast\_Telemetry}, 5\,Hz) lleva un contador de 16\,bits; el nodo registra por serial la hora de llegada de cada contador y el navegador hace lo mismo, mientras envía un \textit{ping} por segundo al nodo para llevar ambos relojes a una base común con una incertidumbre de $\pm$2,8\,ms. La tasa de recepción se estimó con intervalo de confianza de Clopper-Pearson. Como el MCU no comparte reloj con el nodo, el tramo BLE se estima con la envolvente inferior de los tiempos de llegada, lo que omite la latencia mínima del enlace, del orden de un intervalo de conexión (30 a 50\,ms).
+
+Llegaron al nodo y al navegador los 4468 paquetes generados: 100\,\% de recepción (IC95 de 99,92 a 100\,\%), lo que cumple la pérdida de MON-3. La Tabla~\ref{tab:vt-lat-resultados} y la Fig.~\ref{fig:vt-lat} resumen las latencias. La espera se explica sobre todo porque el MCU produce un paquete cada 200\,ms y el nodo reenvía por WebSocket en ciclos fijos de 200\,ms: con períodos iguales, cada paquete espera casi lo mismo, y esa espera solo cambia cuando los relojes se desfasan, lo que produce escalones entre fases. El peor caso, 302\,ms, queda muy por debajo de los 10\,s de ALM-4. La Fig.~\ref{fig:dash} muestra el panel con los datos de la sesión.
+
+El alcance, en cambio, no cumple MON-3: con el firmware actual, el enlace funcionó hasta 5\,m con línea de vista y solo hasta 2\,m con una persona entre el Holter y el nodo, frente a los 10\,m exigidos. El Holter transmite a $+8$\,dBm y el nodo a $+9$\,dBm. \placeholder{Hipótesis y medida correctiva: antena de la SuperMini dentro de la caja y junto al pack, orientación, PHY codificado de largo alcance; repetir con el prototipo final.}
 
 \begin{table}[!htbp]
 \centering
 \footnotesize
-\caption{Resultados del ensayo VT-LAT}
+\caption{Resultados del ensayo VT-LAT con el Holter real (15\,min)}
 \label{tab:vt-lat-resultados}
 \begin{tabular}{@{}lr@{}}
 \toprule
 \textbf{Métrica} & \textbf{Resultado} \\
 \midrule
-Latencia BLE$\rightarrow$WebSocket, media  & 102,2\,ms \\
-Latencia BLE$\rightarrow$WebSocket, P95    & 189,4\,ms \\
-Intervalo entre llegadas, media            & 211,2\,ms \\
-\textit{Jitter} (desviación del intervalo) & 38,1\,ms \\
-Pérdida del enlace (sin el corte)          & 3,83\,\% \\
+Paquetes recibidos & 4468 / 4468 (100\,\%) \\
+Latencia extremo a extremo, mediana & 71,7\,ms \\
+Latencia extremo a extremo, P99 & 264,6\,ms \\
+Latencia extremo a extremo, máxima & 302,2\,ms \\
+Tramo nodo--navegador, mediana & 40,7\,ms \\
+Alcance con línea de vista / con obstáculo & 5\,m / 2\,m \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \begin{figure}[!htbp]
 \centering
-\figura{fig/vt_lat.png}{\linewidth}{}{VT-LAT}
-\caption{VT-LAT: latencia de cada paquete (arriba) y distribución del intervalo entre paquetes (abajo).}
+\figura{fig/4_ble.png}{\linewidth}{}{VT-LAT}
+\caption{Paquetes de ECG en vivo perdidos por minuto (arriba) y latencia mediana por minuto de cada tramo, con el P99 de extremo a extremo (abajo).}
 \label{fig:vt-lat}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/dashboard_ECG_0801_dia.png}{\linewidth}{}{Panel}
+\caption{Panel del nodo cuidador con los datos de la sesión integrada (reposo, $t = 55$\,s): ECG en vivo filtrado de 0,5 a 40\,Hz, FC de 88\,LPM y estado del equipo.}
+\label{fig:dash}
 \end{figure}
 
 % =====================================================================
@@ -379,7 +424,20 @@ Las placas se diseñaron en KiCad con dos capas. La placa principal mide 88$\tim
 \placeholder{Tabla de iteraciones de PCB (v1, v1.5, v2): fecha, qué se cambió, qué falló, retrabajos (cable de SDN, divisor del regulador, etc.). Recordar PCB-2: máximo cinco placas gestionadas por el curso.}
 
 % =====================================================================
-\subsection{Integración y sesión de 24\,h (VT-17)}
+\subsection{Integración}
+\label{sec:res_integracion}
+
+\subsubsection{Sesión integrada de 15\,min}
+Antes de la PCB v2 se registró una sesión de 15\,min sobre un integrante en derivación~II con el Holter completo (ECG, presión, microSD, batería y BLE) montado en protoboard y el nodo cuidador con el navegador abierto. El divisor de batería no estaba montado, por lo que se asumió una lectura constante de batería llena. La sesión tuvo tres fases de 5\,min (Fig.~\ref{fig:crono}): reposo, sentado y quieto; trote en el lugar a cadencia fija, y golpes, con un golpe por segundo sobre el broche de un electrodo, rotando de electrodo. Se usó un \textit{build} de prueba que agenda una medición de presión por fase y escribe en la microSD, cada 10\,s, la latencia de escritura y el uso de RAM; fuera de esa instrumentación, el firmware era el de producción. Los resultados se reportan por bloque en las Secciones~\ref{sec:res_ecg}, \ref{sec:res_presion}, \ref{sec:impl_firmware} y~\ref{sec:impl_nodo}.
+
+\begin{figure}[!htbp]
+\centering
+\figura{fig/0_cronograma.png}{\linewidth}{}{Cronograma}
+\caption{Cronograma de la sesión integrada: fases y mediciones de presión programadas (P1, P2 y P3).}
+\label{fig:crono}
+\end{figure}
+
+\subsubsection{Sesión de 24\,h (VT-17)}
 \label{sec:res_24h}
 
 \placeholder{Ensayo N4 con el prototipo integrado sobre un integrante durante 24\,h con el programa día/noche. Reportar: horas de registro efectivo, número de mediciones de presión y porcentaje válido (PRS-6), alarmas y ACK registrados (ALM-5), tramas con CRC inválido (EMB-3), deriva del RTC (EMB-1), tensión final del pack y autonomía (PWR-7), porcentaje de ECG utilizable tras el procesamiento \textit{offline} (OFF-4) y el resumen día/noche (OFF-6) con una figura.}

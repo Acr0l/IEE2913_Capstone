@@ -1,0 +1,42 @@
+\subsection{Matriz de ensayos}
+
+La Tabla~\ref{tab:matriz_ensayos} asocia cada ensayo a los requerimientos que
+demuestra, su estado actual y su responsable.
+
+\begin{table*}[!tbp]
+\centering
+\footnotesize
+\caption{Matriz de ensayos y sus respectivos ensayos}
+\label{tab:matriz_ensayos}
+\begin{tabular}{@{}L{1.1cm}L{7.4cm}L{3.0cm}L{3.4cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Ensayo} & \textbf{Requerimientos} & \textbf{Responsable} \\
+\midrule
+VT-01 & Respuesta en frecuencia (0,5 a 40\,Hz) y ganancia de la cadena analógica de ECG &  ECG-1, ECG-2, ECG-3 & Germán Hoffman \\
+VT-02 & Inyección de ruido en modo común y medición de su atenuación, con verificación del centrado de tensión con el circuito de pierna derecha activo &  ECG-2 & Germán Hoffman \\
+VT-03 & Barrido de frecuencias para validar los polos del filtro y análisis espectral (FFT) sobre la señal ya muestreada &  ECG-3 & Germán Hoffman \\
+VT-04 & Estimación de frecuencia cardíaca sobre señales generadas de 30 a 200\,LPM, comparada contra esa referencia &  ECG-4 & Germán Hoffman \\
+VT-05 & Desconexión física de electrodos y verificación de los pines \textit{lead-off}; saturación inducida por movimiento brusco &  ECG-5, EMB-4 & Germán Hoffman \\
+VT-06 & Calibración del sensor de presión contra manómetro de referencia mediante empalme en T &  PRS-2, PRS-3 & Benjamín Landeta \\
+VT-07 & Secuencia completa de inflado adaptativo y desinflado, tasa de desinflado, duración del ciclo y cortes por sobrepresión y por tiempo &  PRS-1, PRS-4, EMB-5 & Benjamín Landeta \\
+VT-08 & Estimación de PAM, PAS y PAD a partir de la envolvente oscilométrica &  PRS-5 & Sebastián Lorca \\
+VT-09 & Perfil de consumo por estado con INA219 y estimación de autonomía &  PWR-2, PWR-7 & Benjamín Landeta \\
+VT-10 & Apagado seguro ante batería baja y ante falla crítica &  PWR-6, EMB-5 & Benjamín Landeta \\
+VT-11 & Integridad del registro y de la marca temporal en una sesión larga &  EMB-1, EMB-2 & Germán Hoffman\\
+VT-12 & Enlace con el nodo cuidador: alcance de 10\,m en interiores, descubrimiento y reconexión en 30\,s &  MON-3, MON-4 & Germán Hoffman \\
+VT-13 & Descarga automática de registros pendientes tras una pérdida de enlace &  MON-5, MON-6 & Germán Hoffman \\
+VT-14 & Alarma fisiológica experimental y alarma técnica, ambas con confirmación (ACK) &  ALM-1 a ALM-5 & Germán Hoffman \\
+VT-15 & Dashboard: variables desplegadas y tasa de refresco &  MON-1, MON-2 & Germán Hoffman  \\
+VT-16 & Procesamiento offline: filtrado, detección de latidos y métricas de calidad &  OFF-1 a OFF-6 & Germán Hoffman \\
+VT-17 & Ensayo continuo de 24\,h sobre el prototipo integrado, con el programa de mediciones de presión día/noche &  PRS-6, PWR-7, demostración final & Equipo \\
+VT-18 & Limitación de corriente en electrodos y protección ESD, con descarga controlada en el conector &  PWR-3 & Sebastián Lorca \\
+VT-19 & Corte de alimentación del bloque de ECG al conectar el USB externo &  PWR-4 & Benjamín Landeta \\
+VT-20 & Corriente nominal y de arranque de la bomba, y corriente de la válvula energizada, contra el límite de 2\,A del MP1584 &  PRS-4, PWR-1, PWR-7 & Benjamín Landeta  \\
+VT-21 & Ensayo de fugas: presión sostenida en la manga sellada durante 60\,s &  PRS-4 & Benjamín Landeta \\
+VT-22 & Tensión de los rieles +6\,V, +3,7\,V y +3,3\,V/+3,3VA en todo el rango de tensión del pack (4,8 a 8,7\,V) &  PWR-1 & Benjamín Landeta \\
+VT-23 & Masa total y dimensiones del dispositivo final, pesando cada parte con balanza &  ERG-1, ERG-2 & Equipo \\
+VT-24 & Pulsador de eventos: marca en la SD y en la telemetría en menos de 1\,s &  EMB-6 & Germán Hoffman \\
+VT-LAT & Latencia y pérdida de paquetes del enlace BLE a WebSocket del nodo cuidador (ejecutado con el Holter real, Sección~\ref{sec:res_integracion}) &  MON-2, MON-3, ALM-4 & Germán Hoffman \\
+\bottomrule
+\end{tabular}
+\end{table*}

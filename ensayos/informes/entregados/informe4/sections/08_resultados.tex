@@ -1,0 +1,403 @@
+
+% Rúbrica (Implementación y resultados): cada ensayo debe describir los
+% aspectos pedidos en el documento "GXX_avanceX" y mostrar sus resultados con
+% herramientas cuantitativas (tablas, figuras, mediciones). Revisar ese
+% documento antes de completar los placeholders.
+
+Esta sección reporta los ensayos ejecutados en este avance, ordenados por
+bloque. Cada ensayo sigue la ficha de la Sección~\ref{sec:pruebas}: objetivo y
+requerimientos cubiertos, montaje e instrumentos, procedimiento, resultados
+cuantitativos y análisis de cumplimiento frente al criterio de aceptación,
+que se fijó antes de ejecutar el ensayo. Los datos crudos y los
+\textit{scripts} que generan cada figura se versionan en el repositorio del
+proyecto.
+
+\subsection{Resumen de la campaña de ensayos}
+\label{sec:res_resumen}
+
+La Tabla~\ref{tab:resumen_ensayos} resume el estado de cada ensayo a la fecha
+de entrega y la sección donde se detalla.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{Resumen de los ensayos ejecutados en este avance}
+\label{tab:resumen_ensayos}
+\begin{tabular}{@{}L{1.0cm}L{4.0cm}L{1.6cm}L{0.9cm}@{}}
+\toprule
+\textbf{ID} & \textbf{Resultado principal} & \textbf{Estado} & \textbf{Sec.} \\
+\midrule
+ECG-1 & SNR mediana: 16,0\,dB reposo, 6,2\,dB ejercicio, 2,7\,dB golpes & No cumple & \ref{sec:res_integracion} \\
+\addlinespace
+VT-01 & No ejecutado; la sesión integrada muestra recorte de ondas R con ganancia 1100 & Pendiente & \ref{sec:res_ecg} \\
+\addlinespace
+VT-04 & No ejecutado (sin generador de ECG de FC conocida) & Pendiente & \ref{sec:res_ecg} \\
+\addlinespace
+VT-05 & Saturación por golpes detectada (alarma 0x12); tiempo de \textit{lead-off} sin medir & Parcial & \ref{sec:res_ecg} \\
+\addlinespace
+VT-06 & Banco sin manómetro: 8,31\,mV/mmHg, $R^2 = 0{,}99997$; ruido 0,17\,mmHg & Parcial & \ref{sec:res_presion} \\
+\addlinespace
+VT-07 & Ciclos abortados en el auto-cero: ruta DC en 0\,V y errata PAN-212 & No cumple & \ref{sec:res_presion} \\
+\addlinespace
+VT-08 & Sin lecturas: depende de VT-06 y VT-07 & Pendiente & \ref{sec:res_presion} \\
+\addlinespace
+VT-20 & Pico de arranque de 1,93\,A; 161\,mA en régimen & Cumple sin margen & \ref{sec:carac_actuadores} \\
+\addlinespace
+VT-21 & Banco: fuga máxima de 0,29\,mmHg/s ($\approx$17\,mmHg en 60\,s) & No cumple & \ref{sec:res_presion} \\
+\addlinespace
+VT-09 & Capacidad de las celdas: 2,5\,Ah; perfil con INA219 sin medir & Parcial & \ref{sec:res_energia} \\
+\addlinespace
+VT-22 & No ejecutado & Pendiente & \ref{sec:res_energia} \\
+\addlinespace
+VT-11 & 1005 tramas sin CRC inválido; 0 bloques perdidos; copia del navegador idéntica & Cumple & \ref{sec:res_integracion} \\
+\addlinespace
+VT-24 & Sin medir con osciloscopio; el cronometraje manual ($\pm$2\,s) no basta & Pendiente & --- \\
+\addlinespace
+VT-LAT & 4468/4468 paquetes (100\,\%); latencia mediana 71,7\,ms & Cumple & \ref{sec:res_integracion} \\
+\addlinespace
+Nodo & Riel de 5,1 a 5,2\,V; rizado, consumo pico y F2 sin medir & Parcial & \ref{sec:res_nodo} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Agregar o quitar filas según los ensayos realmente ejecutados. Estados posibles: Cumple, No cumple, Parcial, Pendiente.}
+
+% ---------------------------------------------------------------------
+\subsection{Bloque de ECG}
+\label{sec:res_ecg}
+ 
+\subsubsection{VT-01 y VT-04: respuesta en frecuencia, ganancia y frecuencia cardíaca}
+ 
+Los barridos con generador de VT-01 y la inyección de señales de FC conocida
+de VT-04 no se ejecutaron en este avance, por lo que ECG-3 y ECG-4 siguen sin
+verificar. 
+ 
+\subsubsection{VT-05: \textit{lead-off} y saturación}
+ 
+En la fase de golpes de la sesión integrada, entre el 8 y el 48\,\% de las
+muestras de cada ventana quedó saturado, y el Holter levantó la alarma 0x12
+(mala calidad de señal), lo que verifica la detección de saturación de EMB-4.
+El tiempo entre la desconexión física de cada electrodo y la bandera de
+\textit{lead-off} (ECG-5, menos de 2\,s) no se cronometró, por lo que el ensayo
+queda parcial.
+
+
+\subsection{Subsistema de presión}
+\label{sec:res_presion}
+
+\subsubsection{VT-06: calibración del sensor de presión}
+
+La prueba de calibración no fue realizada con el manómetro adecuado. Sin embargo, se utilizó de manera preliminar una medición estándar de presión y la confirmación de valores esperados al momento de abrir y cerrar la válvula.
+
+\subsubsection{VT-07, VT-20 y VT-21: inflado, desinflado y fugas}
+
+La Tabla~\ref{tab:resultados_presion} reúne la caracterización eléctrica de
+los actuadores (Sección~\ref{sec:carac_actuadores}) y las magnitudes de la
+secuencia neumática.
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones: bomba, válvula y manga]{Verificación de bomba, válvula y manga}
+\label{tab:resultados_presion}
+\begin{tabular}{@{}L{2.4cm}L{1.9cm}L{1.7cm}L{1.5cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Estado} \\
+\midrule
+Corriente nominal de la bomba & Por determinar & \SI{161}{\milli\ampere} a \SI{5.91}{\volt} & Medido \\
+Corriente de arranque de la bomba & $<$ \SI{2}{\ampere} (MP1584) & \SI{1.93}{\ampere} (pico) & Cumple sin margen \\
+Corriente de la válvula energizada & Por determinar & \SI{126}{\milli\ampere} a \SI{3.09}{\volt} & Repetir a \SI{6}{\volt} \\
+Tiempo de inflado hasta 180\,mmHg & $\leq$ 15\,s & \placeholder{--} & \placeholder{--} \\
+Duración del ciclo completo & $\leq$ 60\,s típico (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Tasa de desinflado (PWM) & 2--3\,mmHg/s (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Corte por sobrepresión & Apertura a 300\,mmHg (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Corte por tiempo & Apertura a 180\,s (PRS-4) & \placeholder{--} & \placeholder{--} \\
+Fugas: presión sostenida 60\,s & Caída $<$ 12\,mmHg & \placeholder{--} & \placeholder{--} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt07_ciclo.png}{%
+  \includegraphics[width=\linewidth]{fig/vt07_ciclo.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Presión de manga durante un ciclo completo\\\placeholder{fig/vt07\_ciclo.png}}%
+}
+\caption{Presión de manga medida durante un ciclo de inflado adaptativo y desinflado controlado.}
+\label{fig:res_vt07}
+\end{figure}
+
+\placeholder{Análisis: tasa de desinflado lograda por el control PWM de la válvula y su estabilidad, margen de cada corte de seguridad y efecto de las fugas sobre la medición. Aclarar si la repetición a 6\,V de la válvula sigue vigente ahora que se alimenta desde un riel dedicado de 3\,V.}
+
+\subsubsection{VT-08: estimación oscilométrica de PAS, PAD y PAM}
+
+\placeholder{Montaje y procedimiento: mediciones sobre integrantes del equipo, alternadas con un tensiómetro validado en el brazo opuesto (o secuenciales en el mismo brazo). Indicar el número de mediciones, la estimación con \texttt{oscilometria.py} y las razones usadas: el \textit{script} emplea 0,55 (sistólica) y 0,85 (diastólica), distintas de las de PRS-5, por lo que se debe justificar el cambio o actualizar el requerimiento.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\caption{PAS y PAD estimadas frente al tensiómetro de referencia (VT-08)}
+\label{tab:res_vt08}
+\begin{tabular}{@{}cccccc@{}}
+\toprule
+N.º & PAS ref. & PAS est. & PAD ref. & PAD est. & PAM est. \\
+\midrule
+1 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+2 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+3 & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} & \placeholder{--} \\
+\midrule
+\multicolumn{6}{@{}l}{Error PAS: \placeholder{media $\pm$ DE}\quad Error PAD: \placeholder{media $\pm$ DE}} \\
+\bottomrule
+\end{tabular}
+
+\vspace{0.3em}
+\begin{minipage}{\columnwidth}
+\footnotesize Valores en mmHg. Criterio PRS-3: error medio $\leq \pm$5\,mmHg y DE $\leq$ 8\,mmHg.
+\end{minipage}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\IfFileExists{fig/vt08_envolvente.png}{%
+  \includegraphics[width=\linewidth]{fig/vt08_envolvente.png}%
+}{%
+  \figuraPendiente{0.9\columnwidth}{3.5cm}{Envolvente oscilométrica con PAM, PAS y PAD\\\placeholder{oscilometria.py --plot}}%
+}
+\caption{Envolvente oscilométrica de un examen, con la PAM en el máximo y la PAS y la PAD en los umbrales de razón fija.}
+\label{fig:res_vt08}
+\end{figure}
+
+\placeholder{Análisis: sesgo y dispersión frente a PRS-3; advertir que pocas mediciones no constituyen una validación según ISO~81060-2 y que el resultado es indicativo.}
+
+% ---------------------------------------------------------------------
+\subsection{Bloque de energía}
+\label{sec:res_energia}
+
+La capacidad de las celdas ya fue medida (2,5\,Ah por celda,
+Sección~\ref{sec:carac_bateria}). La Tabla~\ref{tab:resultados_energia} reúne
+las mediciones de los rieles, de la lectura de batería y del apagado seguro
+(VT-10 y VT-22).
+
+\placeholder{Montaje: fuente de banco en lugar del pack, barrida de 4,8 a 8,7\,V, con carga electrónica en cada riel y osciloscopio para el rizado. Indicar la corriente de carga usada en cada riel.}
+
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones de verificación: bloque de energía]{Mediciones de verificación del bloque de energía}
+\label{tab:resultados_energia}
+\begin{tabular}{@{}L{2.5cm}L{2.25cm}L{1.2cm}L{1.6cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel +6\,V en todo el rango del pack & \SI{6}{\volt} $\pm$5\,\% (4,8-8,7\,V de entrada) & \placeholder{--} & Multímetro + osciloscopio \\
+Tensión del riel +3,7\,V en todo el rango del pack & \SI{3.7}{\volt} $\pm$5\,\% & \placeholder{--} & Multímetro + osciloscopio \\
+Tensión de los rieles +3,3\,V / +3,3VA & \SI{3.3}{\volt} $\pm$3\,\% & \placeholder{--} & Multímetro + osciloscopio \\
+Lectura de tensión del pack (ADS1115) & Error $\leq$ 50\,mV frente al multímetro & \placeholder{--} & Fuente de banco + multímetro \\
+Actuación del apagado seguro ante batería simulada baja & Corte a 6,0\,V de pack $\pm$50\,mV & \placeholder{--} & Fuente de banco + osciloscopio \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\placeholder{Análisis: la medición crítica es el riel de 6\,V en el extremo inferior del pack, donde el MP1584 opera como elevador y debe sostener el arranque de la bomba. Reportar la caída del riel durante el arranque.}
+
+\placeholder{VT-09: perfil de consumo por estado medido con el INA219 (reposo, ECG, presión, transmisión BLE) y comparación con el presupuesto de la Tabla~\ref{tab:presupuesto_energia}. Agregar la tabla de corriente media por estado y la autonomía recalculada frente a las 28,8\,h de PWR-7.}
+
+% ---------------------------------------------------------------------
+
+
+
+\placeholder{VT-24: tiempo entre la pulsación y la marca en la SD y en la telemetría (EMB-6: menos de 1\,s). El cronometraje manual de la sesión preliminar ($\pm$2\,s) no tiene la resolución necesaria; medir con osciloscopio sobre el pin del pulsador y un GPIO de depuración.}
+
+% ---------------------------------------------------------------------
+\subsection{Nodo cuidador}
+\label{sec:res_nodo}
+ 
+El enlace BLE a WebSocket se validó con el Holter real en la sesión
+integrada (Sección~\ref{sec:res_integracion}). La
+Tabla~\ref{tab:resultados_alimentacion} reúne las mediciones del bloque de
+alimentación, montado en su caja final.
+ 
+\begin{table}[!htbp]
+\centering
+\footnotesize
+\caption[Mediciones de verificación: alimentación del nodo cuidador]{Mediciones de verificación del bloque de alimentación del nodo cuidador}
+\label{tab:resultados_alimentacion}
+\begin{tabular}{@{}L{2.3cm}L{2.1cm}L{1.4cm}L{1.7cm}@{}}
+\toprule
+\textbf{Magnitud} & \textbf{Criterio} & \textbf{Medido} & \textbf{Instrumento} \\
+\midrule
+Tensión del riel en vacío & \SI{5}{\volt} $\pm$5\,\% & 5,2\,V & Multímetro \\
+\addlinespace
+Tensión del riel a plena carga & \SI{5}{\volt} $\pm$5\,\% & 5,1\,V & Multímetro \\
+\addlinespace
+Rizado pico a pico en \SI{5}{\volt} & $\leq 100$\,mV$_{pp}$ & No & Osciloscopio \\
+\addlinespace
+Caída del riel ante pico de transmisión Wi-Fi & Sin reinicio del ESP32 & Cumple & Osciloscopio \\
+\addlinespace
+Corriente de entrada en régimen permanente & Muy inferior a \SI{125}{\milli\ampere} (valor de F1) & Sin medir & Multímetro \\
+\addlinespace
+Consumo pico del nodo & Inferior a \SI{600}{\milli\ampere} & Sin medir & INA219 \\
+\addlinespace
+Actuación de F2 ante cortocircuito & Interrumpe y se recupera al retirar la falla & Sin medir & Fuente y carga \\
+\bottomrule
+\end{tabular}
+\end{table}
+ 
+Durante los 15\,min de la sesión integrada
+el nodo mantuvo a la vez el enlace BLE y el punto de acceso Wi-Fi con el
+navegador conectado, sin reinicios ni paquetes perdidos.
+ 
+El alcance de conexión práctico funcionando fue de $5$ metros sin personas entre medio del Holter y el nodo cuidado, pero con una persona tapando el nodo se reduce a solo $2$ metros. El peor paquete de ECG en vivo tardó 302\,ms de extremo a extremo, lo cual esta muy por abajo de los 10\,s de ALM-4.
+ 
+% ---------------------------------------------------------------------
+\subsection{Pruebas de integración: sesión de validación de 15 min}
+\label{sec:res_integracion}
+ 
+Se registró una sesión de 15\,min sobre un integrante en derivación~II con el
+Holter completo (ECG, presión, microSD, batería y BLE) y el nodo cuidador, con
+el navegador abierto durante toda la prueba. Se realizó con el holter en protoboard y sin el divisor de voltaje de batería implmentado y en su lugar se asumió una lectura constante de máxima batería para efectos de evaluar el resto del funcionamiento. Al final no se pudo obtener la presión por una falla del sesnor de presión, por lo que las pruebas no son totalmente fieles al funcionamiento final pero si una buena aproximación. Todavía será necesario incluir la presión dentro de la pruebas del sistema completo y no solo probarla por separado. La sesión tuvo tres fases de
+5\,min (Fig.~\ref{fig:crono}): \emph{reposo} (sentado y quieto),
+\emph{ejercicio} (trote en el lugar a cadencia fija) y \emph{golpes} (sentado,
+un golpe por segundo sobre el broche de un electrodo, rotando de electrodos y realizando movimientos que los rocen. Se usó un build de prueba que agenda una medición de
+presión por fase (1:00, 5:30 y 11:00) y escribe en la SD, cada 10\,s, la
+latencia de escritura y el uso de RAM. Fuera de esa instrumentación, el
+firmware es el de producción.
+ 
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/0_cronograma.png}
+  \caption{Cronograma de la sesión de validación: fases y mediciones de presión
+  programadas (P1, P2 y P3).}
+  \label{fig:crono}
+\end{figure}
+ 
+\subsubsection{Calidad del ECG (SNR)}
+El ECG se leyó de la SD, se filtró \textit{offline} con un Butterworth
+pasa-banda de 0,5 a 40\,Hz de cuarto orden en fase cero y se dividió en
+ventanas de 30\,s, la duración que \cite{aldecoa2011} identifica como óptima.
+Se usaron las 10 ventanas de cada fase, sin descartar transiciones ni ciclos
+de presión. En cada ventana se detectaron las ondas R y se aplicó el método
+del latido promedio \cite{iravanian2002}: cada latido es el segmento
+$[r_i-RR/3,\; r_i+2RR/3)$, con $RR$ la
+mediana de los RR de la ventana; la plantilla $t$ es el promedio de los $M$
+latidos alineados y el residuo de cada latido contra ella es el ruido:
+\begin{gather}
+  P_n=\frac{M}{M-1}\,\overline{(x_i-t)^2},\qquad P_s=\overline{t^2}-\frac{P_n}{M},\\
+  \mathrm{SNR}=10\log_{10}\frac{P_s}{P_n}.
+\end{gather}
+El factor $M/(M-1)$ corrige que la plantilla contiene a cada latido, y
+$P_n/M$ descuenta el ruido que queda en la plantilla. Entre 14 estimadores,
+este método fue el de mayor correlación con un SNR conocido entre $-20$ y
+$+20$\,dB \cite{aldecoa2011}. Una
+ventana es no computable si tiene electrodo suelto, menos de la mitad de los
+latidos esperados o más de 5\,\% de muestras saturadas.
+ 
+En la Fig.~\ref{fig:snr} se muestran los resultados. El
+reposo alcanza 16,0\,dB y el ejercicio 6,2\,dB, bajo los 20 y 10\,dB de ECG-1,
+que por lo tanto no se cumple. En la fase de golpes, 9 de 10 ventanas son no
+computables porque entre el 8 y el 48\,\% de sus muestras queda saturado. El
+ciclo de presión no cambió el SNR del ejercicio (6,0 frente a 6,2\,dB).
+ 
+ 
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/1_ecg_snr.png}
+  \caption{SNR del ECG por ventana de 30\,s en cada fase. Los puntos huecos son
+  ventanas con ciclo de presión y las cruces, ventanas no computables.}
+  \label{fig:snr}
+\end{figure}
+ 
+\subsubsection{Almacenamiento y memoria (VT-11)}
+El archivo de la sesión tiene 1005 tramas de 512\,B, sin tramas con CRC
+inválido ni cortes en el índice del ECG. El firmware mide la latencia de
+escritura $L_{SD}$ como el tiempo entre que una trama queda lista en la cola y
+el retorno de \texttt{f\_write}, y registra el máximo de cada ventana de 10\,s.
+Sobre 883 tramas, $L_{SD}$ tuvo una media de 6,2\,ms y un máximo de 82,9\,ms
+(Fig.~\ref{fig:sis}). La cola de la SD (24 ítems) da 2,4\,s de holgura por lo que la medición es realmente buena y el cierre del archivo informó 0 bloques perdidos.
+ 
+El histórico que el navegador copió de la SD por BLE y exportó como
+\texttt{.BIN} se comparó trama a trama con el archivo de la tarjeta. Las 1002
+tramas comunes resultaron idénticas byte a byte, CRC incluido. Al navegador le
+faltan solo las 3 últimas (ECG, eventos y cierre), que se escriben al detener
+la sesión, después de terminada la copia.
+ 
+Cada 10\,s el firmware calcula la RAM ocupada como la RAM estática menos lo no
+usado de las pilas de los hilos (marca de agua \texttt{0xAA}), de la pila de
+interrupciones y del heap. Con la SD y la presión activas, la ocupación se
+mantuvo estable en 90,7\,KB, un 35\,\% de los 256\,KB. El 98\,\% informado en el avance anterior correspondía
+a la RAM que reservaba el build de diagnóstico, no a la ocupada.
+
+ 
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/3_sistema.png}
+  \caption{RAM ocupada (arriba) y latencia máxima de escritura en la SD por
+  ventana de 10\,s (abajo), frente al criterio de 1,2\,s.}
+  \label{fig:sis}
+\end{figure}
+ 
+\subsubsection{Enlace BLE y dashboard (VT-LAT)}
+Cada paquete de ECG en vivo (Fast\_Telemetry, 5\,Hz) lleva un contador de
+16\,bits. El nodo registra por serial la hora de llegada de cada contador, y el
+navegador hace lo mismo mientras envía un ping por segundo al nodo para llevar
+ambos relojes a una base común, con una incertidumbre de $\pm 2{,}8$\,ms. La
+tasa de recepción es la fracción de contadores recibidos sobre los generados,
+con intervalo de confianza de Clopper-Pearson. Como el MCU no comparte reloj
+con el nodo, el tramo BLE se estima con la envolvente inferior de los tiempos
+de llegada. Esa estimación es relativa: omite la latencia mínima del enlace,
+del orden de un intervalo de conexión (30 a 50\,ms).
+ 
+Llegaron al nodo y al navegador los 4468 paquetes generados, es decir, una
+recepción del 100\,\% (IC95 99,92--100\,\%). Esto cumple la pérdida de paquetes de MON-3 con el Holter real y supera el 3,83\,\% de pérdida medido antes con el emulador. La latencia
+de extremo a extremo tuvo una mediana de 71,7\,ms, un P99 de 264,6\,ms y un
+máximo de 302,2\,ms (Fig.~\ref{fig:ble}); el tramo nodo--navegador aporta una
+mediana de 40,7\,ms. La espera se explica sobre todo porque el MCU produce un
+paquete cada 200\,ms y el nodo reenvía por WebSocket en ciclos fijos de
+200\,ms: con períodos iguales, cada paquete espera casi lo mismo y esa espera
+solo cambia cuando los relojes se desfasan, lo que produce los escalones entre
+fases. La
+Fig.~\ref{fig:dash} muestra el dashboard con los datos de esta sesión.
+ 
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/4_ble.png}
+  \caption{Paquetes de ECG en vivo perdidos por minuto (arriba) y latencia
+  mediana por minuto de cada tramo, con el P99 de extremo a extremo (abajo).}
+  \label{fig:ble}
+\end{figure}
+ 
+\begin{figure}[!t]
+  \centering
+  \includegraphics[width=\columnwidth]{fig/dashboard_ECG_0801_dia.png}
+  \caption{Dashboard del nodo cuidador reproducido con los datos registrados
+  en la sesión de validación (reposo, $t = 55$\,s): ECG en vivo filtrado de 0,5
+  a 40\,Hz, FC de 88\,lpm y estado del equipo.}
+  \label{fig:dash}
+\end{figure}
+ 
+\subsubsection{Presión arterial}
+Ninguna de las tres mediciones entregó lectura. En P1, el auto-cero midió
+$-22{,}9$\,mmHg porque la ruta DC entregó cerca de 0\,V en lugar de los
+190,8\,mV del cero, y el ciclo se abortó por falla del sensor (alarma 0x14).
+Esto apunta a una falla de conexión o de hardware en la ruta DC.
+
+% ---------------------------------------------------------------------
+\subsection{Discusión de resultados}
+ 
+La campaña verificó la cadena de datos del Holter de punta a punta. El registro
+en la microSD no perdió ni dañó tramas (EMB-3, VT-11), con una latencia de
+escritura 14 veces bajo su criterio. La copia del registro en el navegador es
+idéntica a la tarjeta. El enlace BLE entregó el 100\,\% de los paquetes de ECG en
+vivo con el Holter real (MON-3), con una latencia muy por debajo de ALM-4. El
+firmware completo ocupa el 35\,\% de la RAM, lo que cierra el riesgo de memoria
+que dejó el avance anterior. También quedó verificada la detección de
+saturación (EMB-4) y la reacción segura del control de presión ante una falla
+del sensor: el ciclo se aborta antes de inflar.
+ 
+Quedan para la PCB~2 los ensayos de banco que no alcanzaron a ejecutarse
+(VT-01, VT-04, VT-06 con manómetro, VT-07, VT-08, VT-09, VT-10, VT-12, VT-14 y
+VT-22) y, al final, la sesión continua de 24\,h de VT-17, que es la que
+verifica PRS-6 y la autonomía de PWR-7.

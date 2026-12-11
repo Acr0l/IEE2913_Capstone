@@ -20,6 +20,8 @@
 # El PDF compilado NO se versiona: se genera. Excepto entregas congeladas:
 documentation/requisitos/**/*.pdf
 ensayos/informes/**/*.pdf
+!ensayos/informes/informe_final/fig/*.pdf
+!ensayos/informes/entregados/**/fig/*.pdf
 !documentation/entregas/**/*.pdf
 
 # ------------------------------------------------------------------
